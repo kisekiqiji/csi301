@@ -215,4 +215,23 @@ public final class Rows {
         @NonNull public String level = "LOW";
         @ColumnInfo(name = "created_at") public long createdAt;
     }
+
+    /** A dated personal class or study intention, not an official reservation. */
+    @Entity(tableName = "planned_activities", foreignKeys = {
+            @ForeignKey(entity = User.class, parentColumns = "id", childColumns = "owner_id", onDelete = ForeignKey.CASCADE),
+            @ForeignKey(entity = Space.class, parentColumns = "id", childColumns = "space_id", onDelete = ForeignKey.RESTRICT)},
+            indices = {@Index(value = {"owner_id", "starts_at", "ends_at"}),
+                    @Index(value = {"space_id", "starts_at", "ends_at"})})
+    public static class PlannedActivity {
+        @PrimaryKey @NonNull public String id = "";
+        @ColumnInfo(name = "owner_id") @NonNull public String ownerId = "";
+        @ColumnInfo(name = "space_id") @Nullable public String spaceId;
+        @NonNull public String kind = "STUDY";
+        @NonNull public String title = "";
+        @ColumnInfo(name = "location_text") @NonNull public String locationText = "";
+        @ColumnInfo(name = "starts_at") public long startsAt;
+        @ColumnInfo(name = "ends_at") public long endsAt;
+        @ColumnInfo(name = "created_at") public long createdAt;
+        @ColumnInfo(name = "updated_at") public long updatedAt;
+    }
 }

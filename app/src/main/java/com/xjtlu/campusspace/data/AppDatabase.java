@@ -16,9 +16,9 @@ import com.xjtlu.campusspace.data.store.Rows;
                 Rows.Equipment.class, Rows.ClassroomEvent.class, Rows.BookingGroup.class,
                 Rows.BookingResource.class, Rows.BookingSlot.class, Rows.SeatState.class,
                 Rows.DataSource.class, Rows.SyncRun.class, Rows.User.class, Rows.Note.class,
-                Rows.NoteImage.class, Rows.CrowdReport.class
+                Rows.NoteImage.class, Rows.CrowdReport.class, Rows.PlannedActivity.class
         },
-        version = 4,
+        version = 5,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -36,17 +36,19 @@ public abstract class AppDatabase extends RoomDatabase {
                                     AppDatabase.class,
                                     "campus.db")
                             .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3,
-                                    CrowdMigration.MIGRATION_3_4)
+                                    CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5)
                             .addCallback(new Callback() {
                                 @Override public void onCreate(@NonNull SupportSQLiteDatabase db) {
                                     SchemaV2.installTriggers(db);
                                     AuthMigration.installTriggers(db);
                                     CrowdMigration.installTriggers(db);
+                                    PlanMigration.installTriggers(db);
                                 }
                                 @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
                                     SchemaV2.installTriggers(db);
                                     AuthMigration.installTriggers(db);
                                     CrowdMigration.installTriggers(db);
+                                    PlanMigration.installTriggers(db);
                                 }
                             })
                             .build();

@@ -57,6 +57,17 @@ public interface AppDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertCrowdReport(Rows.CrowdReport row);
     @Update(onConflict = OnConflictStrategy.ABORT) int updateCrowdReport(Rows.CrowdReport row);
 
+    @Query("SELECT * FROM planned_activities WHERE owner_id = :ownerId AND starts_at < :until AND ends_at > :from ORDER BY starts_at, ends_at, id")
+    List<Rows.PlannedActivity> plansOfOwner(String ownerId, long from, long until);
+    @Query("SELECT * FROM planned_activities WHERE kind = 'STUDY' AND space_id IS NOT NULL AND starts_at < :until AND ends_at > :from ORDER BY starts_at, id")
+    List<Rows.PlannedActivity> studyPlans(long from, long until);
+    @Nullable @Query("SELECT * FROM planned_activities WHERE id = :id LIMIT 1") Rows.PlannedActivity planById(String id);
+    @Query("SELECT COUNT(*) FROM planned_activities WHERE owner_id = :ownerId AND id != :exceptId AND starts_at < :until AND ends_at > :from")
+    int conflictingPlans(String ownerId, String exceptId, long from, long until);
+    @Insert(onConflict = OnConflictStrategy.ABORT) void insertPlan(Rows.PlannedActivity row);
+    @Update(onConflict = OnConflictStrategy.ABORT) int updatePlan(Rows.PlannedActivity row);
+    @Query("DELETE FROM planned_activities WHERE id = :id AND owner_id = :ownerId") int deletePlan(String id, String ownerId);
+
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertBuildings(List<Rows.Building> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertFloors(List<Rows.Floor> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertSpaces(List<Rows.Space> rows);

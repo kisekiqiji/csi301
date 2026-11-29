@@ -20,13 +20,86 @@ public class StudyRecommendationTest {
         List<String> result = new ArrayList<>(); for (StudyRecommendation.Candidate candidate : candidates) result.add(candidate.space.id); return result;
     }
 
+    private Lecture lecture(int start, int end) {
+        Lecture lecture = new Lecture(); lecture.startMin = start; lecture.endMin = end; return lecture;
+    }
+
+    private StudyRecommendation.Candidate atTime(List<Lecture> lectures, int minute, boolean covered) {
+        Space space = new Space(); space.id = "FB-101";
+        return new StudyRecommendation.Candidate(space, StatusCalculator.of(lectures, minute, covered),
+                StudyRecommendation.consecutiveFreeMinutes(lectures, minute, covered), null, 0);
+    }
+
     @Test public void continuousIntervalStopsAtNextClassOrCalculationLimitAndRejectsUnknown() {
         Lecture next = new Lecture(); next.startMin = 855; next.endMin = 900;
         assertEquals(15, StudyRecommendation.consecutiveFreeMinutes(Collections.singletonList(next), 840, true));
         assertEquals(0, StudyRecommendation.consecutiveFreeMinutes(Collections.singletonList(next), 855, true));
-        assertEquals(30, StudyRecommendation.consecutiveFreeMinutes(Collections.emptyList(), 1230, true));
-        assertEquals(0, StudyRecommendation.consecutiveFreeMinutes(Collections.emptyList(), 1260, true));
+        assertEquals(210, StudyRecommendation.consecutiveFreeMinutes(Collections.emptyList(), 1230, true));
+        assertEquals(180, StudyRecommendation.consecutiveFreeMinutes(Collections.emptyList(), 1260, true));
         assertEquals(-1, StudyRecommendation.consecutiveFreeMinutes(Collections.emptyList(), 840, false));
+    }
+
+    @Test public void minimumDurationRequiresFullWindowAndAcceptsClassStartingAtItsEnd() {
+        int query = 15 * 60 + 30;
+        StudyRecommendation.Candidate untilFour = atTime(Collections.singletonList(lecture(16 * 60, 17 * 60)), query, true);
+        assertEquals(30, untilFour.freeMinutes);
+        assertFalse(StudyRecommendation.meetsMinimumDuration(untilFour, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(untilFour, 120));
+
+        StudyRecommendation.Candidate oneHour = atTime(Arrays.asList(
+                lecture(14 * 60, query), lecture(16 * 60 + 30, 17 * 60)), query, true);
+        assertEquals(60, oneHour.freeMinutes);
+        assertTrue(StudyRecommendation.meetsMinimumDuration(oneHour, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(oneHour, 61));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(oneHour, 120));
+
+        StudyRecommendation.Candidate twoHours = atTime(Collections.singletonList(lecture(17 * 60 + 30, 18 * 60)), query, true);
+        assertEquals(120, twoHours.freeMinutes);
+        assertTrue(StudyRecommendation.meetsMinimumDuration(twoHours, 120));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(twoHours, 121));
+    }
+
+    @Test public void classInsideRequestedWindowCannotBeBridgedByLaterFreeTime() {
+        int query = 15 * 60 + 30;
+        List<Lecture> classes = Collections.singletonList(lecture(16 * 60, 16 * 60 + 30));
+        StudyRecommendation.Candidate candidate = atTime(classes, query, true);
+        assertEquals(90, StatusCalculator.freeMinutesLeft(classes, query, query + 120));
+        assertEquals(30, candidate.freeMinutes);
+        assertFalse(StudyRecommendation.meetsMinimumDuration(candidate, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(candidate, 120));
+    }
+
+    @Test public void positiveDurationRejectsUnknownAndBusyWhileNoMinimumAddsNoFilter() {
+        StudyRecommendation.Candidate noCoverage = atTime(Collections.emptyList(), 930, false);
+        StudyRecommendation.Candidate busy = new StudyRecommendation.Candidate(noCoverage.space,
+                StatusCalculator.State.IN_CLASS, 180, null, 0);
+        StudyRecommendation.Candidate unknown = new StudyRecommendation.Candidate(noCoverage.space,
+                StatusCalculator.State.UNKNOWN, 180, null, 0);
+        StudyRecommendation.Candidate unknownDuration = candidate("FB", "1F", "FB-102", -1);
+        assertFalse(StudyRecommendation.meetsMinimumDuration(noCoverage, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(busy, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(unknown, 120));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(unknownDuration, 60));
+        assertTrue(StudyRecommendation.meetsMinimumDuration(noCoverage, 0));
+        assertTrue(StudyRecommendation.meetsMinimumDuration(busy, 0));
+        assertTrue(StudyRecommendation.meetsMinimumDuration(unknown, -1));
+    }
+
+    @Test public void eveningDurationsUseCoveredDayRemainderWithoutAssumingClosingTime() {
+        StudyRecommendation.Candidate evening = atTime(Collections.emptyList(), 20 * 60 + 30, true);
+        assertEquals(210, evening.freeMinutes);
+        assertTrue(StudyRecommendation.meetsMinimumDuration(evening, 120));
+
+        StudyRecommendation.Candidate late = atTime(Collections.emptyList(), 23 * 60, true);
+        assertEquals(60, late.freeMinutes);
+        assertTrue(StudyRecommendation.meetsMinimumDuration(late, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(late, 120));
+
+        StudyRecommendation.Candidate interrupted = atTime(Collections.singletonList(lecture(21 * 60, 21 * 60 + 30)),
+                20 * 60 + 30, true);
+        assertEquals(30, interrupted.freeMinutes);
+        assertFalse(StudyRecommendation.meetsMinimumDuration(interrupted, 60));
+        assertFalse(StudyRecommendation.meetsMinimumDuration(interrupted, 120));
     }
 
     @Test public void spreadRotatesBuildingsAndFloorsWithinTheSameSuitability() {

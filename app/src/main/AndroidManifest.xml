@@ -37,6 +37,8 @@
         <activity android:name=".ui.home.BuildingSelectionActivity" android:exported="false" />
         <activity android:name=".ui.account.AccountActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.planner.PlannerActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.booking.BookingDetailActivity"

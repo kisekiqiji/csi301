@@ -31,7 +31,10 @@ public class CampusDatabaseTest {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase.class).allowMainThreadQueries()
                 .addCallback(new RoomDatabase.Callback() {
-                    @Override public void onCreate(@NonNull SupportSQLiteDatabase sql) { SchemaV2.installTriggers(sql); }
+                    @Override public void onCreate(@NonNull SupportSQLiteDatabase sql) {
+                        SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql);
+                        CrowdMigration.installTriggers(sql); PlanMigration.installTriggers(sql);
+                    }
                 }).build();
     }
     @After public void tearDown() {
@@ -112,7 +115,7 @@ public class CampusDatabaseTest {
         }
         db = Room.databaseBuilder(context, AppDatabase.class, migrationName).allowMainThreadQueries()
                 .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3,
-                        CrowdMigration.MIGRATION_3_4).build();
+                        CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5).build();
         assertEquals(2, db.dao().countNotes()); // Opening triggers Room's real schema comparison.
         Rows.Note roomNote = null, buildingNote = null;
         for (Rows.Note note : db.dao().notes()) {

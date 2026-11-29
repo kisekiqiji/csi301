@@ -85,6 +85,17 @@
             tools:text="本机反馈：人少 · 5 分钟前" />
 
         <TextView
+            android:id="@+id/tv_plan_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="本机自习计划：2人 · 15:30—17:30（重叠统计）" />
+
+        <TextView
             android:id="@+id/tv_recommendation_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

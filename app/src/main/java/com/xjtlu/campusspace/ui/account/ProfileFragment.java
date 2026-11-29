@@ -27,6 +27,7 @@ import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.ui.demo.DemoConsoleActivity;
+import com.xjtlu.campusspace.ui.planner.PlannerActivity;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -95,6 +96,7 @@ public class ProfileFragment extends Fragment {
                 startActivity(new Intent(requireContext(), FavoritesActivity.class)));
         view.findViewById(R.id.profile_demo).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DemoConsoleActivity.class)));
+        view.findViewById(R.id.profile_planner).setOnClickListener(this::openPlanner);
         view.findViewById(R.id.profile_edit_name).setOnClickListener(v -> editName());
         view.findViewById(R.id.profile_logout).setOnClickListener(v -> {
             if (state.busy) return;
@@ -117,6 +119,7 @@ public class ProfileFragment extends Fragment {
     }
 
     @Override public void onResume() { super.onResume(); refresh(); }
+    private void openPlanner(View ignored) { startActivity(new Intent(requireContext(), PlannerActivity.class)); }
     @Override public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden); if (!hidden) refresh();
     }

@@ -1,5 +1,5 @@
--- CampusSpace v4: schema only, exported from the verified Android database.
--- Includes local accounts, crowd feedback, foreign keys, indexes and integrity triggers.
+-- CampusSpace v5: schema only, exported from the verified Android database.
+-- Includes local accounts, personal schedules, crowd feedback, foreign keys, indexes and integrity triggers.
 PRAGMA foreign_keys = ON;
 BEGIN TRANSACTION;
 
@@ -34,6 +34,8 @@ CREATE TABLE `notes` (`id` TEXT NOT NULL, `space_id` TEXT NOT NULL, `author_id` 
 CREATE TABLE `note_images` (`id` TEXT NOT NULL, `note_id` TEXT NOT NULL, `object_key` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`note_id`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
 
 CREATE TABLE `crowd_reports` (`id` TEXT NOT NULL, `space_id` TEXT NOT NULL, `author_id` TEXT NOT NULL, `level` TEXT NOT NULL, `created_at` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`space_id`) REFERENCES `spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`author_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
+
+CREATE TABLE `planned_activities` (`id` TEXT NOT NULL, `owner_id` TEXT NOT NULL, `space_id` TEXT, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `location_text` TEXT NOT NULL, `starts_at` INTEGER NOT NULL, `ends_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`owner_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`space_id`) REFERENCES `spaces`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT );
 
 CREATE UNIQUE INDEX `index_buildings_code` ON `buildings` (`code`);
 
@@ -88,6 +90,10 @@ CREATE UNIQUE INDEX `index_note_images_note_id_sort_order` ON `note_images` (`no
 CREATE UNIQUE INDEX `index_crowd_reports_author_id_space_id` ON `crowd_reports` (`author_id`, `space_id`);
 
 CREATE INDEX `index_crowd_reports_space_id_created_at` ON `crowd_reports` (`space_id`, `created_at`);
+
+CREATE INDEX `index_planned_activities_owner_id_starts_at_ends_at` ON `planned_activities` (`owner_id`, `starts_at`, `ends_at`);
+
+CREATE INDEX `index_planned_activities_space_id_starts_at_ends_at` ON `planned_activities` (`space_id`, `starts_at`, `ends_at`);
 
 CREATE TRIGGER `guard_buildings_identity_insert` BEFORE INSERT ON `buildings` WHEN length(trim(NEW.id)) = 0 BEGIN SELECT RAISE(ABORT, 'Invalid buildings identity'); END;
 
@@ -223,5 +229,19 @@ CREATE TRIGGER guard_crowd_reports_owner BEFORE UPDATE ON crowd_reports WHEN OLD
 
 CREATE TRIGGER guard_users_crowd_author BEFORE UPDATE ON users WHEN (NEW.username IS NULL OR length(trim(NEW.username)) = 0) AND EXISTS (SELECT 1 FROM crowd_reports c WHERE c.author_id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Crowd reports require a registered author'); END;
 
-PRAGMA user_version = 4;
+CREATE TRIGGER guard_planned_activities_values_insert BEFORE INSERT ON planned_activities WHEN length(trim(NEW.id)) = 0 OR NEW.kind NOT IN ('CLASS','STUDY') OR length(trim(NEW.title)) = 0 OR length(NEW.title) > 120 OR length(NEW.location_text) > 200 OR NEW.starts_at <= 0 OR NEW.ends_at <= NEW.starts_at OR date(NEW.starts_at / 1000,'unixepoch','+8 hours') IS NULL OR date(NEW.starts_at / 1000,'unixepoch','+8 hours') IS NOT date((NEW.ends_at - 1) / 1000,'unixepoch','+8 hours') OR NEW.created_at <= 0 OR NEW.updated_at < NEW.created_at OR NEW.updated_at > (CAST(strftime('%s','now') AS INTEGER) * 1000 + CAST(substr(strftime('%f','now'),4,3) AS INTEGER)) OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = NEW.owner_id AND u.username IS NOT NULL AND length(trim(u.username)) > 0) OR (NEW.kind = 'STUDY' AND NEW.space_id IS NULL AND NEW.location_text != '待选教室') OR (NEW.kind = 'STUDY' AND NEW.space_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM spaces s WHERE s.id = NEW.space_id AND (s.type = 'CLASSROOM' OR s.sub_type = 'DISCUSSION_AREA'))) BEGIN SELECT RAISE(ABORT, 'Invalid personal plan'); END;
+
+CREATE TRIGGER guard_planned_activities_conflict_insert BEFORE INSERT ON planned_activities WHEN EXISTS (SELECT 1 FROM planned_activities p WHERE p.owner_id = NEW.owner_id AND p.id != NEW.id AND p.starts_at < NEW.ends_at AND p.ends_at > NEW.starts_at) BEGIN SELECT RAISE(ABORT, 'Personal plans overlap'); END;
+
+CREATE TRIGGER guard_planned_activities_values_update BEFORE UPDATE ON planned_activities WHEN length(trim(NEW.id)) = 0 OR NEW.kind NOT IN ('CLASS','STUDY') OR length(trim(NEW.title)) = 0 OR length(NEW.title) > 120 OR length(NEW.location_text) > 200 OR NEW.starts_at <= 0 OR NEW.ends_at <= NEW.starts_at OR date(NEW.starts_at / 1000,'unixepoch','+8 hours') IS NULL OR date(NEW.starts_at / 1000,'unixepoch','+8 hours') IS NOT date((NEW.ends_at - 1) / 1000,'unixepoch','+8 hours') OR NEW.created_at <= 0 OR NEW.updated_at < NEW.created_at OR NEW.updated_at > (CAST(strftime('%s','now') AS INTEGER) * 1000 + CAST(substr(strftime('%f','now'),4,3) AS INTEGER)) OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = NEW.owner_id AND u.username IS NOT NULL AND length(trim(u.username)) > 0) OR (NEW.kind = 'STUDY' AND NEW.space_id IS NULL AND NEW.location_text != '待选教室') OR (NEW.kind = 'STUDY' AND NEW.space_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM spaces s WHERE s.id = NEW.space_id AND (s.type = 'CLASSROOM' OR s.sub_type = 'DISCUSSION_AREA'))) BEGIN SELECT RAISE(ABORT, 'Invalid personal plan'); END;
+
+CREATE TRIGGER guard_planned_activities_conflict_update BEFORE UPDATE ON planned_activities WHEN EXISTS (SELECT 1 FROM planned_activities p WHERE p.owner_id = NEW.owner_id AND p.id != NEW.id AND p.starts_at < NEW.ends_at AND p.ends_at > NEW.starts_at) BEGIN SELECT RAISE(ABORT, 'Personal plans overlap'); END;
+
+CREATE TRIGGER guard_planned_activities_owner BEFORE UPDATE ON planned_activities WHEN OLD.id != NEW.id OR OLD.owner_id != NEW.owner_id OR OLD.created_at != NEW.created_at BEGIN SELECT RAISE(ABORT, 'Plan identity and owner cannot change'); END;
+
+CREATE TRIGGER guard_users_plan_owner BEFORE UPDATE ON users WHEN (NEW.username IS NULL OR length(trim(NEW.username)) = 0) AND EXISTS (SELECT 1 FROM planned_activities p WHERE p.owner_id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Personal plans require a registered owner'); END;
+
+CREATE TRIGGER guard_spaces_study_plan_type BEFORE UPDATE ON spaces WHEN NEW.type != 'CLASSROOM' AND NEW.sub_type != 'DISCUSSION_AREA' AND EXISTS (SELECT 1 FROM planned_activities p WHERE p.kind = 'STUDY' AND p.space_id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Study plans require a classroom'); END;
+
+PRAGMA user_version = 5;
 COMMIT;

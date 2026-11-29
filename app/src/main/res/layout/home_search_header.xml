@@ -33,8 +33,8 @@
             android:text="现在" android:checkable="true"/>
         <com.google.android.material.chip.Chip android:id="@+id/chip_query_tomorrow" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="明天 14:00" android:checkable="true"/>
-        <com.google.android.material.chip.Chip android:id="@+id/chip_suitable_study" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="适合自习 ≥30分" android:checkable="true"/>
+        <com.google.android.material.chip.Chip android:id="@+id/chip_minimum_free" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="连续空闲：不限 ▾" android:checkable="false"/>
     </com.google.android.material.chip.ChipGroup>
     <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginHorizontal="14dp" android:layout_marginTop="2dp" style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

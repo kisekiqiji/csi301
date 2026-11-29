@@ -39,6 +39,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         public final String availabilityHint;
         public final String crowdHint;
         public final String recommendationHint;
+        public final String planHint;
 
         public Item(Space space, StatusCalculator.State state, String subtitle) {
             this(space, state, subtitle, null, null, null);
@@ -46,12 +47,18 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
 
         public Item(Space space, StatusCalculator.State state, String subtitle,
                     String availabilityHint, String crowdHint, String recommendationHint) {
+            this(space, state, subtitle, availabilityHint, crowdHint, recommendationHint, null);
+        }
+
+        public Item(Space space, StatusCalculator.State state, String subtitle,
+                    String availabilityHint, String crowdHint, String recommendationHint, String planHint) {
             this.space = space;
             this.state = state;
             this.subtitle = subtitle;
             this.availabilityHint = availabilityHint;
             this.crowdHint = crowdHint;
             this.recommendationHint = recommendationHint;
+            this.planHint = planHint;
         }
     }
 
@@ -94,6 +101,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         bindHint(h.availability, it.availabilityHint);
         bindHint(h.crowd, it.crowdHint);
         bindHint(h.recommendation, it.recommendationHint);
+        bindHint(h.plan, it.planHint);
 
         String fac = s.facilities == null ? "" : s.facilities.replace(",", " · ");
         h.fac.setText(fac);
@@ -145,7 +153,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         final TextView state;
         final TextView sub;
         final TextView fac;
-        final TextView availability, crowd, recommendation;
+        final TextView availability, crowd, recommendation, plan;
         final ImageButton fav;
 
         VH(@NonNull View v) {
@@ -157,6 +165,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             availability = v.findViewById(R.id.tv_availability_hint);
             crowd = v.findViewById(R.id.tv_crowd_hint);
             recommendation = v.findViewById(R.id.tv_recommendation_hint);
+            plan = v.findViewById(R.id.tv_plan_hint);
             fav = v.findViewById(R.id.btn_fav);
         }
     }

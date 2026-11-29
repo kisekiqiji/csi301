@@ -204,6 +204,10 @@ public class BookingDetailActivity extends AppCompatActivity {
     private void renderTimeline() {
         slotsContainer.removeAllViews();
         if (spaceId == null) { message("这个资源没有有效空间关联，状态未知"); return; }
+        com.google.android.material.button.MaterialButton plans = new com.google.android.material.button.MaterialButton(this);
+        plans.setText("查看教室空档与自习计划");
+        plans.setOnClickListener(this::openRoomPlans);
+        slotsContainer.addView(plans);
         boolean known = spaceId != null && repo.hasSchedule(spaceId, dayOffset);
         List<Lecture> lectures = repo.lecturesOn(spaceId, dayOffset);
         if (!known) message("这一天暂无有效课表，状态未知");
@@ -220,6 +224,15 @@ public class BookingDetailActivity extends AppCompatActivity {
         scroll.addView(timeline, new HorizontalScrollView.LayoutParams(dp(780), dp(60)));
         slotsContainer.addView(scroll);
         message("灰 = 课表空档　蓝 = 有课　斜线 = 未知");
+    }
+
+    private void openRoomPlans(View ignored) {
+        if (spaceId == null) return;
+        android.content.Intent intent = new android.content.Intent(this, RoomDetailActivity.class);
+        intent.putExtra(RoomDetailActivity.EXTRA_SPACE_ID, spaceId);
+        intent.putExtra(RoomDetailActivity.EXTRA_DAY_OFFSET, dayOffset);
+        intent.putExtra(RoomDetailActivity.EXTRA_QUERY_MINUTE, queryMinute);
+        startActivity(intent);
     }
     private void message(String text) {
         TextView view = new TextView(this); view.setText(text); view.setTextColor(0xFF6B7280);

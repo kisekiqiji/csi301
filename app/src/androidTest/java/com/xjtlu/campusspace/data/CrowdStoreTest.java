@@ -43,7 +43,7 @@ public class CrowdStoreTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase.class).allowMainThreadQueries()
                 .addCallback(new RoomDatabase.Callback() {
                     @Override public void onCreate(@NonNull SupportSQLiteDatabase sql) {
-                        SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql); CrowdMigration.installTriggers(sql);
+                        SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql); CrowdMigration.installTriggers(sql); PlanMigration.installTriggers(sql);
                     }
                 }).build();
         auth = new LocalAuth(context, db, preferences, clock::get);
@@ -137,8 +137,8 @@ public class CrowdStoreTest {
             old.setVersion(3);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
-                .addMigrations(CrowdMigration.MIGRATION_3_4).build();
-        assertEquals(1, db.dao().countNotes()); // Opens Room's actual v4 schema validator.
+                .addMigrations(CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5).build();
+        assertEquals(1, db.dao().countNotes()); // Opens Room's actual current schema validator.
         assertEquals("原正文", db.dao().notes().get(0).body);
         assertEquals("notes/original.jpg", db.dao().noteImages().get(0).objectKey);
         assertEquals("原作者", db.dao().userById("legacy").displayName);

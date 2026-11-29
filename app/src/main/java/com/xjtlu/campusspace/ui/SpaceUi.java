@@ -71,7 +71,7 @@ public final class SpaceUi {
     public static void open(Context context, Space space, int dayOffset, int queryMinute) {
         Repo repo = Repo.get(context);
         Rows.BookingGroup group = repo.bookingGroupForSpace(space.id);
-        if (group != null) {
+        if (group != null && !"CLASSROOM".equals(space.type) && !space.isDiscussionArea()) {
             for (Rows.BookingResource resource : repo.bookingResources(group.id)) {
                 if (space.id.equals(resource.spaceId)) {
                     Intent i = new Intent(context, BookingDetailActivity.class);

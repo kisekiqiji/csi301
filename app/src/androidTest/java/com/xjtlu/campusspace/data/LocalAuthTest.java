@@ -38,7 +38,7 @@ public class LocalAuthTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase.class).allowMainThreadQueries()
                 .addCallback(new RoomDatabase.Callback() {
                     @Override public void onCreate(@NonNull SupportSQLiteDatabase sql) {
-                        SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql); CrowdMigration.installTriggers(sql);
+                        SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql); CrowdMigration.installTriggers(sql); PlanMigration.installTriggers(sql);
                     }
                 }).build();
         auth = new LocalAuth(context, db, preferences, clock::get);
@@ -127,7 +127,7 @@ public class LocalAuthTest {
             old.setVersion(2);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
-                .addMigrations(AuthMigration.MIGRATION_2_3, CrowdMigration.MIGRATION_3_4).build();
+                .addMigrations(AuthMigration.MIGRATION_2_3, CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5).build();
         assertEquals(1, db.dao().countNotes()); // Opens the real Room schema validator.
         Rows.User user = db.dao().userById("legacy");
         assertEquals("原作者", user.displayName); assertNull(user.username); assertNull(user.passwordHash);

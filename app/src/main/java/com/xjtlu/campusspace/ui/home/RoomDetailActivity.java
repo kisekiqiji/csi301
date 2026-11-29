@@ -8,6 +8,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.LinearLayout;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -15,23 +16,34 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.button.MaterialButton;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.NoteAdapter;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
+import com.xjtlu.campusspace.core.ClassroomSearch;
+import com.xjtlu.campusspace.core.FreeWindows;
+import com.xjtlu.campusspace.core.PlanningIntervals;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.CrowdStore;
 import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.Repo;
+import com.xjtlu.campusspace.data.PlanStore;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.account.AccountActivity;
+import com.xjtlu.campusspace.ui.planner.PlannerActivity;
 import com.xjtlu.campusspace.ui.widget.TimelineView;
 import java.util.List;
+import java.util.Collections;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class RoomDetailActivity extends AppCompatActivity {
     public static final String EXTRA_SPACE_ID = "space_id";
@@ -45,6 +57,13 @@ public class RoomDetailActivity extends AppCompatActivity {
     private TextView status;
     private ChipGroup days;
     private NoteAdapter notes;
+    private LinearLayout freeWindowList;
+    private TextView freeWindowStatus;
+    private List<FreeWindows.Window> freeWindows = Collections.emptyList();
+    private List<Rows.PlannedActivity> studyPlans = Collections.emptyList();
+    private long freeWindowDayStart;
+    private int freeWindowFrom, windowGeneration;
+    private boolean windowsExpanded, planCountsReady, planCountsFailed;
     private final Handler refreshHandler = new Handler(Looper.getMainLooper());
     private boolean foreground, reporting;
     private final Runnable crowdTicker = this::onCrowdTick;
@@ -54,6 +73,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_room_detail);
         dayOffset = saved == null ? getIntent().getIntExtra(EXTRA_DAY_OFFSET, 0) : saved.getInt("day_offset", 0);
         queryMinute = saved == null ? getIntent().getIntExtra(EXTRA_QUERY_MINUTE, -1) : saved.getInt(EXTRA_QUERY_MINUTE, -1);
+        windowsExpanded = saved != null && saved.getBoolean("windows_expanded");
         repo = Repo.get(this);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -68,6 +88,10 @@ public class RoomDetailActivity extends AppCompatActivity {
         timeline = findViewById(R.id.timeline);
         status = findViewById(R.id.tv_status);
         days = findViewById(R.id.chips_day);
+        freeWindowList = findViewById(R.id.free_windows_list);
+        freeWindowStatus = findViewById(R.id.free_windows_status);
+        findViewById(R.id.free_windows_more).setOnClickListener(this::toggleFreeWindows);
+        findViewById(R.id.free_windows_retry).setOnClickListener(this::retryWindowPlans);
         RecyclerView rv = findViewById(R.id.rv_notes);
         rv.setLayoutManager(new LinearLayoutManager(this));
         notes = new NoteAdapter(true); rv.setAdapter(notes);
@@ -113,10 +137,11 @@ public class RoomDetailActivity extends AppCompatActivity {
         refreshHandler.postDelayed(crowdTicker, 60_000L);
     }
     @Override protected void onPause() {
-        foreground = false; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
+        foreground = false; windowGeneration++; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
     }
     @Override protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle out) {
-        out.putInt("day_offset", dayOffset); out.putInt(EXTRA_QUERY_MINUTE, queryMinute); super.onSaveInstanceState(out);
+        out.putInt("day_offset", dayOffset); out.putInt(EXTRA_QUERY_MINUTE, queryMinute);
+        out.putBoolean("windows_expanded", windowsExpanded); super.onSaveInstanceState(out);
     }
     private void publish() { if (space != null) SpaceUi.publish(this, space.id, null); }
 
@@ -148,7 +173,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         for (int off : offsets) {
             Chip chip = new Chip(this); chip.setText(TimeProvider.dayLabel(off));
             chip.setCheckable(true); chip.setChecked(off == dayOffset);
-            chip.setOnClickListener(v -> { dayOffset = off; buildDays(); render(); });
+            chip.setTag(off); chip.setOnClickListener(this::selectDay);
             days.addView(chip);
         }
     }
@@ -180,6 +205,109 @@ public class RoomDetailActivity extends AppCompatActivity {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
         });
         refreshCrowd();
+        loadFreeWindows(known, lectures);
+    }
+
+    private void selectDay(View view) {
+        dayOffset = (Integer) view.getTag(); windowsExpanded = false; buildDays(); render();
+    }
+
+    private void loadFreeWindows(boolean covered, List<Lecture> lectures) {
+        final int request = ++windowGeneration;
+        planCountsReady = planCountsFailed = false; studyPlans = Collections.emptyList();
+        freeWindowDayStart = ClassroomSearch.dayStart(TimeProvider.now(), dayOffset);
+        freeWindowFrom = 8 * 60;
+        if (queryMinute >= 0 && queryMinute < 1440) freeWindowFrom = Math.max(freeWindowFrom, queryMinute);
+        if (dayOffset == 0) freeWindowFrom = Math.max(freeWindowFrom, TimeProvider.minuteOfDay());
+        freeWindows = FreeWindows.of(lectures, freeWindowFrom, 1440, covered);
+        findViewById(R.id.free_windows_retry).setVisibility(View.GONE);
+        if (!covered) {
+            freeWindowList.removeAllViews(); findViewById(R.id.free_windows_more).setVisibility(View.GONE);
+            freeWindowStatus.setText("这一天暂无有效完整课表，无法确认空闲时段；计划人数未知。");
+            return;
+        }
+        renderFreeWindowRows();
+        if (freeWindows.isEmpty()) return;
+        final String requestedSpace = space.id;
+        final long requestedDay = freeWindowDayStart;
+        PlanStore.get(this).loadStudyPlans(requestedDay, ClassroomSearch.dayStart(requestedDay, 1),
+                new PlanStore.Callback<List<Rows.PlannedActivity>>() {
+                    @Override public void onSuccess(List<Rows.PlannedActivity> rows) {
+                        if (!activeWindowRequest(request, requestedSpace, requestedDay)) return;
+                        studyPlans = rows; planCountsReady = true; renderFreeWindowRows();
+                    }
+                    @Override public void onError(String message) {
+                        if (!activeWindowRequest(request, requestedSpace, requestedDay)) return;
+                        planCountsFailed = true; renderFreeWindowRows();
+                    }
+                });
+    }
+
+    private boolean activeWindowRequest(int request, String requestedSpace, long requestedDay) {
+        return foreground && !isFinishing() && !isDestroyed() && request == windowGeneration && space != null
+                && requestedSpace.equals(space.id) && freeWindowDayStart == requestedDay;
+    }
+
+    private void renderFreeWindowRows() {
+        freeWindowList.removeAllViews();
+        SimpleDateFormat format = new SimpleDateFormat("M月d日 E", Locale.CHINA);
+        format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
+        String day = format.format(new Date(freeWindowDayStart));
+        if (freeWindows.isEmpty()) freeWindowStatus.setText(day + " · 所选时间之后暂无可确认的课表空档。");
+        else if (planCountsFailed) freeWindowStatus.setText(day + " · 课表空档已列出，本机计划读取失败，人数未知。");
+        else if (!planCountsReady) freeWindowStatus.setText(day + " · 正在读取这些空档的本机自习计划…");
+        else freeWindowStatus.setText(day + " · 从 " + minuteLabel(freeWindowFrom) + " 起，共 " + freeWindows.size()
+                + " 个课表空档" + (dayOffset < 0 ? "（历史时段仅供查看）" : ""));
+        int shown = windowsExpanded ? freeWindows.size() : Math.min(3, freeWindows.size());
+        for (int i = 0; i < shown; i++) {
+            FreeWindows.Window window = freeWindows.get(i);
+            View row = getLayoutInflater().inflate(R.layout.item_free_window, freeWindowList, false);
+            ((TextView) row.findViewById(R.id.free_window_time)).setText(minuteLabel(window.startMin) + "—"
+                    + minuteLabel(window.endMin) + " · " + (window.endMin - window.startMin) + " 分钟");
+            long start = freeWindowDayStart + window.startMin * 60_000L;
+            long end = freeWindowDayStart + window.endMin * 60_000L;
+            TextView people = row.findViewById(R.id.free_window_people);
+            if (planCountsFailed) people.setText("本机计划人数未知");
+            else if (!planCountsReady) people.setText("本机计划：正在读取…");
+            else {
+                int count = PlanningIntervals.countStudyPeople(studyPlans, space.id, start, end);
+                people.setText(count == 0 ? "本机暂无自习计划" : "本机计划：" + count + " 人（与此时段重叠）");
+            }
+            MaterialButton button = row.findViewById(R.id.free_window_plan);
+            button.setTag(new WindowAction(space.id, start, end));
+            boolean ended = end <= TimeProvider.now();
+            button.setEnabled(!ended); if (ended) button.setText("时段已结束");
+            button.setOnClickListener(this::planInWindow);
+            freeWindowList.addView(row);
+        }
+        MaterialButton more = findViewById(R.id.free_windows_more);
+        more.setVisibility(freeWindows.size() > 3 ? View.VISIBLE : View.GONE);
+        more.setText(windowsExpanded ? "收起其他空档" : "查看其余 " + (freeWindows.size() - shown) + " 个空档");
+        findViewById(R.id.free_windows_retry).setVisibility(planCountsFailed ? View.VISIBLE : View.GONE);
+    }
+
+    private void toggleFreeWindows(View ignored) { windowsExpanded = !windowsExpanded; renderFreeWindowRows(); }
+    private void retryWindowPlans(View ignored) { if (space != null) render(); }
+
+    private void planInWindow(View view) {
+        WindowAction action = (WindowAction) view.getTag();
+        long now = TimeProvider.now();
+        long nextMinute = now % 60_000L == 0 ? now : now + 60_000L - now % 60_000L;
+        long start = Math.max(action.startsAt, nextMinute), end = Math.min(action.endsAt, start + 120 * 60_000L);
+        if (end <= start) {
+            Toast.makeText(this, "此空档已结束，请重新选择", Toast.LENGTH_SHORT).show(); load(); return;
+        }
+        startActivity(PlannerActivity.createIntent(this, action.spaceId, start, end));
+    }
+
+    private static String minuteLabel(int minute) { return minute == 1440 ? "24:00" : TimeText.hhmm(minute); }
+
+    private static final class WindowAction {
+        final String spaceId;
+        final long startsAt, endsAt;
+        WindowAction(String spaceId, long startsAt, long endsAt) {
+            this.spaceId = spaceId; this.startsAt = startsAt; this.endsAt = endsAt;
+        }
     }
 
     private boolean showingNow() { return dayOffset == 0 && queryMinute < 0 && !TimeProvider.isFake(); }

@@ -15,8 +15,8 @@ import java.util.TreeMap;
 
 /** Local ordering of equally suitable spaces, not an estimate of live occupancy. */
 public final class StudyRecommendation {
-    /** A duration calculation horizon, not a claim about opening hours or access. */
-    public static final int CALCULATION_LIMIT_MINUTE = 21 * 60;
+    /** Calculate only within the covered calendar day; this does not establish opening hours or access. */
+    public static final int CALCULATION_LIMIT_MINUTE = 24 * 60;
     public static final long CROWD_TTL_MILLIS = 30L * 60 * 1000;
     public enum Mode { SPREAD, LONGEST, ROOM_NUMBER }
     public enum CrowdLevel { LOW, MEDIUM, HIGH, UNKNOWN }
@@ -56,6 +56,12 @@ public final class StudyRecommendation {
     public static boolean available(Candidate candidate) {
         return (candidate.state == StatusCalculator.State.FREE || candidate.state == StatusCalculator.State.SOON)
                 && candidate.freeMinutes > 0;
+    }
+
+    /** The whole requested interval must be free; a class beginning exactly at its end is allowed. */
+    public static boolean meetsMinimumDuration(Candidate candidate, int minimumMinutes) {
+        return minimumMinutes <= 0 || (candidate != null && available(candidate)
+                && candidate.freeMinutes >= minimumMinutes);
     }
 
     public static CrowdLevel crowdLevel(String value) {
