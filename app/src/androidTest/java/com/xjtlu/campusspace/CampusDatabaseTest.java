@@ -111,7 +111,8 @@ public class CampusDatabaseTest {
             old.setVersion(1);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, migrationName).allowMainThreadQueries()
-                .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3).build();
+                .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3,
+                        CrowdMigration.MIGRATION_3_4).build();
         assertEquals(2, db.dao().countNotes()); // Opening triggers Room's real schema comparison.
         Rows.Note roomNote = null, buildingNote = null;
         for (Rows.Note note : db.dao().notes()) {

@@ -31,4 +31,8 @@ public class Note {
     public List<String> imagePaths = new ArrayList<>();
     public long createdAt;
     public String nickname = "";
+    /** Location text is projected from the actual space/equipment rows, never inferred from IDs. */
+    public String locationLabel = "";
+    public String locationSubtitle = "";
+    public boolean locationAvailable;
 }

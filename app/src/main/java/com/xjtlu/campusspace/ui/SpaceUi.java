@@ -55,9 +55,9 @@ public final class SpaceUi {
             for (LibrarySeat seat : repo.seatsOfGroup(group.id, 0)) {
                 if (!s.id.equals(seat.spaceId)) continue;
                 total++;
-                if (LibrarySeat.AVAILABLE.equals(seat.status) || LibrarySeat.PART_FREE.equals(seat.status))
+                if (LibrarySeat.AVAILABLE.equals(seat.status))
                     return StatusCalculator.State.FREE;
-                if (!LibrarySeat.UNKNOWN.equals(seat.status)) known++;
+                if (!LibrarySeat.UNKNOWN.equals(seat.status) && !LibrarySeat.PART_FREE.equals(seat.status)) known++;
             }
             if (total > 0 && known == total) return StatusCalculator.State.IN_CLASS;
         }

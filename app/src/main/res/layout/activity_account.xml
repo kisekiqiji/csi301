@@ -30,7 +30,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="浏览无需登录，登录后可以发布纸条。"
+                android:text="浏览无需登录，登录后可以发布纸条、反馈现场人数。"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />

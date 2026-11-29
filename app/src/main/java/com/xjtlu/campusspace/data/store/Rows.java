@@ -201,4 +201,18 @@ public final class Rows {
         @ColumnInfo(name = "object_key") @NonNull public String objectKey = "";
         @ColumnInfo(name = "sort_order") public int sortOrder;
     }
+
+    /** One local, expiring observation per account and physical space. */
+    @Entity(tableName = "crowd_reports", foreignKeys = {
+            @ForeignKey(entity = Space.class, parentColumns = "id", childColumns = "space_id", onDelete = ForeignKey.CASCADE),
+            @ForeignKey(entity = User.class, parentColumns = "id", childColumns = "author_id", onDelete = ForeignKey.CASCADE)},
+            indices = {@Index(value = {"author_id", "space_id"}, unique = true),
+                    @Index(value = {"space_id", "created_at"})})
+    public static class CrowdReport {
+        @PrimaryKey @NonNull public String id = "";
+        @ColumnInfo(name = "space_id") @NonNull public String spaceId = "";
+        @ColumnInfo(name = "author_id") @NonNull public String authorId = "";
+        @NonNull public String level = "LOW";
+        @ColumnInfo(name = "created_at") public long createdAt;
+    }
 }

@@ -7,6 +7,30 @@
     android:paddingHorizontal="14dp"
     android:paddingVertical="10dp">
 
+    <com.google.android.material.chip.Chip
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/note_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="1dp"
+        android:ellipsize="end"
+        android:maxWidth="320dp"
+        android:textColor="#2454A6"
+        android:textSize="12sp"
+        app:chipBackgroundColor="#EAF0FC"
+        app:chipMinHeight="32dp"
+        app:ensureMinTouchTargetSize="true"
+        tools:text="#FB-101 · 1F ›" />
+
+    <TextView
+        android:id="@+id/note_location_detail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="7dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        tools:text="设备：打印机 · 1F 电梯口" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

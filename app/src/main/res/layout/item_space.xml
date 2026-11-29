@@ -63,6 +63,39 @@
             tools:text="1F · 可容纳 100 人 · 大教室" />
 
         <TextView
+            android:id="@+id/tv_availability_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="可连续自习 1 小时 40 分钟 · 至 16:00" />
+
+        <TextView
+            android:id="@+id/tv_crowd_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="本机反馈：人少 · 5 分钟前" />
+
+        <TextView
+            android:id="@+id/tv_recommendation_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/state_free"
+            android:textSize="11sp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="分散推荐 · 换一批可查看其他楼层" />
+
+        <TextView
             android:id="@+id/tv_fac"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

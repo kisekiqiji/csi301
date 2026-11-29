@@ -576,6 +576,31 @@ public final class Repo {
         });
     }
 
+    /** Apply the full geographic/text filter before taking the latest 100 matching visible notes. */
+    public void notesForLocation(String buildingCode, String floorCode, String keyword,
+                                 Callback<List<Note>> callback) {
+        notesForLocation(buildingCode, floorCode, keyword, callback, null);
+    }
+
+    public void notesForLocation(String buildingCode, String floorCode, String keyword,
+                                 Callback<List<Note>> callback, Callback<String> onError) {
+        final String building = blank(buildingCode) ? null : buildingCode.trim();
+        final String floor = blank(floorCode) ? null : floorCode.trim();
+        final String query = value(keyword).trim();
+        io.execute(() -> {
+            try {
+                List<Note> ready = mapNotes(db.dao().notesForLocation(building, floor, query, 100));
+                main.post(() -> callback.onResult(ready));
+            } catch (RuntimeException failure) {
+                Log.e("CampusSpace", "Cannot load location notes", failure);
+                main.post(() -> {
+                    if (onError != null) onError.onResult("暂时无法读取纸条，请重试");
+                    else callback.onResult(new ArrayList<>());
+                });
+            }
+        });
+    }
+
     /** Account-specific reads always derive the author from the current local session. */
     public void myNotes(Callback<List<Note>> callback) {
         LocalAuth.get(app).ensureLoaded(() -> io.execute(() -> {
@@ -610,6 +635,7 @@ public final class Repo {
     }
 
     private List<Note> mapNotes(List<Rows.Note> rows) {
+        Catalog locations = catalog;
         Map<String, Rows.User> authors = new HashMap<>();
         for (Rows.User user : db.dao().users()) authors.put(user.id, user);
         Map<String, List<Rows.NoteImage>> images = new HashMap<>();
@@ -630,7 +656,28 @@ public final class Repo {
             note.content = row.body;
             note.createdAt = row.createdAt;
             Rows.User author = authors.get(row.authorId);
-            note.nickname = author == null ? "匿名同学" : author.displayName;
+            note.nickname = author == null || blank(author.displayName) ? "匿名同学" : author.displayName;
+            Space space = locations.spaces.get(row.spaceId);
+            note.locationAvailable = space != null;
+            if (space == null) {
+                note.locationLabel = "位置记录缺失";
+                note.locationSubtitle = "无法确认原绑定空间";
+            } else {
+                String floor = blank(space.floorCode) ? space.floor + "F" : space.floorCode;
+                note.locationLabel = "#" + (blank(space.name) ? space.id : space.name) + " · " + floor;
+                String context = value(space.building);
+                if (!blank(space.locationHint)) context += " · " + space.locationHint;
+                Facility equipment = locations.equipment.get(row.equipmentId);
+                if (equipment != null && row.spaceId.equals(equipment.spaceId)) {
+                    String equipmentName = blank(equipment.name) ? equipment.type : equipment.name;
+                    note.locationSubtitle = "设备：" + equipmentName
+                            + (blank(equipment.locationText) ? "" : " · " + equipment.locationText);
+                } else if (!blank(row.equipmentId)) {
+                    note.locationSubtitle = context + " · 设备记录缺失";
+                } else {
+                    note.locationSubtitle = context;
+                }
+            }
             List<Rows.NoteImage> attached = new ArrayList<>(images.getOrDefault(row.id, Collections.emptyList()));
             attached.sort(Comparator.comparingInt(image -> image.sortOrder));
             for (Rows.NoteImage image : attached) note.imagePaths.add(imagePath(image.objectKey));

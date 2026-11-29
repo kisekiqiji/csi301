@@ -1,5 +1,5 @@
--- CampusSpace v3: schema only, exported from the verified Android database.
--- Includes local account fields, foreign keys, indexes, and integrity triggers.
+-- CampusSpace v4: schema only, exported from the verified Android database.
+-- Includes local accounts, crowd feedback, foreign keys, indexes and integrity triggers.
 PRAGMA foreign_keys = ON;
 BEGIN TRANSACTION;
 
@@ -32,6 +32,8 @@ CREATE TABLE `users` (`id` TEXT NOT NULL, `auth_subject` TEXT, `display_name` TE
 CREATE TABLE `notes` (`id` TEXT NOT NULL, `space_id` TEXT NOT NULL, `author_id` TEXT NOT NULL, `equipment_id` TEXT, `type` TEXT NOT NULL, `body` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `status` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`space_id`) REFERENCES `spaces`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`author_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`equipment_id`, `space_id`) REFERENCES `equipment`(`id`, `space_id`) ON UPDATE NO ACTION ON DELETE RESTRICT );
 
 CREATE TABLE `note_images` (`id` TEXT NOT NULL, `note_id` TEXT NOT NULL, `object_key` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`note_id`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
+
+CREATE TABLE `crowd_reports` (`id` TEXT NOT NULL, `space_id` TEXT NOT NULL, `author_id` TEXT NOT NULL, `level` TEXT NOT NULL, `created_at` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`space_id`) REFERENCES `spaces`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`author_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
 
 CREATE UNIQUE INDEX `index_buildings_code` ON `buildings` (`code`);
 
@@ -82,6 +84,10 @@ CREATE INDEX `index_notes_equipment_id_space_id` ON `notes` (`equipment_id`, `sp
 CREATE INDEX `index_notes_created_at` ON `notes` (`created_at`);
 
 CREATE UNIQUE INDEX `index_note_images_note_id_sort_order` ON `note_images` (`note_id`, `sort_order`);
+
+CREATE UNIQUE INDEX `index_crowd_reports_author_id_space_id` ON `crowd_reports` (`author_id`, `space_id`);
+
+CREATE INDEX `index_crowd_reports_space_id_created_at` ON `crowd_reports` (`space_id`, `created_at`);
 
 CREATE TRIGGER `guard_buildings_identity_insert` BEFORE INSERT ON `buildings` WHEN length(trim(NEW.id)) = 0 BEGIN SELECT RAISE(ABORT, 'Invalid buildings identity'); END;
 
@@ -209,4 +215,13 @@ CREATE TRIGGER guard_users_account_update BEFORE UPDATE ON users WHEN NEW.passwo
 
 CREATE TRIGGER guard_users_preserve_legacy_author BEFORE UPDATE ON users WHEN OLD.username IS NULL AND NEW.username IS NOT NULL BEGIN SELECT RAISE(ABORT, 'Legacy authors cannot become login accounts'); END;
 
+CREATE TRIGGER guard_crowd_reports_values_insert BEFORE INSERT ON crowd_reports WHEN length(trim(NEW.id)) = 0 OR NEW.level NOT IN ('LOW','MEDIUM','HIGH') OR NEW.created_at <= 0 OR NEW.created_at > (CAST(strftime('%s','now') AS INTEGER) * 1000 + CAST(substr(strftime('%f','now'),4,3) AS INTEGER)) OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = NEW.author_id AND u.username IS NOT NULL AND length(trim(u.username)) > 0) BEGIN SELECT RAISE(ABORT, 'Invalid local crowd report'); END;
+
+CREATE TRIGGER guard_crowd_reports_values_update BEFORE UPDATE ON crowd_reports WHEN length(trim(NEW.id)) = 0 OR NEW.level NOT IN ('LOW','MEDIUM','HIGH') OR NEW.created_at <= 0 OR NEW.created_at > (CAST(strftime('%s','now') AS INTEGER) * 1000 + CAST(substr(strftime('%f','now'),4,3) AS INTEGER)) OR NOT EXISTS (SELECT 1 FROM users u WHERE u.id = NEW.author_id AND u.username IS NOT NULL AND length(trim(u.username)) > 0) BEGIN SELECT RAISE(ABORT, 'Invalid local crowd report'); END;
+
+CREATE TRIGGER guard_crowd_reports_owner BEFORE UPDATE ON crowd_reports WHEN OLD.author_id != NEW.author_id OR OLD.space_id != NEW.space_id BEGIN SELECT RAISE(ABORT, 'Crowd report ownership cannot change'); END;
+
+CREATE TRIGGER guard_users_crowd_author BEFORE UPDATE ON users WHEN (NEW.username IS NULL OR length(trim(NEW.username)) = 0) AND EXISTS (SELECT 1 FROM crowd_reports c WHERE c.author_id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Crowd reports require a registered author'); END;
+
+PRAGMA user_version = 4;
 COMMIT;

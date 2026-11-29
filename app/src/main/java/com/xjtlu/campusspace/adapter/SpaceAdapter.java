@@ -36,11 +36,22 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         public final Space space;
         public final StatusCalculator.State state;
         public final String subtitle;
+        public final String availabilityHint;
+        public final String crowdHint;
+        public final String recommendationHint;
 
         public Item(Space space, StatusCalculator.State state, String subtitle) {
+            this(space, state, subtitle, null, null, null);
+        }
+
+        public Item(Space space, StatusCalculator.State state, String subtitle,
+                    String availabilityHint, String crowdHint, String recommendationHint) {
             this.space = space;
             this.state = state;
             this.subtitle = subtitle;
+            this.availabilityHint = availabilityHint;
+            this.crowdHint = crowdHint;
+            this.recommendationHint = recommendationHint;
         }
     }
 
@@ -80,6 +91,9 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
 
         h.name.setText(s.name);
         h.sub.setText(it.subtitle);
+        bindHint(h.availability, it.availabilityHint);
+        bindHint(h.crowd, it.crowdHint);
+        bindHint(h.recommendation, it.recommendationHint);
 
         String fac = s.facilities == null ? "" : s.facilities.replace(",", " · ");
         h.fac.setText(fac);
@@ -95,7 +109,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             label = "即将上课";
         } else if (it.state == StatusCalculator.State.FREE) {
             color = h.itemView.getContext().getResources().getColor(R.color.state_free, null);
-            label = "CLASSROOM".equals(s.type) || s.isDiscussionArea() ? "空闲中" : "有空余";
+            label = "CLASSROOM".equals(s.type) || s.isDiscussionArea() ? "课表空档" : "有空余";
         } else {
             color = 0xFF7D8592;
             label = "状态未知";
@@ -121,11 +135,17 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         return items.size();
     }
 
+    private static void bindHint(TextView view, String text) {
+        view.setText(text);
+        view.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     static class VH extends RecyclerView.ViewHolder {
         final TextView name;
         final TextView state;
         final TextView sub;
         final TextView fac;
+        final TextView availability, crowd, recommendation;
         final ImageButton fav;
 
         VH(@NonNull View v) {
@@ -134,6 +154,9 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             state = v.findViewById(R.id.tv_state);
             sub = v.findViewById(R.id.tv_sub);
             fac = v.findViewById(R.id.tv_fac);
+            availability = v.findViewById(R.id.tv_availability_hint);
+            crowd = v.findViewById(R.id.tv_crowd_hint);
+            recommendation = v.findViewById(R.id.tv_recommendation_hint);
             fav = v.findViewById(R.id.btn_fav);
         }
     }

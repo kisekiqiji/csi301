@@ -27,6 +27,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -35,57 +37,76 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.xjtlu.campusspace.R;
-import com.xjtlu.campusspace.adapter.NoteAdapter;
 import com.xjtlu.campusspace.adapter.SpaceAdapter;
 import com.xjtlu.campusspace.core.ClassroomSearch;
+import com.xjtlu.campusspace.core.StudyRecommendation;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.data.Repo;
+import com.xjtlu.campusspace.data.CrowdStore;
+import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.entity.BookableSlot;
 import com.xjtlu.campusspace.data.entity.Building;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
-import com.xjtlu.campusspace.data.entity.Note;
+import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.ui.SpaceUi;
+import com.xjtlu.campusspace.ui.note.NotesFragment;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.UUID;
 
 /** Find rooms at a chosen calendar time, keeping the application clock untouched. */
 public class HomeFragment extends Fragment {
     private static final TimeZone CAMPUS_ZONE = TimeZone.getTimeZone("Asia/Shanghai");
     private static final String ALL_BUILDINGS = "__ALL_BUILDINGS__";
+    private static final String NOTES_TAG = "home_notes";
     private Repo repo;
     private SpaceAdapter adapter;
-    private NoteAdapter notes;
     private View header;
     private TextView summary, empty;
     private MaterialButton dateButton, timeButton;
-    private ChipGroup buildingChips, filterChips, advancedChips;
-    private Chip nowChip, tomorrowChip;
-    private MaterialButtonToggleGroup toggle;
+    private ChipGroup buildingChips, filterChips, advancedChips, recommendationChips;
+    private Chip nowChip, tomorrowChip, suitableChip;
+    private MaterialButtonToggleGroup toggle, pageToggle;
     private EditText search;
     private String building, floorCode, keyword = "";
     private boolean publicScope, whiteboard, projector, queryNow = true, binding;
+    private boolean showNotes, suitableOnly, preferLowCrowd, advancedExpanded;
+    private StudyRecommendation.Mode recommendationMode = StudyRecommendation.Mode.SPREAD;
+    private String installationId;
+    private long sessionNonce;
+    private final Map<String, Rows.CrowdReport> crowdBySpace = new HashMap<>();
     private int filter = 1, minimumCapacity, queryMinute;
     private long selectedDate;
     private List<String> floorOptions = new ArrayList<>();
     private final Runnable delayedSearch = this::refresh;
+    private final Runnable minuteTicker = this::tick;
 
     private final ActivityResultLauncher<Intent> buildingPicker = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::onBuildingSelected);
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        android.content.SharedPreferences preferences = requireContext().getSharedPreferences("campusspace_recommendation", Context.MODE_PRIVATE);
+        installationId = preferences.getString("installation_id", null);
+        if (installationId == null) {
+            installationId = UUID.randomUUID().toString();
+            preferences.edit().putString("installation_id", installationId).apply();
+        }
+        sessionNonce = state == null ? UUID.randomUUID().getMostSignificantBits() : state.getLong("recommendation_nonce");
         if (state != null) {
             building = state.getString("building"); publicScope = state.getBoolean("public_scope");
             floorCode = state.getString("floor"); keyword = state.getString("keyword", "");
@@ -93,6 +114,11 @@ public class HomeFragment extends Fragment {
             filter = state.getInt("filter", 1); minimumCapacity = state.getInt("capacity");
             queryNow = state.getBoolean("query_now", true); queryMinute = state.getInt("query_minute");
             selectedDate = state.getLong("query_date", ClassroomSearch.dayStart(TimeProvider.now(), 0));
+            showNotes = state.getBoolean("show_notes"); suitableOnly = state.getBoolean("suitable_only");
+            preferLowCrowd = state.getBoolean("prefer_low_crowd");
+            advancedExpanded = state.getBoolean("advanced_expanded");
+            try { recommendationMode = StudyRecommendation.Mode.valueOf(state.getString("recommendation_mode", "SPREAD")); }
+            catch (IllegalArgumentException ignored) { recommendationMode = StudyRecommendation.Mode.SPREAD; }
         } else selectedDate = ClassroomSearch.dayStart(TimeProvider.now(), 0);
     }
 
@@ -111,16 +137,16 @@ public class HomeFragment extends Fragment {
         buildingChips = header.findViewById(R.id.chips_building);
         filterChips = header.findViewById(R.id.chips_filter);
         advancedChips = header.findViewById(R.id.chips_advanced_filter);
+        recommendationChips = header.findViewById(R.id.chips_recommendation);
         dateButton = header.findViewById(R.id.btn_query_date); timeButton = header.findViewById(R.id.btn_query_time);
         nowChip = header.findViewById(R.id.chip_query_now); tomorrowChip = header.findViewById(R.id.chip_query_tomorrow);
+        suitableChip = header.findViewById(R.id.chip_suitable_study);
         search = header.findViewById(R.id.et_room_search); search.setText(keyword);
         adapter = new SpaceAdapter(this::openSpace, this::toggleFavorite);
-        notes = new NoteAdapter(false);
-        TextView notesHeading = new TextView(requireContext());
-        notesHeading.setText("最新纸条"); notesHeading.setTextSize(14); notesHeading.setTypeface(null, android.graphics.Typeface.BOLD);
-        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
-        notesHeading.setPadding(pad, pad, pad, pad / 2);
-        list.setAdapter(new ConcatAdapter(new SingleViewAdapter(header), adapter, new SingleViewAdapter(notesHeading), notes));
+        list.setAdapter(new ConcatAdapter(new SingleViewAdapter(header), adapter));
+        pageToggle = view.findViewById(R.id.toggle_home_page);
+        pageToggle.check(showNotes ? R.id.btn_home_notes : R.id.btn_home_spaces);
+        pageToggle.addOnButtonCheckedListener(this::selectPage);
         toggle = header.findViewById(R.id.toggle_scope);
         syncControls();
         toggle.addOnButtonCheckedListener(this::selectScope);
@@ -128,6 +154,9 @@ public class HomeFragment extends Fragment {
         dateButton.setOnClickListener(this::pickDate); timeButton.setOnClickListener(this::pickTime);
         nowChip.setOnClickListener(this::selectNow);
         tomorrowChip.setOnClickListener(this::selectTomorrow);
+        suitableChip.setOnClickListener(this::selectSuitable);
+        header.findViewById(R.id.btn_more_filters).setOnClickListener(this::toggleAdvancedFilters);
+        header.findViewById(R.id.btn_shuffle_recommendations).setOnClickListener(this::shuffleRecommendations);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -139,10 +168,19 @@ public class HomeFragment extends Fragment {
         search.setOnEditorActionListener(this::submitSearch);
         view.findViewById(R.id.fab_note).setOnClickListener(this::publishNote);
         summary.setText("正在读取校园空间…");
+        renderPage();
         load();
     }
 
-    @Override public void onResume() { super.onResume(); if (repo != null) load(); }
+    @Override public void onResume() {
+        super.onResume();
+        if (repo != null) { renderPage(); load(); }
+        scheduleTick();
+    }
+    @Override public void onPause() {
+        if (header != null) header.removeCallbacks(minuteTicker);
+        super.onPause();
+    }
     @Override public void onHiddenChanged(boolean hidden) { super.onHiddenChanged(hidden); if (!hidden && repo != null) load(); }
 
     private void load() {
@@ -157,14 +195,75 @@ public class HomeFragment extends Fragment {
             return;
         }
         summary.setOnClickListener(null); syncControls(); refresh();
-        repo.latestNotes(6, this::showLatestNotes);
+        CrowdStore.get(requireContext()).load(this::onCrowdLoaded);
+        LocalAuth.get(requireContext()).ensureLoaded(this::refresh);
     }
 
-    private void showLatestNotes(List<Note> rows) {
-        if (isAdded() && getView() != null) notes.setItems(rows);
+    private void onCrowdLoaded(List<Rows.CrowdReport> reports) {
+        if (!isAdded() || getView() == null) return;
+        crowdBySpace.clear();
+        long now = System.currentTimeMillis();
+        for (Rows.CrowdReport report : reports) {
+            if (report.id == null || report.id.isEmpty() || report.authorId == null || report.authorId.isEmpty()
+                    || !StudyRecommendation.freshCrowd(StudyRecommendation.crowdLevel(report.level), report.createdAt, now)) continue;
+            Rows.CrowdReport previous = crowdBySpace.get(report.spaceId);
+            if (previous == null || report.createdAt > previous.createdAt) crowdBySpace.put(report.spaceId, report);
+        }
+        refresh();
+        scheduleTick();
+    }
+
+    private void tick() {
+        if (header == null || !isResumed()) return;
+        if (!showNotes) refresh();
+        scheduleTick();
+    }
+
+    private void scheduleTick() {
+        if (header == null || !isResumed()) return;
+        long delay = 60000, now = System.currentTimeMillis();
+        if (canUseCrowd()) for (Rows.CrowdReport report : crowdBySpace.values()) {
+            long remaining = report.createdAt + StudyRecommendation.CROWD_TTL_MILLIS - now;
+            if (remaining > 0) delay = Math.min(delay, remaining);
+        }
+        header.removeCallbacks(minuteTicker);
+        header.postDelayed(minuteTicker, Math.max(1, delay));
     }
 
     private void retryLoad(View view) { load(); }
+
+    private void selectPage(MaterialButtonToggleGroup group, int id, boolean checked) {
+        if (!checked) return;
+        showNotes = id == R.id.btn_home_notes;
+        search.clearFocus();
+        InputMethodManager keyboard = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(search.getWindowToken(), 0);
+        renderPage();
+        if (!showNotes) refresh();
+    }
+
+    private void renderPage() {
+        View view = getView();
+        if (view == null) return;
+        view.findViewById(R.id.home_space_panel).setVisibility(showNotes ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.home_notes_container).setVisibility(showNotes ? View.VISIBLE : View.GONE);
+        if (getChildFragmentManager().isStateSaved()) return;
+        Fragment current = getChildFragmentManager().findFragmentByTag(NOTES_TAG);
+        if (current == null && !showNotes) return;
+        NotesFragment papers = current instanceof NotesFragment ? (NotesFragment) current
+                : NotesFragment.newInstance(building, publicScope, floorCode);
+        papers.setScope(building, publicScope, floorCode);
+        FragmentTransaction transaction = getChildFragmentManager().beginTransaction();
+        if (!papers.isAdded()) transaction.add(R.id.home_notes_container, papers, NOTES_TAG);
+        if (showNotes) transaction.show(papers); else transaction.hide(papers);
+        transaction.setMaxLifecycle(papers, showNotes ? Lifecycle.State.RESUMED : Lifecycle.State.STARTED);
+        transaction.commitNow();
+    }
+
+    private void syncNoteScope() {
+        Fragment current = getChildFragmentManager().findFragmentByTag(NOTES_TAG);
+        if (current instanceof NotesFragment) ((NotesFragment) current).setScope(building, publicScope, floorCode);
+    }
 
     private void onBuildingSelected(ActivityResult result) {
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
@@ -180,7 +279,7 @@ public class HomeFragment extends Fragment {
         search.clearFocus();
         InputMethodManager keyboard = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(search.getWindowToken(), 0);
-        SpaceUi.open(requireContext(), space, selectedOffset(), selectedMinute());
+        SpaceUi.open(requireContext(), space, selectedOffset(), queryNow ? -1 : selectedMinute());
     }
 
     private void toggleFavorite(Space space, boolean favorite) {
@@ -237,8 +336,18 @@ public class HomeFragment extends Fragment {
 
     private void selectWhiteboard(View view) { whiteboard = !whiteboard; buildAdvanced(); refresh(); }
     private void selectProjector(View view) { projector = !projector; buildAdvanced(); refresh(); }
+    private void selectSuitable(View view) { suitableOnly = !suitableOnly; buildAdvanced(); refresh(); }
+    private void selectCrowdPreference(View view) { preferLowCrowd = !preferLowCrowd; buildAdvanced(); refresh(); }
+    private void toggleAdvancedFilters(View view) { advancedExpanded = !advancedExpanded; buildAdvanced(); }
+    private void selectRecommendationMode(View view) {
+        recommendationMode = (StudyRecommendation.Mode) view.getTag(); buildRecommendations(); refresh();
+    }
+    private void shuffleRecommendations(View view) {
+        sessionNonce++; refresh();
+    }
     private void resetConditions(View view) {
-        minimumCapacity = 0; whiteboard = projector = false; floorCode = null; buildAdvanced(); refresh();
+        minimumCapacity = 0; whiteboard = projector = suitableOnly = preferLowCrowd = false;
+        floorCode = null; buildAdvanced(); refresh();
     }
 
     private void syncControls() {
@@ -249,7 +358,7 @@ public class HomeFragment extends Fragment {
         tomorrowChip.setChecked(!queryNow && selectedOffset() == 1 && queryMinute == 840);
         dateButton.setText(dateLabel() + "  ▾");
         timeButton.setText(TimeText.hhmm(selectedMinute()) + (queryNow ? " · 现在" : "") + "  ▾");
-        buildBuildings(); buildFilters(); buildAdvanced();
+        buildBuildings(); buildFilters(); buildAdvanced(); buildRecommendations(); syncNoteScope();
         binding = false;
     }
 
@@ -283,6 +392,14 @@ public class HomeFragment extends Fragment {
 
     private void buildAdvanced() {
         advancedChips.removeAllViews();
+        suitableChip.setChecked(suitableOnly);
+        header.findViewById(R.id.advanced_filters_row).setVisibility(advancedExpanded ? View.VISIBLE : View.GONE);
+        int selectedFilters = (minimumCapacity > 0 ? 1 : 0) + (whiteboard ? 1 : 0) + (projector ? 1 : 0)
+                + (floorCode != null ? 1 : 0) + (preferLowCrowd ? 1 : 0);
+        ((TextView) header.findViewById(R.id.btn_more_filters)).setText((selectedFilters > 0 ? "筛选 · " + selectedFilters : "更多筛选")
+                + (advancedExpanded ? " ▴" : " ▾"));
+        Chip crowd = chip("优先人少反馈", preferLowCrowd);
+        crowd.setEnabled(canUseCrowd()); crowd.setOnClickListener(this::selectCrowdPreference);
         Chip capacity20 = chip("20人+", minimumCapacity == 20);
         capacity20.setTag(20); capacity20.setOnClickListener(this::selectCapacity);
         Chip capacity50 = chip("50人+", minimumCapacity == 50);
@@ -295,7 +412,19 @@ public class HomeFragment extends Fragment {
         floors.setCheckable(false); floors.setOnClickListener(this::pickFloor);
         Chip clear = chip("重置条件", false); clear.setCheckable(false);
         clear.setOnClickListener(this::resetConditions);
-        for (Chip chip : new Chip[]{capacity20, capacity50, board, projection, floors, clear}) advancedChips.addView(chip);
+        for (Chip chip : new Chip[]{crowd, capacity20, capacity50, board, projection, floors, clear}) advancedChips.addView(chip);
+    }
+
+    private void buildRecommendations() {
+        recommendationChips.removeAllViews();
+        StudyRecommendation.Mode[] modes = StudyRecommendation.Mode.values();
+        String[] labels = {"分散推荐", "空档更长", "按房间号"};
+        for (int i = 0; i < modes.length; i++) {
+            Chip chip = chip(labels[i], recommendationMode == modes[i]);
+            chip.setTag(modes[i]); chip.setOnClickListener(this::selectRecommendationMode);
+            recommendationChips.addView(chip);
+        }
+        header.findViewById(R.id.btn_shuffle_recommendations).setEnabled(recommendationMode == StudyRecommendation.Mode.SPREAD);
     }
 
     private Chip chip(String label, boolean checked) {
@@ -341,7 +470,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void selectFloor(DialogInterface dialog, int which) {
-        floorCode = which == 0 ? null : floorOptions.get(which); dialog.dismiss(); buildAdvanced(); refresh();
+        floorCode = which == 0 ? null : floorOptions.get(which); dialog.dismiss(); buildAdvanced(); syncNoteScope(); refresh();
     }
 
     private void refresh() {
@@ -350,6 +479,8 @@ public class HomeFragment extends Fragment {
             building = repo.pendingBuilding; repo.pendingBuilding = null;
             publicScope = true; filter = 0; floorCode = null; syncControls();
         }
+        syncNoteScope();
+        if (showNotes) return;
         dateButton.setText(dateLabel() + "  ▾");
         timeButton.setText(TimeText.hhmm(selectedMinute()) + (queryNow ? " · 现在" : "") + "  ▾");
         ClassroomSearch.Filters filters = new ClassroomSearch.Filters();
@@ -359,31 +490,112 @@ public class HomeFragment extends Fragment {
         List<Space> spaces = publicScope ? repo.publicSpacesOf(building) : repo.spacesOf(building);
         final int day = selectedOffset(), minute = selectedMinute();
         ClassroomSearch.Results results = ClassroomSearch.search(spaces, filters, space -> stateAt(space, day, minute));
-        List<SpaceAdapter.Item> items = new ArrayList<>();
+        long now = System.currentTimeMillis();
+        List<StudyRecommendation.Candidate> candidates = new ArrayList<>();
         for (ClassroomSearch.Match match : results.matches) {
-            String subtitle = SpaceUi.subtitle(match.space) + " · " + dateLabel() + " " + TimeText.hhmm(minute);
-            if (match.state == StatusCalculator.State.SOON) {
-                com.xjtlu.campusspace.data.entity.Lecture next = StatusCalculator.nextLecture(repo.lecturesOn(match.space.id, day), minute);
-                if (next != null) subtitle += " · 可用至 " + TimeText.hhmm(next.startMin);
-            }
-            items.add(new SpaceAdapter.Item(match.space, match.state, subtitle));
+            int freeMinutes = freeMinutesFor(match.space, day, minute);
+            Rows.CrowdReport report = activeCrowd(match.space.id, now);
+            StudyRecommendation.Candidate candidate = new StudyRecommendation.Candidate(match, freeMinutes,
+                    report == null ? StudyRecommendation.CrowdLevel.UNKNOWN : StudyRecommendation.crowdLevel(report.level),
+                    report == null ? 0 : report.createdAt);
+            if (suitableOnly && (!StudyRecommendation.available(candidate) || freeMinutes < 30)) continue;
+            candidates.add(candidate);
+        }
+        Rows.User user = LocalAuth.get(requireContext()).currentUser();
+        long seed = StudyRecommendation.seed(installationId, user == null ? "guest" : user.id, sessionNonce);
+        List<StudyRecommendation.Candidate> ordered = StudyRecommendation.order(candidates, recommendationMode,
+                preferLowCrowd && canUseCrowd(), now, seed);
+        List<SpaceAdapter.Item> items = new ArrayList<>();
+        int suitableCount = 0;
+        for (StudyRecommendation.Candidate candidate : ordered) {
+            String subtitle = SpaceUi.subtitle(candidate.space) + " · " + dateLabel() + " " + TimeText.hhmm(minute);
+            if (StudyRecommendation.available(candidate) && candidate.freeMinutes >= 30) suitableCount++;
+            items.add(new SpaceAdapter.Item(candidate.space, candidate.state, subtitle,
+                    availabilityHint(candidate, minute), crowdHint(candidate, now), recommendationHint(candidate, now)));
         }
         adapter.setFavoriteIds(FavoritesStore.get(requireContext()).ids());
         adapter.setItems(items);
         String scope = publicScope ? "公共空间" : "教室";
         String message = (building == null ? "全部楼栋" : building) + " · " + dateLabel() + " " + TimeText.hhmm(minute)
-                + "\n符合条件 " + results.candidateCount + " 处 · 该时刻空闲 " + results.freeCount + " 处";
+                + "\n显示 " + items.size() + " 处 · ≥30分钟" + (publicScope ? "可用时段 " : "课表空档 ") + suitableCount + " 处";
         if (results.unknownCount > 0) message += " · " + results.unknownCount + " 处状态未知";
+        if (recommendationMode == StudyRecommendation.Mode.SPREAD) message += "\n同等条件轮换楼栋/楼层，展示顺序不代表实时人数。";
         if ((day < -1 || day > 7) && results.unknownCount > 0) message += "\n超出演示课表范围（昨天至未来7天），无有效数据不计入空闲。";
         if (publicScope && !queryNow) message += "\n座位仅有当前快照，指定时刻无数据时显示未知。";
+        if (preferLowCrowd && !canUseCrowd()) message += "\n指定时刻或演示时间不使用现场反馈排序。";
         summary.setText(message);
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (items.isEmpty()) {
             if (spaces.isEmpty()) empty.setText("此楼栋暂无" + scope + "数据。\n可从「选择楼栋」切换，或试试全部楼栋。");
             else if (results.candidateCount == 0) empty.setText("没有符合名称、容量、设施或楼层条件的" + scope + "。\n试试清除搜索词或重置条件。");
             else if (results.unknownCount == results.candidateCount) empty.setText("所选日期或时刻暂无有效状态，无法确认空闲。\n切换「全部状态」可查看空间；也可以改选其他日期。");
+            else if (suitableOnly && minute >= StudyRecommendation.CALCULATION_LIMIT_MINUTE) empty.setText("21:00后未计算连续时长。\n可关闭「适合自习 ≥30分」查看课表或预约状态。");
+            else if (suitableOnly) empty.setText("当前条件下没有至少30分钟的连续可用时段。\n可关闭「适合自习」或调整日期时间。");
             else empty.setText("所选时刻没有符合筛选条件的" + scope + "。\n试试其他时间或切换全部状态。");
         }
+        scheduleTick();
+    }
+
+    private int freeMinutesFor(Space space, int day, int minute) {
+        if ("CLASSROOM".equals(space.type) || space.isDiscussionArea() || repo.hasSchedule(space.id, day)) {
+            return StudyRecommendation.consecutiveFreeMinutes(repo.lecturesOn(space.id, day), minute, repo.hasSchedule(space.id, day));
+        }
+        Rows.BookingGroup group = repo.bookingGroupForSpace(space.id);
+        if (group == null || !"SLOTS".equals(group.displayMode)) return -1;
+        int best = -1;
+        for (Rows.BookingResource resource : repo.bookingResources(group.id)) {
+            if (!space.id.equals(resource.spaceId) || !repo.hasBookingSnapshot(resource.id, day)) continue;
+            if (minute >= StudyRecommendation.CALCULATION_LIMIT_MINUTE) return 0;
+            List<BookableSlot> slots = repo.slotsOf(resource.id, day);
+            int cursor = minute;
+            boolean extended;
+            do {
+                extended = false;
+                for (BookableSlot slot : slots) {
+                    if (BookableSlot.FREE.equals(slot.status) && slot.startMin <= cursor && slot.endMin > cursor) {
+                        cursor = slot.endMin; extended = true;
+                    }
+                }
+            } while (extended);
+            if (cursor > minute) best = Math.max(best, Math.min(cursor, StudyRecommendation.CALCULATION_LIMIT_MINUTE) - minute);
+        }
+        return best;
+    }
+
+    private boolean canUseCrowd() { return queryNow && !TimeProvider.isFake(); }
+
+    private Rows.CrowdReport activeCrowd(String spaceId, long now) {
+        if (!canUseCrowd()) return null;
+        Rows.CrowdReport report = crowdBySpace.get(spaceId);
+        return report != null && StudyRecommendation.freshCrowd(StudyRecommendation.crowdLevel(report.level), report.createdAt, now)
+                ? report : null;
+    }
+
+    private String availabilityHint(StudyRecommendation.Candidate candidate, int minute) {
+        boolean classroom = "CLASSROOM".equals(candidate.space.type) || candidate.space.isDiscussionArea();
+        if (candidate.state == StatusCalculator.State.IN_CLASS) return classroom ? "该时刻有课" : "预约显示占用";
+        if (candidate.freeMinutes < 0) return classroom ? "连续课表空档未知" : "连续可用时段未知";
+        if (candidate.freeMinutes == 0) return classroom ? "课表空档 · 已超出21:00的时长计算范围" : "连续时长未知";
+        return "连续" + (classroom ? "课表空档 " : "预约空闲时段 ") + candidate.freeMinutes + " 分钟 · 至 "
+                + TimeText.hhmm(minute + candidate.freeMinutes);
+    }
+
+    private String crowdHint(StudyRecommendation.Candidate candidate, long now) {
+        if (!canUseCrowd() || !StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) return "现场人数未知";
+        String level = candidate.crowdLevel == StudyRecommendation.CrowdLevel.LOW ? "人少"
+                : candidate.crowdLevel == StudyRecommendation.CrowdLevel.MEDIUM ? "适中" : "较拥挤";
+        long minutes = (now - candidate.crowdReportedAt) / 60000;
+        return "本机反馈：" + level + " · " + (minutes == 0 ? "刚刚" : minutes + "分钟前");
+    }
+
+    private String recommendationHint(StudyRecommendation.Candidate candidate, long now) {
+        if (!StudyRecommendation.available(candidate)) return null;
+        boolean classroom = "CLASSROOM".equals(candidate.space.type) || candidate.space.isDiscussionArea();
+        String reason = candidate.freeMinutes >= 30 ? "≥30分钟" + (classroom ? "课表空档" : "预约空闲时段") : "短空档 · 不足30分钟";
+        if (preferLowCrowd && canUseCrowd() && candidate.crowdLevel == StudyRecommendation.CrowdLevel.LOW
+                && StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) return reason + " · 人少反馈优先";
+        if (recommendationMode == StudyRecommendation.Mode.SPREAD) return reason + " · 同等条件分散展示";
+        return reason;
     }
 
     private StatusCalculator.State stateAt(Space space, int day, int minute) {
@@ -411,8 +623,8 @@ public class HomeFragment extends Fragment {
             for (LibrarySeat seat : repo.seatsOfGroup(group.id, day)) {
                 if (!space.id.equals(seat.spaceId)) continue;
                 count++;
-                if (LibrarySeat.AVAILABLE.equals(seat.status) || LibrarySeat.PART_FREE.equals(seat.status)) return StatusCalculator.State.FREE;
-                if (LibrarySeat.UNKNOWN.equals(seat.status)) unknown = true;
+                if (LibrarySeat.AVAILABLE.equals(seat.status)) return StatusCalculator.State.FREE;
+                if (LibrarySeat.UNKNOWN.equals(seat.status) || LibrarySeat.PART_FREE.equals(seat.status)) unknown = true;
             }
             if (count > 0 && !unknown) return StatusCalculator.State.IN_CLASS;
         }
@@ -433,10 +645,14 @@ public class HomeFragment extends Fragment {
         state.putString("floor", floorCode); state.putString("keyword", keyword); state.putInt("filter", filter);
         state.putInt("capacity", minimumCapacity); state.putBoolean("whiteboard", whiteboard); state.putBoolean("projector", projector);
         state.putBoolean("query_now", queryNow); state.putLong("query_date", selectedDate); state.putInt("query_minute", queryMinute);
+        state.putBoolean("show_notes", showNotes); state.putBoolean("suitable_only", suitableOnly);
+        state.putBoolean("prefer_low_crowd", preferLowCrowd); state.putLong("recommendation_nonce", sessionNonce);
+        state.putBoolean("advanced_expanded", advancedExpanded);
+        state.putString("recommendation_mode", recommendationMode.name());
     }
 
     @Override public void onDestroyView() {
-        if (header != null) header.removeCallbacks(delayedSearch);
+        if (header != null) { header.removeCallbacks(delayedSearch); header.removeCallbacks(minuteTicker); }
         header = null; super.onDestroyView();
     }
 

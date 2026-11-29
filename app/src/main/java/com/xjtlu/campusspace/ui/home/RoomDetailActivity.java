@@ -1,6 +1,9 @@
 package com.xjtlu.campusspace.ui.home;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.content.Intent;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
@@ -18,11 +21,15 @@ import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.data.FavoritesStore;
+import com.xjtlu.campusspace.data.CrowdStore;
+import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.Repo;
+import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.ui.SpaceUi;
+import com.xjtlu.campusspace.ui.account.AccountActivity;
 import com.xjtlu.campusspace.ui.widget.TimelineView;
 import java.util.List;
 
@@ -38,6 +45,9 @@ public class RoomDetailActivity extends AppCompatActivity {
     private TextView status;
     private ChipGroup days;
     private NoteAdapter notes;
+    private final Handler refreshHandler = new Handler(Looper.getMainLooper());
+    private boolean foreground, reporting;
+    private final Runnable crowdTicker = this::onCrowdTick;
 
     @Override protected void onCreate(@Nullable Bundle saved) {
         super.onCreate(saved);
@@ -63,6 +73,12 @@ public class RoomDetailActivity extends AppCompatActivity {
         notes = new NoteAdapter(true); rv.setAdapter(notes);
         findViewById(R.id.tv_input).setOnClickListener(v -> publish());
         findViewById(R.id.tv_send).setOnClickListener(v -> publish());
+        findViewById(R.id.btn_crowd_low).setTag("LOW");
+        findViewById(R.id.btn_crowd_medium).setTag("MEDIUM");
+        findViewById(R.id.btn_crowd_high).setTag("HIGH");
+        for (int id : new int[]{R.id.btn_crowd_low, R.id.btn_crowd_medium, R.id.btn_crowd_high})
+            findViewById(id).setOnClickListener(this::reportCrowd);
+        findViewById(R.id.btn_crowd_now).setOnClickListener(this::showNowForCrowd);
         status.setText("正在加载空间数据…");
         load();
     }
@@ -91,7 +107,14 @@ public class RoomDetailActivity extends AppCompatActivity {
         });
     }
 
-    @Override protected void onResume() { super.onResume(); if (space != null) load(); }
+    @Override protected void onResume() {
+        super.onResume(); foreground = true;
+        if (space != null) load();
+        refreshHandler.postDelayed(crowdTicker, 60_000L);
+    }
+    @Override protected void onPause() {
+        foreground = false; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
+    }
     @Override protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle out) {
         out.putInt("day_offset", dayOffset); out.putInt(EXTRA_QUERY_MINUTE, queryMinute); super.onSaveInstanceState(out);
     }
@@ -156,5 +179,80 @@ public class RoomDetailActivity extends AppCompatActivity {
         repo.notesOf(Note.T_SPACE, space.id, rows -> {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
         });
+        refreshCrowd();
+    }
+
+    private boolean showingNow() { return dayOffset == 0 && queryMinute < 0 && !TimeProvider.isFake(); }
+
+    private void onCrowdTick() {
+        if (!foreground) return;
+        if (space != null) load();
+        refreshHandler.postDelayed(crowdTicker, 60_000L);
+    }
+
+    private void showNowForCrowd(View ignored) {
+        dayOffset = 0; queryMinute = -1; buildDays(); render();
+    }
+
+    private void refreshCrowd() {
+        TextView text = findViewById(R.id.tv_crowd_status);
+        boolean now = showingNow();
+        findViewById(R.id.crowd_actions).setVisibility(now ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_crowd_now).setVisibility(!now && !TimeProvider.isFake() ? View.VISIBLE : View.GONE);
+        if (!now) {
+            text.setText(TimeProvider.isFake() ? "演示时间不显示真实现场反馈" : "所选时间的现场人数未知；当前反馈不能预测未来人数");
+            return;
+        }
+        final String requestedSpace = space.id;
+        CrowdStore.get(this).load(rows -> {
+            if (!foreground || space == null || !requestedSpace.equals(space.id) || !showingNow()) return;
+            Rows.CrowdReport latest = null;
+            long realNow = System.currentTimeMillis();
+            for (Rows.CrowdReport row : rows) {
+                long age = realNow - row.createdAt;
+                if (requestedSpace.equals(row.spaceId) && age >= 0 && age < CrowdStore.TTL_MILLIS
+                        && (latest == null || row.createdAt > latest.createdAt)) latest = row;
+            }
+            if (latest == null) text.setText("现场人数未知 · 暂无 30 分钟内的本机反馈");
+            else {
+                long minutes = Math.max(0, (realNow - latest.createdAt) / 60_000L);
+                String label = "LOW".equals(latest.level) ? "人少" : "MEDIUM".equals(latest.level) ? "适中" : "较拥挤";
+                text.setText("本机反馈：" + label + " · " + (minutes == 0 ? "刚刚" : minutes + " 分钟前"));
+            }
+            refreshHandler.removeCallbacks(crowdTicker);
+            long untilExpiry = latest == null ? 60_000L : latest.createdAt + CrowdStore.TTL_MILLIS - System.currentTimeMillis();
+            refreshHandler.postDelayed(crowdTicker, Math.max(1L, Math.min(60_000L, untilExpiry)));
+        });
+    }
+
+    private void reportCrowd(View button) {
+        if (reporting || space == null || !showingNow()) return;
+        LocalAuth.get(this).ensureLoaded(() -> {
+            if (!foreground || space == null || !showingNow() || reporting) return;
+            if (LocalAuth.get(this).currentUser() == null) {
+                Toast.makeText(this, "登录本机账号后，可反馈当前现场人数", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, AccountActivity.class));
+                return;
+            }
+            setReporting(true);
+            CrowdStore.get(this).report(space.id, (String) button.getTag(), new CrowdStore.Callback<Rows.CrowdReport>() {
+                @Override public void onSuccess(Rows.CrowdReport value) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setReporting(false); refreshCrowd();
+                    Toast.makeText(RoomDetailActivity.this, "已保存本机反馈，30 分钟后自动失效", Toast.LENGTH_SHORT).show();
+                }
+                @Override public void onError(String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setReporting(false);
+                    Toast.makeText(RoomDetailActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void setReporting(boolean value) {
+        reporting = value;
+        for (int id : new int[]{R.id.btn_crowd_low, R.id.btn_crowd_medium, R.id.btn_crowd_high})
+            findViewById(id).setEnabled(!value);
     }
 }

@@ -4,6 +4,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Update;
 import androidx.annotation.Nullable;
 import com.xjtlu.campusspace.data.store.Rows;
 import java.util.List;
@@ -16,6 +17,7 @@ public interface AppDao {
     @Query("SELECT * FROM buildings ORDER BY sort_order, code") List<Rows.Building> buildings();
     @Query("SELECT * FROM floors ORDER BY building_id, sort_order, code") List<Rows.Floor> floors();
     @Query("SELECT * FROM spaces ORDER BY floor_id, code") List<Rows.Space> spaces();
+    @Nullable @Query("SELECT * FROM spaces WHERE id = :id LIMIT 1") Rows.Space spaceById(String id);
     @Query("SELECT * FROM space_facilities ORDER BY space_id, facility_code") List<Rows.SpaceFacility> spaceFacilities();
     @Query("SELECT * FROM equipment ORDER BY space_id, id") List<Rows.Equipment> equipment();
     @Query("SELECT * FROM classroom_events ORDER BY starts_at, id") List<Rows.ClassroomEvent> events();
@@ -39,6 +41,21 @@ public interface AppDao {
     @Query("SELECT * FROM notes WHERE equipment_id = :equipmentId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfEquipment(String equipmentId);
     @Query("SELECT * FROM notes WHERE author_id = :authorId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfAuthor(String authorId);
     @Query("SELECT COUNT(*) FROM notes WHERE author_id = :authorId AND status = 'VISIBLE'") int countNotesOfAuthor(String authorId);
+    @Query("SELECT n.* FROM notes n JOIN spaces s ON s.id = n.space_id "
+            + "JOIN floors f ON f.id = s.floor_id JOIN buildings b ON b.id = f.building_id "
+            + "LEFT JOIN equipment e ON e.id = n.equipment_id "
+            + "WHERE n.status = 'VISIBLE' AND (:building IS NULL OR b.code = :building) "
+            + "AND (:floor IS NULL OR f.code = :floor) AND (:keyword IS NULL OR :keyword = '' "
+            + "OR instr(lower(s.name), lower(:keyword)) > 0 OR instr(lower(s.code), lower(:keyword)) > 0 "
+            + "OR instr(lower(n.body), lower(:keyword)) > 0 OR instr(lower(e.name), lower(:keyword)) > 0 "
+            + "OR instr(lower(e.location_hint), lower(:keyword)) > 0) ORDER BY n.created_at DESC, n.id DESC LIMIT :limit")
+    List<Rows.Note> notesForLocation(String building, String floor, String keyword, int limit);
+    @Query("SELECT c.* FROM crowd_reports c JOIN users u ON u.id = c.author_id WHERE c.created_at > :earliestExclusive AND c.created_at <= :now AND c.created_at > 0 AND u.username IS NOT NULL AND length(trim(u.username)) > 0 ORDER BY c.created_at DESC, c.id")
+    List<Rows.CrowdReport> currentCrowdReports(long earliestExclusive, long now);
+    @Nullable @Query("SELECT * FROM crowd_reports WHERE author_id = :authorId AND space_id = :spaceId LIMIT 1")
+    Rows.CrowdReport crowdReportOf(String authorId, String spaceId);
+    @Insert(onConflict = OnConflictStrategy.ABORT) void insertCrowdReport(Rows.CrowdReport row);
+    @Update(onConflict = OnConflictStrategy.ABORT) int updateCrowdReport(Rows.CrowdReport row);
 
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertBuildings(List<Rows.Building> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertFloors(List<Rows.Floor> rows);
