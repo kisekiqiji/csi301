@@ -1,0 +1,23 @@
+# 楼栋线稿素材
+
+楼栋选择页使用用户提供的 11 张建筑线稿。文件名根据用户提供的带文件名缩略图截图确认，原始 PNG 原样保存在 `app/src/main/assets/buildings/`，不改写原始图片。
+
+| 原图文件 | 对应现有楼栋代码 |
+| --- | --- |
+| AS.png | Film & Creative Tech（AS） |
+| BS.png | BS |
+| DB.png | Design Building（DB） |
+| EE.png | EE |
+| ES.png | Emerging Sciences（ES） |
+| FB.png | FB |
+| HS.png | Humanities（HS） |
+| IA.png | IA，现有目录尚未包含 |
+| IR.png | IR，现有目录尚未包含 |
+| MA-MB.png | MA、MB 共用 |
+| SA-SD.png | SA、SB、SC、SD 共用 |
+
+长名称与缩写对照已核对[学校 2026 年 3 月 SIP 校园图](https://www.xjtlu.edu.cn/wp-content/uploads/2026/03/XJTLU-SIP-Campus-Map-March2026-v2.pdf)。IA 是国际学术交流中心、IR 是国际科研中心，不映射到其他楼栋。当前 16 栋目录中，13 个入口有对应素材；CB、EB、LIB 保留通用图标。没有增加楼栋、房间、课表或数据库迁移。
+
+`buildings/artwork.json` 记录建筑主体的像素区域。`BuildingArtwork` 在后台只解码该区域的小图，使用 8 MiB 内存缓存，并在显示时保留原图透明度、将线条映射为卡片的深绿色。源图片文件保持不变。卡片中的图区统一为可用宽度 × 80dp，等比例居中，不拉伸建筑。
+
+每次绑定都先恢复通用图标并清除旧滤镜，再加载当前楼栋的线稿。异步回调检查当前绑定的素材标识，防止快速滚动和 RecyclerView 复用时显示上一个楼栋的图片。素材缺失或读取失败时保留通用图标。

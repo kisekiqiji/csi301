@@ -4,12 +4,14 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.data.entity.Building;
+import com.xjtlu.campusspace.util.BuildingArtwork;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +48,7 @@ public final class BuildingGridAdapter extends RecyclerView.Adapter<RecyclerView
         if (holder instanceof Heading) { ((Heading) holder).label.setText(entry.heading); return; }
         Card card = (Card) holder;
         Building building = entry.building;
+        BuildingArtwork.bind(card.artwork, building.code);
         card.code.setText(building.code);
         card.code.setTextSize(building.code.length() > 8 ? 16 : 27);
         card.name.setText(building.name.equals(building.code) ? building.campus : building.name);
@@ -65,9 +68,11 @@ public final class BuildingGridAdapter extends RecyclerView.Adapter<RecyclerView
     }
     private static final class Card extends RecyclerView.ViewHolder {
         final MaterialCardView card;
+        final ImageView artwork;
         final TextView code, name, counts, hint;
         Card(View view) {
             super(view); card = (MaterialCardView) view;
+            artwork = view.findViewById(R.id.iv_building_artwork);
             code = view.findViewById(R.id.tv_building_code); name = view.findViewById(R.id.tv_building_name);
             counts = view.findViewById(R.id.tv_building_counts); hint = view.findViewById(R.id.tv_building_hint);
         }
