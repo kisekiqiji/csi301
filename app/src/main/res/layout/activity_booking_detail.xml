@@ -42,7 +42,7 @@
                     android:textColor="@color/text_primary"
                     android:textSize="19sp"
                     android:textStyle="bold"
-                    tools:text="CB-3F 讨论室 01" />
+                    tools:text="CB-3F Discussion room 01" />
 
                 <TextView
                     android:id="@+id/tv_meta"
@@ -51,7 +51,7 @@
                     android:layout_marginTop="3dp"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
-                    tools:text="CB区 · 8 人 · 今天（周三）" />
+                    tools:text="CB · 8 seats · Today (Wed)" />
             </LinearLayout>
 
             <HorizontalScrollView
@@ -97,7 +97,7 @@
                 android:background="@android:color/white"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
-                android:text="绿=Available　黄绿=Part Free　黄=Reserved　灰=Unavailable　蓝灰=未知"
+                android:text="@string/booking_slot_legend"
                 android:textColor="#9AA1AE"
                 android:textSize="10sp"
                 android:visibility="gone" />
@@ -109,7 +109,7 @@
                 android:layout_marginTop="10dp"
                 android:paddingHorizontal="14dp"
                 android:paddingBottom="4dp"
-                android:text="前人留下的经验"
+                android:text="@string/booking_notes_title"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -135,13 +135,13 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="给这个空间留张纸条" />
+            android:text="@string/booking_note_add" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_reserve"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:text="Go and make a reservation"
+            android:text="@string/booking_reserve"
             android:textSize="15sp"
             app:cornerRadius="14dp" />
     </LinearLayout>

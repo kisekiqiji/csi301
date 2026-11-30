@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
@@ -15,13 +14,14 @@ import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.DemoClock;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.data.Repo;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.account.ProfileFragment;
 import com.xjtlu.campusspace.ui.booking.BookingFragment;
 import com.xjtlu.campusspace.ui.demo.DemoConsoleActivity;
 import com.xjtlu.campusspace.ui.facility.FacilityFragment;
 import com.xjtlu.campusspace.ui.home.HomeFragment;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
     private BottomNavigationView nav;
     private TextView dataLabel, loadState;
     private Repo repo;
@@ -52,8 +52,8 @@ public class MainActivity extends AppCompatActivity {
         if (repo == null || !repo.isLoaded() || dataLabel == null) return;
         String label = repo.dataLabel();
         if (DemoClock.isDemo(this)) {
-            dataLabel.setText("演示模式 · " + DemoClock.label(TimeProvider.now())
-                    + "\n" + label + " · 点击打开演示控制台");
+            dataLabel.setText(L10n.s(R.string.main_demo_banner,
+                    DemoClock.label(TimeProvider.now()), label));
             dataLabel.setBackgroundColor(0xFFFFE7C2);
             dataLabel.setTextColor(0xFF7A4A00);
         } else {
@@ -65,14 +65,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void load() {
         for (int n = 0; n < nav.getMenu().size(); n++) nav.getMenu().getItem(n).setEnabled(false);
-        dataLabel.setText("正在加载校园空间数据…");
+        dataLabel.setText(L10n.s(R.string.main_loading_data));
         loadState.setVisibility(View.GONE);
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             String error = repo.getLoadError();
             if (error != null || !repo.isLoaded()) {
-                dataLabel.setText("数据加载失败");
-                loadState.setText((error == null ? "暂时无法读取校园空间数据" : error) + "\n点击重试");
+                dataLabel.setText(L10n.s(R.string.main_load_failed));
+                loadState.setText(L10n.s(R.string.main_load_error,
+                        error == null ? L10n.s(R.string.main_data_unavailable) : error));
                 loadState.setVisibility(View.VISIBLE);
                 return;
             }

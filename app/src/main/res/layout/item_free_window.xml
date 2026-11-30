@@ -37,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="0dp"
-            android:text="安排在这里自习"
+            android:text="@string/room_window_plan"
             android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

@@ -19,7 +19,7 @@
             android:id="@+id/notes_scope_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="全部空间纸条"
+            android:text="@string/note_scope_all_spaces"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -36,7 +36,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="全部楼栋 ▾"
+                android:text="@string/note_all_buildings"
                 android:textSize="12sp"
                 app:cornerRadius="12dp" />
 
@@ -47,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="全部楼层 ▾"
+                android:text="@string/note_all_floors"
                 android:textSize="12sp"
                 app:cornerRadius="12dp" />
         </LinearLayout>
@@ -56,7 +56,7 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="搜教室名、设备位置或纸条正文"
+            android:hint="@string/note_search_hint"
             app:endIconMode="clear_text">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:accessibilityLiveRegion="polite"
-                android:text="当前范围最多展示最新100条"
+                android:text="@string/note_count_cap"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
@@ -90,7 +90,7 @@
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="发布纸条"
+                android:text="@string/note_publish_title"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
@@ -121,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="这个范围还没有纸条"
+                android:text="@string/note_empty_short"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
@@ -131,7 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="重新读取"
+                android:text="@string/note_retry"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
@@ -139,7 +139,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="选择空间并发布纸条"
+                android:text="@string/note_publish_from_space"
                 app:cornerRadius="14dp" />
         </LinearLayout>
     </FrameLayout>

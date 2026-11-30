@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -14,13 +14,14 @@ import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.BuildingGridAdapter;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.entity.Building;
+import com.xjtlu.campusspace.i18n.L10n;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** A campus directory; buildings without loaded rooms remain selectable. */
-public final class BuildingSelectionActivity extends AppCompatActivity {
+public final class BuildingSelectionActivity extends BaseActivity {
     public static final String EXTRA_BUILDING = "building_code";
     public static final String EXTRA_PUBLIC_SCOPE = "public_scope";
     private Repo repo;
@@ -55,7 +56,7 @@ public final class BuildingSelectionActivity extends AppCompatActivity {
     }
 
     private void load() {
-        status.setText("正在读取楼栋目录…");
+        status.setText(L10n.s(R.string.building_status_loading));
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             render();
@@ -64,14 +65,15 @@ public final class BuildingSelectionActivity extends AppCompatActivity {
 
     private void render() {
         if (!repo.isLoaded()) {
-            status.setText("楼栋目录加载失败，点此重试");
+            status.setText(L10n.s(R.string.building_status_failed));
             findViewById(R.id.btn_all_buildings).setEnabled(false);
             return;
         }
         findViewById(R.id.btn_all_buildings).setEnabled(true);
         Map<String, List<Building>> campuses = new LinkedHashMap<>();
         for (Building building : repo.buildings) {
-            String campus = building.campus == null || building.campus.isEmpty() ? "其他楼栋" : building.campus;
+            String campus = building.campus == null || building.campus.isEmpty()
+                    ? L10n.s(R.string.building_campus_other) : building.campus;
             campuses.computeIfAbsent(campus, ignored -> new ArrayList<>()).add(building);
         }
         List<BuildingGridAdapter.Entry> rows = new ArrayList<>();
@@ -82,7 +84,7 @@ public final class BuildingSelectionActivity extends AppCompatActivity {
             }
         }
         adapter.setItems(rows, selectedBuilding, publicScope);
-        status.setText("共 " + repo.buildings.size() + " 栋 · 标注数量为已加载数据，空数据楼栋也可选择");
+        status.setText(L10n.s(R.string.building_status_count, repo.buildings.size()));
     }
 
     private void choose(String code) {

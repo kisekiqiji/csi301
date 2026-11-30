@@ -6,35 +6,35 @@
         <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/plan_editor_kind"
             android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
             <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_class"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="上课" />
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_kind_class" />
             <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_study"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="自习" />
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_kind_study" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
         <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="安排名称（如 CSE301 / 复习数学）">
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/planner_title_hint">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/plan_editor_title"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:maxLength="80" android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_date"
-            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="选择日期" />
+            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/planner_choose_date" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_start"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开始" />
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_start" />
             <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_end"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="结束" />
+                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="@string/planner_end" />
         </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="每次安排一个具体日期；结束选择 00:00 表示当天 24:00。"
+            android:text="@string/planner_editor_note"
             android:textColor="@color/text_secondary" android:textSize="11sp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_space"
-            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="待选教室 ▾" />
+            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/planner_pending_room" />
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/plan_editor_location_wrap"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="其他上课地点（可选）">
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/planner_location_hint">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/plan_editor_location"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:maxLength="120" />
         </com.google.android.material.textfield.TextInputLayout>
         <TextView android:id="@+id/plan_editor_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="自习可先选待定。绑定教室时，完整时段须有有效空闲课表；保存后计入该教室本机计划人数。"
+            android:layout_marginTop="8dp" android:text="@string/planner_hint_study"
             android:textColor="@color/text_secondary" android:textSize="11sp" />
         <TextView android:id="@+id/plan_editor_error" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:textColor="#B42318" android:textSize="13sp" android:visibility="gone" android:accessibilityLiveRegion="polite" />

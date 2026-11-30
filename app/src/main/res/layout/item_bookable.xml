@@ -31,14 +31,14 @@
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                tools:text="CB-3F 讨论室 01" />
+                tools:text="CB-3F Discussion room 01" />
 
             <TextView
                 android:id="@+id/tv_tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="10sp"
-                tools:text="讨论室" />
+                tools:text="Discussion room" />
         </LinearLayout>
 
         <TextView
@@ -48,7 +48,7 @@
             android:layout_marginTop="3dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
-            tools:text="CB区 · 3F · 8 人" />
+            tools:text="CB · 3F · 8 seats" />
 
         <TextView
             android:id="@+id/tv_stat"
@@ -57,6 +57,6 @@
             android:layout_marginTop="6dp"
             android:textSize="12sp"
             android:textStyle="bold"
-            tools:text="今天空闲 3/5 个时段" />
+            tools:text="3/5 time slots free today" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

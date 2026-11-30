@@ -1,114 +1,17 @@
 {
   "artworks": [
-    {
-      "key": "AS",
-      "file": "AS.png",
-      "bounds": [
-        15,
-        551,
-        1523,
-        1087
-      ]
-    },
-    {
-      "key": "BS",
-      "file": "BS.png",
-      "bounds": [
-        4,
-        648,
-        1534,
-        984
-      ]
-    },
-    {
-      "key": "DB",
-      "file": "DB.png",
-      "bounds": [
-        26,
-        553,
-        1510,
-        1040
-      ]
-    },
-    {
-      "key": "EE",
-      "file": "EE.png",
-      "bounds": [
-        61,
-        610,
-        1485,
-        952
-      ]
-    },
-    {
-      "key": "ES",
-      "file": "ES.png",
-      "bounds": [
-        47,
-        526,
-        1493,
-        1040
-      ]
-    },
-    {
-      "key": "FB",
-      "file": "FB.png",
-      "bounds": [
-        31,
-        580,
-        1506,
-        950
-      ]
-    },
-    {
-      "key": "HS",
-      "file": "HS.png",
-      "bounds": [
-        115,
-        563,
-        1423,
-        1066
-      ]
-    },
-    {
-      "key": "IA",
-      "file": "IA.png",
-      "bounds": [
-        147,
-        507,
-        1408,
-        1083
-      ]
-    },
-    {
-      "key": "IR",
-      "file": "IR.png",
-      "bounds": [
-        124,
-        239,
-        1388,
-        1360
-      ]
-    },
-    {
-      "key": "MA-MB",
-      "file": "MA-MB.png",
-      "bounds": [
-        100,
-        467,
-        1438,
-        1079
-      ]
-    },
-    {
-      "key": "SA-SD",
-      "file": "SA-SD.png",
-      "bounds": [
-        27,
-        705,
-        1511,
-        1006
-      ]
-    }
+    { "key": "AS", "file": "AS.png", "bounds": [15, 551, 1523, 1087] },
+    { "key": "BS", "file": "BS.png", "bounds": [4, 648, 1534, 984] },
+    { "key": "CB", "file": "CB.png", "bounds": [160, 415, 1893, 1676] },
+    { "key": "DB", "file": "DB.png", "bounds": [26, 553, 1510, 1040] },
+    { "key": "EB", "file": "EB.png", "bounds": [247, 290, 1291, 1234] },
+    { "key": "EE", "file": "EE.png", "bounds": [61, 610, 1485, 952] },
+    { "key": "ES", "file": "ES.png", "bounds": [47, 526, 1493, 1040] },
+    { "key": "FB", "file": "FB.png", "bounds": [31, 580, 1506, 950] },
+    { "key": "HS", "file": "HS.png", "bounds": [115, 563, 1423, 1066] },
+    { "key": "IA", "file": "IA.png", "bounds": [147, 507, 1408, 1083] },
+    { "key": "IR", "file": "IR.png", "bounds": [124, 239, 1388, 1360] },
+    { "key": "MA-MB", "file": "MA-MB.png", "bounds": [100, 467, 1438, 1079] },
+    { "key": "SA-SD", "file": "SA-SD.png", "bounds": [27, 705, 1511, 1006] }
   ]
 }

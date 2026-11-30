@@ -8,6 +8,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.xjtlu.campusspace.core.TimeProvider;
+import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.data.entity.BookableSlot;
 import com.xjtlu.campusspace.data.entity.Building;
 import com.xjtlu.campusspace.data.entity.DiscussionRoom;
@@ -18,6 +19,8 @@ import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.QuietPod;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.DataText;
+import com.xjtlu.campusspace.i18n.L10n;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -129,7 +132,7 @@ public final class Repo {
                 result = db.runInTransaction((Callable<Catalog>) this::loadCatalog);
             } catch (Exception e) {
                 Log.e("CampusSpace", "Database initialization failed", e);
-                error = "数据加载失败，请重试";
+                error = L10n.s(R.string.data_load_failed);
             }
             Catalog ready = result;
             String failure = error;
@@ -177,7 +180,7 @@ public final class Repo {
             building.id = row.id;
             building.code = row.code;
             building.name = row.name;
-            building.campus = row.campusZone;
+            building.campus = DataText.of(row.campusZone);
             for (Rows.Floor floor : out.floors) {
                 if (row.id.equals(floor.buildingId)) building.floors++;
             }
@@ -196,8 +199,8 @@ public final class Repo {
             space.floor = floorNumber(space.floorCode);
             space.type = row.type;
             space.kind = isClassroomType(row.type, row.subType) ? "CLASSROOM" : "PUBLIC";
-            space.name = row.name;
-            space.locationHint = row.locationHint;
+            space.name = DataText.of(row.name);
+            space.locationHint = DataText.of(row.locationHint);
             space.capacity = row.capacity;
             space.size = row.size;
             space.subType = row.subType;
@@ -210,9 +213,9 @@ public final class Repo {
             Facility equipment = new Facility();
             equipment.id = row.id;
             equipment.spaceId = row.spaceId;
-            equipment.name = row.name;
+            equipment.name = DataText.of(row.name);
             equipment.type = row.type;
-            equipment.locationText = row.locationHint;
+            equipment.locationText = DataText.of(row.locationHint);
             if (space != null) {
                 equipment.building = space.building;
                 equipment.floorCode = space.floorCode;
@@ -222,14 +225,44 @@ public final class Repo {
         }
         List<Rows.BookingGroup> groups = dao.bookingGroups();
         groups.sort(Comparator.comparingInt(g -> g.sortOrder));
-        for (Rows.BookingGroup group : groups) out.groups.put(group.id, group);
-        for (Rows.BookingResource resource : dao.bookingResources()) out.resources.put(resource.id, resource);
+        for (Rows.BookingGroup group : groups) out.groups.put(group.id, localized(group));
+        for (Rows.BookingResource resource : dao.bookingResources()) out.resources.put(resource.id, localized(resource));
         for (Rows.DataSource dataSource : dao.dataSources()) out.sources.put(dataSource.id, dataSource);
         out.events.addAll(dao.events());
         out.slots.addAll(dao.bookingSlots());
         out.seatStates.addAll(dao.seatStates());
         out.runs.addAll(dao.syncRuns());
         return out;
+    }
+
+    /** 区域名只用于显示：英文界面复制一份带英文标签的投影，数据库里的值不动。 */
+    private static Rows.BookingGroup localized(Rows.BookingGroup group) {
+        String label = DataText.of(group.label);
+        if (label == null || label.equals(group.label)) return group;
+        Rows.BookingGroup copy = new Rows.BookingGroup();
+        copy.id = group.id;
+        copy.category = group.category;
+        copy.label = label;
+        copy.displayMode = group.displayMode;
+        copy.sortOrder = group.sortOrder;
+        return copy;
+    }
+
+    /** 资源标签（讨论室、静音仓的名字）同样只改投影，不写回数据库。 */
+    private static Rows.BookingResource localized(Rows.BookingResource resource) {
+        String label = DataText.of(resource.label);
+        if (label == null || label.equals(resource.label)) return resource;
+        Rows.BookingResource copy = new Rows.BookingResource();
+        copy.id = resource.id;
+        copy.groupId = resource.groupId;
+        copy.spaceId = resource.spaceId;
+        copy.sourceId = resource.sourceId;
+        copy.externalId = resource.externalId;
+        copy.label = label;
+        copy.gridRow = resource.gridRow;
+        copy.gridCol = resource.gridCol;
+        copy.officialUrl = resource.officialUrl;
+        return copy;
     }
 
     public List<Rows.Floor> floorsOf(String buildingCode) {
@@ -525,7 +558,7 @@ public final class Repo {
             scopes.put(group.displayMode + ":" + group.id + ":" + resource.sourceId,
                     new String[]{resource.sourceId, group.displayMode, group.id});
         }
-        if (scopes.isEmpty()) return "数据未就绪";
+        if (scopes.isEmpty()) return L10n.s(R.string.data_not_ready);
         long now = TimeProvider.now();
         long[] today = dayWindow(0);
         int valid = 0;
@@ -542,12 +575,14 @@ public final class Repo {
                 lastFetchedAt = Math.max(lastFetchedAt, run.fetchedAt);
             }
         }
-        String prefix = hasDemo ? (hasReal ? "含演示数据" : "演示数据") : "数据快照";
-        if (valid == 0) return prefix + " · 已过期或缺失，状态未知";
+        String prefix = hasDemo
+                ? (hasReal ? L10n.s(R.string.data_label_mixed) : L10n.s(R.string.data_label_demo))
+                : L10n.s(R.string.data_label_snapshot);
+        if (valid == 0) return L10n.s(R.string.data_label_expired, prefix);
         SimpleDateFormat format = new SimpleDateFormat("MM-dd HH:mm", Locale.CHINA);
         format.setTimeZone(CAMPUS_ZONE);
-        return prefix + " · 更新于 " + format.format(new Date(lastFetchedAt))
-                + (valid < scopes.size() ? " · 部分状态未知" : "");
+        return L10n.s(R.string.data_label_updated, prefix, format.format(new Date(lastFetchedAt)))
+                + (valid < scopes.size() ? L10n.s(R.string.data_label_partial_suffix) : "");
     }
 
     public void notesOf(String targetType, String targetId, Callback<List<Note>> callback) {
@@ -594,7 +629,7 @@ public final class Repo {
             } catch (RuntimeException failure) {
                 Log.e("CampusSpace", "Cannot load location notes", failure);
                 main.post(() -> {
-                    if (onError != null) onError.onResult("暂时无法读取纸条，请重试");
+                    if (onError != null) onError.onResult(L10n.s(R.string.data_notes_unavailable));
                     else callback.onResult(new ArrayList<>());
                 });
             }
@@ -656,12 +691,13 @@ public final class Repo {
             note.content = row.body;
             note.createdAt = row.createdAt;
             Rows.User author = authors.get(row.authorId);
-            note.nickname = author == null || blank(author.displayName) ? "匿名同学" : author.displayName;
+            note.nickname = author == null || blank(author.displayName)
+                    ? L10n.s(R.string.data_note_anonymous) : author.displayName;
             Space space = locations.spaces.get(row.spaceId);
             note.locationAvailable = space != null;
             if (space == null) {
-                note.locationLabel = "位置记录缺失";
-                note.locationSubtitle = "无法确认原绑定空间";
+                note.locationLabel = L10n.s(R.string.data_note_location_missing);
+                note.locationSubtitle = L10n.s(R.string.data_note_location_unknown);
             } else {
                 String floor = blank(space.floorCode) ? space.floor + "F" : space.floorCode;
                 note.locationLabel = "#" + (blank(space.name) ? space.id : space.name) + " · " + floor;
@@ -670,10 +706,10 @@ public final class Repo {
                 Facility equipment = locations.equipment.get(row.equipmentId);
                 if (equipment != null && row.spaceId.equals(equipment.spaceId)) {
                     String equipmentName = blank(equipment.name) ? equipment.type : equipment.name;
-                    note.locationSubtitle = "设备：" + equipmentName
+                    note.locationSubtitle = L10n.s(R.string.data_note_equipment_prefix, equipmentName)
                             + (blank(equipment.locationText) ? "" : " · " + equipment.locationText);
                 } else if (!blank(row.equipmentId)) {
-                    note.locationSubtitle = context + " · 设备记录缺失";
+                    note.locationSubtitle = context + L10n.s(R.string.data_note_equipment_missing_suffix);
                 } else {
                     note.locationSubtitle = context;
                 }
@@ -700,7 +736,8 @@ public final class Repo {
                 main.post(() -> { if (onDone != null) onDone.run(); });
             } catch (Exception e) {
                 Log.e("CampusSpace", "Cannot save note", e);
-                String error = e instanceof IllegalArgumentException ? e.getMessage() : "纸条保存失败，请重试";
+                String error = e instanceof IllegalArgumentException ? e.getMessage()
+                    : L10n.s(R.string.data_note_save_failed);
                 main.post(() -> { if (onError != null) onError.onResult(error); });
             }
         });
@@ -709,11 +746,11 @@ public final class Repo {
     private void saveNote(Note note, String expectedAuthor) {
         Rows.User author = LocalAuth.get(app).authenticatedUserForWrite();
         if (author == null || !author.id.equals(expectedAuthor))
-            throw new IllegalArgumentException("请先登录本机账号后再发布纸条");
-        if (note == null || blank(note.content)) throw new IllegalArgumentException("请填写纸条内容");
-        if (note.content.trim().length() > 2000) throw new IllegalArgumentException("纸条内容最多2000字");
+            throw new IllegalArgumentException(L10n.s(R.string.data_note_sign_in_required));
+        if (note == null || blank(note.content)) throw new IllegalArgumentException(L10n.s(R.string.data_note_content_required));
+        if (note.content.trim().length() > 2000) throw new IllegalArgumentException(L10n.s(R.string.data_note_too_long));
         if (!Note.C_LOST.equals(note.category) && !Note.C_CHAT.equals(note.category)
-                && !Note.C_REPAIR.equals(note.category)) throw new IllegalArgumentException("请选择有效的纸条分类");
+                && !Note.C_REPAIR.equals(note.category)) throw new IllegalArgumentException(L10n.s(R.string.data_note_category_invalid));
         String equipmentId = blank(note.equipmentId)
                 ? (Note.T_FACILITY.equals(note.targetType) ? note.targetId : null) : note.equipmentId;
         Rows.Equipment equipment = null;
@@ -721,7 +758,7 @@ public final class Repo {
             for (Rows.Equipment candidate : db.dao().equipment()) {
                 if (equipmentId.equals(candidate.id)) { equipment = candidate; break; }
             }
-            if (equipment == null) throw new IllegalArgumentException("所选设备不存在");
+            if (equipment == null) throw new IllegalArgumentException(L10n.s(R.string.data_note_equipment_missing));
         }
         String spaceId = note.spaceId;
         if (blank(spaceId)) {
@@ -735,14 +772,14 @@ public final class Repo {
         for (Rows.Space space : db.dao().spaces()) {
             if (space.id.equals(spaceId)) { exists = true; break; }
         }
-        if (!exists) throw new IllegalArgumentException("请选择一个具体且有效的空间");
+        if (!exists) throw new IllegalArgumentException(L10n.s(R.string.data_note_space_invalid));
         if (equipment != null && !equipment.spaceId.equals(spaceId)) {
-            throw new IllegalArgumentException("所选设备不属于当前空间");
+            throw new IllegalArgumentException(L10n.s(R.string.data_note_equipment_space_mismatch));
         }
         LinkedHashSet<String> paths = new LinkedHashSet<>();
         if (note.imagePaths != null) for (String path : note.imagePaths) if (!blank(path)) paths.add(path);
         if (paths.isEmpty() && !blank(note.imagePath)) paths.add(note.imagePath);
-        if (paths.size() > 4) throw new IllegalArgumentException("每条纸条最多添加4张图片");
+        if (paths.size() > 4) throw new IllegalArgumentException(L10n.s(R.string.data_note_images_too_many));
         Rows.Note row = new Rows.Note();
         row.id = blank(note.id) ? newNoteId() : note.id;
         row.spaceId = spaceId;

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_title">演示控制台</string>
+    <string name="demo_current_state">当前状态</string>
+    <string name="demo_mode_demo">演示模式</string>
+    <string name="demo_mode_real">真实时间</string>
+    <string name="demo_demo_now">演示时间  %1$s</string>
+    <string name="demo_using_real_time">当前使用真实时间</string>
+    <string name="demo_real_now">真实时间  %1$s</string>
+    <string name="demo_real_now_same">真实时间  %1$s（与演示时间一致）</string>
+    <string name="demo_hint_demo">正在使用演示时间；返回其他页面后，课表、预约和推荐都会按此时间计算。</string>
+    <string name="demo_hint_real">演示快照覆盖昨天至未来 7 天；拨表后会自动重建。</string>
+
+    <string name="demo_quick_scenes">快速场景</string>
+    <string name="demo_quick_scenes_hint">点击后立即拨表并重建演示快照</string>
+    <string name="demo_preset_class">上课中 10:30</string>
+    <string name="demo_preset_noon">午休 12:30</string>
+    <string name="demo_preset_afternoon">下午课 14:30</string>
+    <string name="demo_preset_evening">晚自习 19:30</string>
+    <string name="demo_preset_tomorrow">明天上午 10:30</string>
+    <string name="demo_preset_weekend">周六下午 14:00</string>
+
+    <string name="demo_custom_time">自定义时间</string>
+    <string name="demo_pick_date">选择日期</string>
+    <string name="demo_pick_time">选择时间</string>
+    <string name="demo_apply">应用并重建演示数据</string>
+    <string name="demo_restore_real">恢复真实时间</string>
+    <string name="demo_rebuild_only">仅重建演示快照</string>
+    <string name="demo_message_default">演示模式只影响本机显示与本地演示数据，不会访问网络。</string>
+
+    <string name="demo_busy_apply">正在切换演示时间并重建快照…</string>
+    <string name="demo_busy_restore">正在恢复真实时间并重建快照…</string>
+    <string name="demo_busy_rebuild">正在重建演示快照…</string>
+    <string name="demo_rebuilt">演示数据已重建</string>
+    <string name="demo_rebuild_failed">重建演示数据失败</string>
+    <string name="demo_rebuild_reload_failed">演示数据重建后加载失败</string>
+    <string name="demo_notes_read_failed">读取本地演示纸条失败</string>
+</resources>

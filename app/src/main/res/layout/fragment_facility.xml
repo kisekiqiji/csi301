@@ -42,7 +42,7 @@
             android:layout_columnWeight="1"
             android:layout_margin="4dp"
             android:gravity="center"
-            android:text="饮水机"
+            android:text="@string/facility_type_drinking"
             android:textSize="13sp" />
 
         <TextView
@@ -52,7 +52,7 @@
             android:layout_columnWeight="1"
             android:layout_margin="4dp"
             android:gravity="center"
-            android:text="打印机"
+            android:text="@string/facility_type_printer"
             android:textSize="13sp" />
 
         <TextView
@@ -62,7 +62,7 @@
             android:layout_columnWeight="1"
             android:layout_margin="4dp"
             android:gravity="center"
-            android:text="公共休息处"
+            android:text="@string/facility_type_rest"
             android:textSize="13sp" />
 
         <TextView
@@ -72,7 +72,7 @@
             android:layout_columnWeight="1"
             android:layout_margin="4dp"
             android:gravity="center"
-            android:text="开放座位区"
+            android:text="@string/facility_type_open_seating"
             android:textSize="13sp" />
     </GridLayout>
 
@@ -84,7 +84,7 @@
         android:paddingVertical="4dp"
         android:textColor="@color/text_secondary"
         android:textSize="11sp"
-        tools:text="FB 2F · 饮水机 2 处" />
+        tools:text="FB 2F · Water dispenser · 2 places" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv"
@@ -103,7 +103,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="14dp"
         android:paddingTop="8dp"
-        android:text="设备纸条（报修 / 提醒）"
+        android:text="@string/facility_notes_title"
         android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />

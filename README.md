@@ -18,7 +18,7 @@ CSI301 Mobile Computing 小组项目 —— 一个面向西浦（SIP 校区）�
 | 5 公共设备 | 楼栋 + 楼层双下拉，饮水机 / 打印机 / 公共休息处 / 开放座位区 分类，设备报修纸条 |
 | 6 纸条发布 | 失物招领 / 空间碎碎念 / 设备报修 三类，可配图，位置强制绑定当前空间 |
 | 楼栋选择 | 按校区展示教室与公共空间的大卡片，显示楼栋名称和已有资源数量 |
-| 我的 | 查看本机账号资料、编辑昵称、查看本人纸条和数量、**我的收藏**、**演示控制台**、使用规则及退出登录 |
+| 我的 | 查看本机账号资料、编辑昵称、查看本人纸条和数量、**我的收藏**、**语言设置**、**演示控制台**、使用规则及退出登录 |
 | 我的时间表 | 按日期/周查看本机账号的上课和自习安排，新增、编辑、删除计划，拒绝本人时间冲突；可先安排待选教室的自习 |
 | 收藏空间 | 首页列表、教室详情和预约详情均可点星收藏；收藏只存本机，状态实时计算 |
 | 演示控制台 | 拨表切换虚拟时间、快速场景、恢复真实时间、重建演示快照；进程重启后演示时间仍保留 |
@@ -36,6 +36,26 @@ CSI301 Mobile Computing 小组项目 —— 一个面向西浦（SIP 校区）�
 - 重建只替换 `DEMO_TIMETABLE` / `DEMO_BOOKING` 快照和 `SEED-AUTHOR-*` 演示纸条；本机账号、用户自己发布的纸条和收藏不受影响。
 - 演示状态只影响本机显示与本地数据，不访问网络，也不新增任何权限。
 
+## 语言设置（中文 / English）
+
+入口在「我的 → 语言」，选择后立即重建当前界面，全 App 生效。
+
+- 文案全部在资源里：`res/values/strings_*.xml` 是英文（默认），`res/values-zh/strings_*.xml` 是中文。
+  按模块分文件（`strings_home`、`strings_booking`、`strings_data` …），避免一个巨型文件。
+- 语言选择保存在本机 `SharedPreferences`，不改数据库结构；首次安装默认中文。
+- `AppLanguage.wrap(context)` 用 `createConfigurationContext` 把所选 locale 应用到 context，
+  所有 Activity 继承 `BaseActivity` 并在 `attachBaseContext` 里套用它，因此布局 inflate 和资源查找都走对应语言。
+- 数据层、适配器等没有 Activity 上下文的代码用 `L10n.s(R.string.xxx)` / `L10n.s(R.string.xxx, args)`
+  取词，语言切换时 `L10n.refresh()` 重建缓存。
+- 只有**显示文案**被抽取；写进数据库的值（纸条分类、设施编码、`待选教室`、校区等）保持原样，
+  在显示时做映射，例如纸条分类由 `NoteAdapter.categoryLabel(...)` 翻译，比较与入库仍用原常量。
+- 房间名、区域名、设备位置这类来自 `seed.json` 的数据文案由 `DataText` 在装配 Catalog 时映射
+  （`CB-1F 讨论室 01` → `CB-1F Discussion room 01`、`1F 中庭` → `1F Atrium`、`CB区` → `CB Zone`），
+  数据库里的原值不变；切换语言会触发 `Repo.reload()` 重新装配一次。
+- 教室设施标签（多媒体 / 投影 / 空调 / 白板 …）同样是数据编码，在教室卡片的灰色小字和教室详情的设施标签上翻译。
+- 日期格式随语言切换（中文 `M月d日 E`，英文 `MMM d, EEE`），使用 `L10n.locale()` 取当前 locale。
+- 应用名称也随语言变化：中文「西浦空间」，英文「CampusSpace」。
+
 ## 技术栈
 
 - Java + XML 布局（Empty Views Activity，minSdk 24 / targetSdk 37）
@@ -47,6 +67,8 @@ CSI301 Mobile Computing 小组项目 —— 一个面向西浦（SIP 校区）�
 - `SharedPreferences` 保存本机收藏与演示时钟，不升级数据库结构
 - 隐式 `Intent` + `ACTION_VIEW` 跳转官方预约系统
 - Photo Picker 选图（无需相册权限），图片复制到应用私有目录
+- 中英双语：`values/`（英文）+ `values-zh/`（中文）共 17 个模块级 `strings_*.xml`，
+  配合 `AppLanguage` / `L10n` / `BaseActivity` 实现应用内语言切换
 
 App **不声明任何权限**：不用 INTERNET（跳浏览器）、不用存储权限（Photo Picker）、不定位，飞行模式也能运行。
 
@@ -84,15 +106,17 @@ App **不声明任何权限**：不用 INTERNET（跳浏览器）、不用存储
 
 数据库字段、完整 ER 图、批次导入及页面对应关系见 [数据库说明](docs/database.md)。Room 导出的版本结构位于 `app/schemas/`。
 
-楼栋选择页按楼栋加载用户提供的建筑线稿，同组的 MA/MB、SA–SD 共用对应素材；没有素材的楼栋使用通用图标。原图、名称对照与显示适配说明见 [楼栋线稿素材](docs/building-artwork.md)。
+楼栋选择页按楼栋加载用户提供的建筑线稿（13 张），同组的 MA/MB、SA–SD 共用对应素材；CB、EB 已有专属线稿，
+仅图书馆（LIB）使用通用图标。原图、名称对照与显示适配说明见 [楼栋线稿素材](docs/building-artwork.md)。
 
 ## 目录
 
 ```
 app/src/main/java/com/xjtlu/campusspace/
 ├── core/        TimeProvider、DemoClock、StatusCalculator、TimeText（纯逻辑，可单测）
+├── i18n/        AppLanguage（语言持久化与应用）、L10n（静态取词）
 ├── data/        Room 实体、DAO、数据库、SeedLoader、Repo（内存缓存）、FavoritesStore
-├── ui/          MainActivity、home / booking / facility / note / account / demo、widget（TimelineView）
+├── ui/          BaseActivity、MainActivity、home / booking / facility / note / account / demo、widget（TimelineView）
 ├── adapter/     6 个 RecyclerView 适配器
 └── util/        ImageStore、UrlOpener
 ```

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">我的收藏</string>
+    <string name="favorites_subtitle">收藏仅保存在本机，不会上传；再次点击星标即可取消。</string>
+    <string name="favorites_empty">还没有收藏的空间。\n在教室或空间详情页点击 ☆ 收藏。</string>
+    <string name="favorites_load_failed">空间数据加载失败，点击重试</string>
+    <string name="favorites_added">已收藏 %1$s</string>
+    <string name="favorites_removed">已取消收藏 %1$s</string>
+    <string name="favorites_state_in_class">上课中</string>
+    <string name="favorites_state_no_free">暂无空余</string>
+    <string name="favorites_state_soon">即将上课</string>
+    <string name="favorites_state_free">空闲中</string>
+    <string name="favorites_state_available">有空余</string>
+    <string name="favorites_state_unknown">状态未知</string>
+</resources>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planner_title">我的时间表</string>
+    <string name="planner_scope_hint">只保存本机账号的计划。自习意向不是教室预约，也不保证现场空位。</string>
+    <string name="planner_scope_hint_demo">演示时间 · %1$s</string>
+
+    <string name="planner_choose_date">选择日期</string>
+    <string name="planner_today">今天</string>
+    <string name="planner_previous_week">上一周</string>
+    <string name="planner_next_week">下一周</string>
+    <string name="planner_date_dropdown">%1$s ▾</string>
+
+    <string name="planner_summary_loading">正在读取时间表…</string>
+    <string name="planner_summary_reading_day">正在读取这一天的安排…</string>
+    <string name="planner_summary_count">%1$d 项安排 · 上课 %2$d 分钟 · 自习 %3$d 分钟</string>
+    <string name="planner_summary_failed">时间表读取失败</string>
+    <string name="planner_guest_summary">登录后查看自己的课程与自习安排</string>
+    <string name="planner_guest_empty">登录本机账号后，可以规划上课与自习时间。\n个人时间表只在当前账号内显示。</string>
+
+    <string name="planner_add_plan">＋ 添加安排</string>
+    <string name="planner_add_after_sign_in">登录后添加</string>
+    <string name="planner_empty_day">这一天还没有安排。\n添加课程或自习计划，规划自己的时间。</string>
+    <string name="planner_sign_in">登录 / 注册本机账号</string>
+    <string name="planner_retry">重新读取</string>
+    <string name="planner_prefill_unavailable">预填时段已不可用，请重新添加安排</string>
+    <string name="planner_saved">计划已保存</string>
+    <string name="planner_cancelled">安排已取消</string>
+    <string name="planner_default_study_title">自习</string>
+
+    <string name="planner_kind_class">上课</string>
+    <string name="planner_kind_study">自习</string>
+    <string name="planner_kind_class_plan">上课安排</string>
+    <string name="planner_kind_study_plan">自习计划</string>
+
+    <string name="planner_title_hint">安排名称（如 CSE301 / 复习数学）</string>
+    <string name="planner_location_hint">其他上课地点（可选）</string>
+    <string name="planner_start">开始</string>
+    <string name="planner_end">结束</string>
+    <string name="planner_start_time">开始 %1$s</string>
+    <string name="planner_end_time">结束 %1$s</string>
+    <string name="planner_editor_note">每次安排一个具体日期；结束选择 00:00 表示当天 24:00。</string>
+    <string name="planner_time_range">%1$s—%2$s</string>
+
+    <string name="planner_pending_room">待选教室</string>
+    <string name="planner_pending_room_option">待选教室（暂不计入人数）</string>
+    <string name="planner_pending_room_detail">待选教室 · 暂不计入教室人数</string>
+    <string name="planner_other_location">其他 / 手填地点</string>
+    <string name="planner_space_dropdown">%1$s ▾</string>
+    <string name="planner_room_option">%1$s · %2$s · %3$s</string>
+    <string name="planner_location_with_space">%1$s · %2$s</string>
+    <string name="planner_choose_room">选择具体教室</string>
+    <string name="planner_catalog_unavailable">空间目录暂不可用，可先保存为待定或手填上课地点</string>
+
+    <string name="planner_hint_study">可先保存为待选教室。绑定教室须整段课表空闲；只计入本机自习意向，不预占教室。</string>
+    <string name="planner_hint_class">这是你手动添加的课程安排，不会修改学校课表。相邻安排可以首尾相接，中途重叠会提示冲突。</string>
+
+    <string name="planner_add_title">添加安排</string>
+    <string name="planner_edit_title">编辑安排</string>
+    <string name="planner_save">保存计划</string>
+    <string name="planner_saving">正在保存…</string>
+    <string name="planner_cancel">取消</string>
+    <string name="planner_delete">取消安排</string>
+    <string name="planner_keep">保留</string>
+
+    <string name="planner_error_title_required">请填写安排名称</string>
+    <string name="planner_error_end_before_start">结束时间应晚于开始时间</string>
+    <string name="planner_error_save">暂时无法保存，请重试</string>
+
+    <string name="planner_delete_title">取消这项安排？</string>
+    <string name="planner_delete_message">取消自习计划后，不再计入对应教室的计划人数。</string>
+
+    <string name="planner_space_data_unavailable">空间资料暂不可用</string>
+    <string name="planner_location_missing">地点未填写</string>
+    <string name="planner_view_classroom">查看教室</string>
+    <string name="planner_item_tip">点击编辑 / 取消安排</string>
+</resources>

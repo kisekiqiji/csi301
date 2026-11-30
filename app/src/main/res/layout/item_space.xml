@@ -39,7 +39,7 @@
                 android:layout_height="36dp"
                 android:layout_marginStart="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="收藏"
+                android:contentDescription="@string/home_favorite"
                 android:padding="6dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_star" />

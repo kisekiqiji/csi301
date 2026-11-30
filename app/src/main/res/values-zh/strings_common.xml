@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_day_yesterday">昨天</string>
+    <string name="common_day_today">今天</string>
+    <string name="common_day_tomorrow">明天</string>
+    <string name="common_day_after_tomorrow">后天</string>
+
+    <string name="common_week_mon">周一</string>
+    <string name="common_week_tue">周二</string>
+    <string name="common_week_wed">周三</string>
+    <string name="common_week_thu">周四</string>
+    <string name="common_week_fri">周五</string>
+    <string name="common_week_sat">周六</string>
+    <string name="common_week_sun">周日</string>
+
+    <string name="common_time_just_now">刚刚</string>
+    <string name="common_time_minutes_ago">%1$d 分钟前</string>
+    <string name="common_time_hours_ago">%1$d 小时前</string>
+    <string name="common_time_days_ago">%1$d 天前</string>
+
+    <string name="common_type_classroom">教室</string>
+    <string name="common_type_classroom_large">大教室</string>
+    <string name="common_type_discussion_room">讨论室</string>
+    <string name="common_type_discussion_area">讨论区</string>
+    <string name="common_type_quiet_pod">静音仓</string>
+    <string name="common_type_public_rest">公共休息处</string>
+    <string name="common_type_open_seating">开放座位区</string>
+    <string name="common_type_library_area">图书馆座位区</string>
+    <string name="common_type_public_space">公共空间</string>
+
+    <string name="common_space_subtitle">%1$s · %2$s · %3$s</string>
+    <string name="common_space_subtitle_capacity">%1$s · %2$s · %3$s · %4$d 人</string>
+
+    <string name="common_action_favorite">收藏</string>
+</resources>

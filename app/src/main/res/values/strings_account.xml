@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Local account</string>
+    <string name="account_intro">Browsing needs no sign-in. After signing in you can plan a timetable, publish notes and report how busy a space is.</string>
+    <string name="account_intro_sub">The account belongs to this device only; it is not university single sign-on. Use a dedicated password.</string>
+
+    <string name="account_mode_login">Sign in</string>
+    <string name="account_mode_register">Register</string>
+
+    <string name="account_username_hint">Account name</string>
+    <string name="account_username_helper">3–24 letters, digits or underscores; case-insensitive</string>
+    <string name="account_display_hint">Display name</string>
+    <string name="account_display_helper">1–24 characters; shown on your notes</string>
+    <string name="account_password_hint">Password</string>
+    <string name="account_password_helper_register">8–64 characters; spaces count as part of the password</string>
+    <string name="account_password_helper_login">Enter your local account password</string>
+    <string name="account_confirm_hint">Re-enter password</string>
+    <string name="account_accept_rules">I have read and accept the usage rules</string>
+    <string name="account_view_rules">Usage rules</string>
+
+    <string name="account_submit_login">Sign in</string>
+    <string name="account_submit_register">Accept rules and register</string>
+    <string name="account_submit_loading">Reading the local account…</string>
+    <string name="account_submit_working">Working…</string>
+
+    <string name="account_error_username">Use 3–24 letters, digits or underscores</string>
+    <string name="account_error_display">Display name must be 1–24 characters</string>
+    <string name="account_error_password">Password must be 8–64 characters</string>
+    <string name="account_error_confirm">The two passwords do not match</string>
+    <string name="account_error_rules">Read and accept the usage rules before registering</string>
+    <string name="account_error_failed">The account action failed. Please try again.</string>
+    <string name="account_busy">The account is busy. Please wait.</string>
+
+    <string name="account_rules_title">Usage rules</string>
+    <string name="account_rules_accept">I have read this</string>
+    <string name="account_rules_body">1. Be civil\nNotes should relate to the space you pick. Respect others: no insults, harassment, advertising or unrelated content.\n\n2. Describe equipment problems honestly\nA repair note should state the equipment, its location, when you noticed it and what exactly is wrong. Notes here are reminders between students; they do not create a repair ticket with the university. Contact the relevant university service when a repair is needed.\n\n3. Protect personal privacy\nDo not disclose ID numbers, contact details, account passwords or similar information about yourself or others. Blur sensitive details in photos of lost items, and ask for consent before posting photos of other people.\n\n4. Official information and the actual site take precedence\nTimetables and booking status are for reference only; real bookings happen in the official university system. A note is not proof of a booking or of a reported repair. Report how busy a space is only when you are there; the report stays on this device for 30 minutes and is not a campus-wide live count.\n\n5. Scope of the local account\nThe account is stored on this device only. It is not XJTLU single sign-on, it does not verify enrolment and it does not sync to other devices. Use a dedicated password and never enter your university credentials. Your timetable is visible only to you; classroom headcounts only count overlapping self-study plans from this device and never show other people’s plan details, real attendance or room bookings. Clearing app data or uninstalling the app may delete the local account, notes and timetable.</string>
+</resources>

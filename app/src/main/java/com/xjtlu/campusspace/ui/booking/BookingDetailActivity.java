@@ -13,7 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -33,6 +33,7 @@ import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.home.RoomDetailActivity;
 import com.xjtlu.campusspace.ui.widget.Pills;
@@ -41,7 +42,7 @@ import com.xjtlu.campusspace.util.UrlOpener;
 import java.util.List;
 
 /** Data-defined display modes: booking slots, seat grid, or classroom timeline. */
-public class BookingDetailActivity extends AppCompatActivity {
+public class BookingDetailActivity extends BaseActivity {
     public static final String EXTRA_ID = "extra_id";
     public static final String EXTRA_GROUP_ID = "extra_group_id";
     public static final String EXTRA_TITLE = "extra_title";
@@ -85,7 +86,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         findViewById(R.id.btn_note).setOnClickListener(v -> {
             if (spaceId != null) SpaceUi.publish(this, spaceId, null);
         });
-        meta.setText("正在加载资源数据…");
+        meta.setText(L10n.s(R.string.booking_detail_loading));
         findViewById(R.id.btn_reserve).setEnabled(false);
         load();
     }
@@ -94,14 +95,15 @@ public class BookingDetailActivity extends AppCompatActivity {
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (!repo.isLoaded()) {
-                meta.setText("资源数据加载失败，点击重试\n" + repo.getLoadError());
+                String error = repo.getLoadError();
+                meta.setText(L10n.s(R.string.booking_detail_load_failed, error == null ? "" : error));
                 meta.setOnClickListener(v -> load()); return;
             }
             meta.setOnClickListener(null);
             resource = repo.resourceOf(getIntent().getStringExtra(EXTRA_ID));
             String groupId = getIntent().getStringExtra(EXTRA_GROUP_ID);
             group = repo.groupOf(groupId != null ? groupId : resource == null ? null : resource.groupId);
-            if (group == null) { meta.setText("找不到这个预约分组，请返回列表重选"); return; }
+            if (group == null) { meta.setText(L10n.s(R.string.booking_detail_group_missing)); return; }
             if (resource == null) {
                 List<Rows.BookingResource> resources = repo.bookingResources(group.id);
                 if (!resources.isEmpty()) resource = resources.get(0);
@@ -116,7 +118,8 @@ public class BookingDetailActivity extends AppCompatActivity {
             String url = resource == null ? null : repo.bookingUrlForResource(resource.id);
             boolean configured = configuredUrl(url);
             reserve.setEnabled(configured);
-            reserve.setText(configured ? "Go and make a reservation" : "预约入口待配置");
+            reserve.setText(configured ? L10n.s(R.string.booking_reserve)
+                    : L10n.s(R.string.booking_reserve_unconfigured));
             reserve.setOnClickListener(v -> UrlOpener.open(this, url));
             findViewById(R.id.btn_note).setEnabled(spaceId != null && repo.spaceOf(spaceId) != null);
             buildDays(); render();
@@ -127,8 +130,8 @@ public class BookingDetailActivity extends AppCompatActivity {
         if (spaceId == null) return;
         boolean favorite = FavoritesStore.get(this).toggle(spaceId);
         item.setIcon(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
-        item.setTitle(favorite ? "取消收藏" : "收藏");
-        Toast.makeText(this, favorite ? "已收藏这个空间" : "已取消收藏",
+        item.setTitle(favorite ? L10n.s(R.string.booking_unfavorite) : L10n.s(R.string.booking_favorite));
+        Toast.makeText(this, favorite ? L10n.s(R.string.booking_favorited) : L10n.s(R.string.booking_unfavorited),
                 Toast.LENGTH_SHORT).show();
     }
 
@@ -140,7 +143,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         item.setVisible(spaceId != null);
         boolean favorite = spaceId != null && FavoritesStore.get(this).isFavorite(spaceId);
         item.setIcon(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
-        item.setTitle(favorite ? "取消收藏" : "收藏");
+        item.setTitle(favorite ? L10n.s(R.string.booking_unfavorite) : L10n.s(R.string.booking_favorite));
     }
 
     private boolean configuredUrl(String url) {
@@ -169,7 +172,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         }
     }
     private void render() {
-        meta.setText(group.label + " · " + TimeProvider.dayLabel(dayOffset) + "\n" + repo.dataLabel());
+        meta.setText(L10n.s(R.string.booking_detail_meta, group.label, TimeProvider.dayLabel(dayOffset), repo.dataLabel()));
         boolean isSeats = BookableVM.MODE_SEATS.equals(group.displayMode);
         seatsGrid.setVisibility(isSeats ? View.VISIBLE : View.GONE);
         slotsContainer.setVisibility(isSeats ? View.GONE : View.VISIBLE);
@@ -183,47 +186,49 @@ public class BookingDetailActivity extends AppCompatActivity {
     }
     private void renderSlots() {
         slotsContainer.removeAllViews();
-        if (resource == null) { message("暂无资源数据"); return; }
+        if (resource == null) { message(L10n.s(R.string.booking_no_resource)); return; }
         List<BookableSlot> slots = repo.slotsOf(resource.id, dayOffset);
         if (!repo.hasBookingSnapshot(resource.id, dayOffset)) {
-            message("这一天没有有效预约快照，状态未知。请以官方系统为准。"); return;
+            message(L10n.s(R.string.booking_no_snapshot)); return;
         }
-        if (slots.isEmpty()) { message("这一天未提供预约时段"); return; }
+        if (slots.isEmpty()) { message(L10n.s(R.string.booking_no_slots_day)); return; }
         for (BookableSlot slot : slots) {
             View row = LayoutInflater.from(this).inflate(R.layout.item_slot, slotsContainer, false);
             ((TextView)row.findViewById(R.id.tv_time)).setText(TimeText.range(slot.startMin, slot.endMin));
             TextView state = row.findViewById(R.id.tv_status);
             String label;
             int color;
-            if (BookableSlot.FREE.equals(slot.status)) { label = "空闲"; color = 0xFF0E9F6E; }
-            else if (BookableSlot.BOOKED.equals(slot.status)) { label = "已预约"; color = 0xFF9E9E9E; }
-            else { label = "状态未知"; color = 0xFF7D8592; }
+            if (BookableSlot.FREE.equals(slot.status)) { label = L10n.s(R.string.booking_slot_free); color = 0xFF0E9F6E; }
+            else if (BookableSlot.BOOKED.equals(slot.status)) { label = L10n.s(R.string.booking_slot_booked); color = 0xFF9E9E9E; }
+            else { label = L10n.s(R.string.booking_status_unknown); color = 0xFF7D8592; }
             state.setText(label); Pills.apply(state, color); slotsContainer.addView(row);
         }
     }
     private void renderTimeline() {
         slotsContainer.removeAllViews();
-        if (spaceId == null) { message("这个资源没有有效空间关联，状态未知"); return; }
+        if (spaceId == null) { message(L10n.s(R.string.booking_no_space_link)); return; }
         com.google.android.material.button.MaterialButton plans = new com.google.android.material.button.MaterialButton(this);
-        plans.setText("查看教室空档与自习计划");
+        plans.setText(L10n.s(R.string.booking_room_plans));
         plans.setOnClickListener(this::openRoomPlans);
         slotsContainer.addView(plans);
         boolean known = spaceId != null && repo.hasSchedule(spaceId, dayOffset);
         List<Lecture> lectures = repo.lecturesOn(spaceId, dayOffset);
-        if (!known) message("这一天暂无有效课表，状态未知");
+        if (!known) message(L10n.s(R.string.booking_timetable_day_unknown));
         else if (dayOffset == 0 || queryMinute >= 0) {
             int minute = queryMinute >= 0 && queryMinute < 1440 ? queryMinute : TimeProvider.minuteOfDay();
             StatusCalculator.State state = StatusCalculator.of(lectures, minute);
-            if (queryMinute >= 0) message(TimeProvider.dayLabel(dayOffset) + " " + TimeText.hhmm(minute));
-            message(state == StatusCalculator.State.IN_CLASS ? "课表显示上课中"
-                    : state == StatusCalculator.State.SOON ? "30 分钟内即将上课" : "当前为课表空档，请以现场情况为准");
-        } else message(TimeProvider.dayLabel(dayOffset) + "共 " + lectures.size() + " 节课");
+            if (queryMinute >= 0) message(L10n.s(R.string.booking_query_time,
+                    TimeProvider.dayLabel(dayOffset), TimeText.hhmm(minute)));
+            message(state == StatusCalculator.State.IN_CLASS ? L10n.s(R.string.booking_timetable_msg_in_class)
+                    : state == StatusCalculator.State.SOON ? L10n.s(R.string.booking_timetable_msg_soon)
+                    : L10n.s(R.string.booking_timetable_msg_free));
+        } else message(L10n.s(R.string.booking_lecture_count, TimeProvider.dayLabel(dayOffset), lectures.size()));
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         TimelineView timeline = new TimelineView(this);
         timeline.setLectures(lectures); timeline.setDataKnown(known); timeline.setShowNowLine(dayOffset == 0);
         scroll.addView(timeline, new HorizontalScrollView.LayoutParams(dp(780), dp(60)));
         slotsContainer.addView(scroll);
-        message("灰 = 课表空档　蓝 = 有课　斜线 = 未知");
+        message(L10n.s(R.string.booking_timeline_legend));
     }
 
     private void openRoomPlans(View ignored) {
@@ -244,7 +249,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         List<LibrarySeat> seats = repo.seatsOfGroup(group.id, dayOffset);
         if (seats.isEmpty()) {
             seatsGrid.setColumnCount(1);
-            TextView empty = new TextView(this); empty.setText("这个区域暂无座位资源");
+            TextView empty = new TextView(this); empty.setText(L10n.s(R.string.booking_seats_empty));
             empty.setPadding(dp(14), dp(16), dp(14), dp(16)); seatsGrid.addView(empty); return;
         }
         int minRow = Integer.MAX_VALUE, maxRow = Integer.MIN_VALUE;
@@ -265,18 +270,19 @@ public class BookingDetailActivity extends AppCompatActivity {
             lp.width = 0; lp.height = dp(40); lp.setMargins(dp(3), dp(3), dp(3), dp(3)); cell.setLayoutParams(lp);
             GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(6)); bg.setColor(seatColor(seat.status));
             cell.setBackground(bg);
-            String description = no + " · " + seatLabel(seat.status) + " · " + TimeProvider.dayLabel(dayOffset);
+            String description = L10n.s(R.string.booking_seat_description, no,
+                    seatLabel(seat.status), TimeProvider.dayLabel(dayOffset));
             cell.setContentDescription(description);
             cell.setOnClickListener(v -> Toast.makeText(this, description, Toast.LENGTH_SHORT).show());
             seatsGrid.addView(cell);
         }
     }
     private String seatLabel(String status) {
-        if (LibrarySeat.AVAILABLE.equals(status)) return "空闲";
-        if (LibrarySeat.PART_FREE.equals(status)) return "部分时段空闲";
-        if (LibrarySeat.RESERVED.equals(status)) return "已预约";
-        if (LibrarySeat.UNAVAILABLE.equals(status)) return "不可用";
-        return "状态未知（没有有效快照）";
+        if (LibrarySeat.AVAILABLE.equals(status)) return L10n.s(R.string.booking_seat_available);
+        if (LibrarySeat.PART_FREE.equals(status)) return L10n.s(R.string.booking_seat_part_free);
+        if (LibrarySeat.RESERVED.equals(status)) return L10n.s(R.string.booking_seat_reserved);
+        if (LibrarySeat.UNAVAILABLE.equals(status)) return L10n.s(R.string.booking_seat_unavailable);
+        return L10n.s(R.string.booking_seat_unknown);
     }
     private int seatColor(String status) {
         if (LibrarySeat.AVAILABLE.equals(status)) return 0xFF4CAF50;

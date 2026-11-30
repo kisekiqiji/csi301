@@ -2,12 +2,14 @@ package com.xjtlu.campusspace.ui;
 
 import android.content.Context;
 import android.content.Intent;
+import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.booking.BookingDetailActivity;
 import com.xjtlu.campusspace.ui.home.RoomDetailActivity;
 import com.xjtlu.campusspace.ui.note.NotePublishActivity;
@@ -17,22 +19,26 @@ public final class SpaceUi {
     private SpaceUi() {}
 
     public static String typeLabel(Space s) {
-        if (s.isDiscussionArea()) return "讨论区";
+        if (s.isDiscussionArea()) return L10n.s(R.string.common_type_discussion_area);
         switch (s.type == null ? "" : s.type) {
-            case "CLASSROOM": return "LARGE".equals(s.size) ? "大教室" : "教室";
-            case "DISCUSSION_ROOM": return "讨论室";
-            case "QUIET_POD": return "静音仓";
-            case "PUBLIC_REST": return "公共休息处";
-            case "OPEN_SEATING": case "OPEN_SEAT_AREA": return "开放座位区";
-            case "LIBRARY_AREA": return "图书馆座位区";
-            default: return "公共空间";
+            case "CLASSROOM": return "LARGE".equals(s.size)
+                    ? L10n.s(R.string.common_type_classroom_large)
+                    : L10n.s(R.string.common_type_classroom);
+            case "DISCUSSION_ROOM": return L10n.s(R.string.common_type_discussion_room);
+            case "QUIET_POD": return L10n.s(R.string.common_type_quiet_pod);
+            case "PUBLIC_REST": return L10n.s(R.string.common_type_public_rest);
+            case "OPEN_SEATING": case "OPEN_SEAT_AREA": return L10n.s(R.string.common_type_open_seating);
+            case "LIBRARY_AREA": return L10n.s(R.string.common_type_library_area);
+            default: return L10n.s(R.string.common_type_public_space);
         }
     }
 
     public static String subtitle(Space s) {
         String floor = s.floorCode == null || s.floorCode.isEmpty() ? s.floor + "F" : s.floorCode;
-        return s.building + " · " + floor + " · " + typeLabel(s)
-                + (s.capacity > 0 ? " · " + s.capacity + " 人" : "");
+        String type = typeLabel(s);
+        return s.capacity > 0
+                ? L10n.s(R.string.common_space_subtitle_capacity, s.building, floor, type, s.capacity)
+                : L10n.s(R.string.common_space_subtitle, s.building, floor, type);
     }
 
     public static StatusCalculator.State state(Repo repo, Space s) {

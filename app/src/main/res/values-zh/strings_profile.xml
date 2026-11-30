@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">我的</string>
+    <string name="profile_subtitle">本机账号仅用于当前设备，不是学校统一身份认证。</string>
+
+    <string name="profile_guest_title">正在以游客身份浏览</string>
+    <string name="profile_guest_body">可以直接查询校园空间；登录后可以发布纸条，并在这里查看自己的纸条。</string>
+    <string name="profile_sign_in">登录 / 注册本机账号</string>
+
+    <string name="profile_note_count_loading">已发布纸条：正在读取…</string>
+    <string name="profile_note_count">已发布纸条：%1$d 条</string>
+    <string name="profile_note_count_unavailable">已发布纸条：暂时无法读取</string>
+
+    <string name="profile_edit_name">修改昵称</string>
+    <string name="profile_working">正在处理…</string>
+    <string name="profile_logout">退出登录</string>
+
+    <string name="profile_planner">我的时间表 · 上课 / 自习安排</string>
+    <string name="profile_favorites">我的收藏</string>
+    <string name="profile_favorites_count">我的收藏 · %1$d</string>
+    <string name="profile_demo">演示控制台</string>
+    <string name="profile_rules">查看使用规则</string>
+
+    <string name="profile_status_loading">正在读取本机账号…</string>
+    <string name="profile_status_reading_notes">正在读取我的纸条…</string>
+    <string name="profile_status_notes_failed">暂时无法读取纸条，点击重试</string>
+    <string name="profile_status_guest">无需提供学号、手机号或邮箱。注册时需要阅读并同意使用规则。</string>
+    <string name="profile_status_no_notes">你还没有发布纸条。可以从具体空间或设备页面发布。</string>
+    <string name="profile_status_only_mine">这里只显示当前本机账号发布的纸条。</string>
+
+    <string name="profile_notes_title">我的纸条</string>
+    <string name="profile_username">账号名：%1$s</string>
+    <string name="profile_created">注册时间：%1$s</string>
+    <string name="profile_created_unknown">未记录</string>
+
+    <string name="profile_rename_title">修改昵称</string>
+    <string name="profile_rename_save">保存</string>
+    <string name="profile_rename_cancel">取消</string>
+    <string name="profile_rename_error">昵称需为 1–24 字</string>
+    <string name="profile_rename_done">昵称已更新</string>
+    <string name="profile_logout_done">已退出本机账号</string>
+    <string name="profile_action_failed">操作失败，请重试</string>
+
+    <string name="profile_name_hint">昵称</string>
+    <string name="profile_name_helper">1–24 字，将显示在你的纸条上</string>
+</resources>

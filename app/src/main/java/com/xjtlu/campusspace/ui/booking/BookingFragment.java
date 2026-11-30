@@ -28,6 +28,7 @@ import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,9 @@ import java.util.List;
 /** Category labels are presentation; available zones and resources come from the database. */
 public class BookingFragment extends Fragment {
     private static final String[] CATEGORIES = {"DISCUSSION_ROOM", "QUIET_POD", "DISCUSSION_AREA", "LIBRARY_SEAT"};
-    private static final String[] LABELS = {"讨论室", "静音仓", "讨论区", "图书馆座位"};
+    private static final int[] LABEL_IDS = {
+            R.string.booking_category_discussion_room, R.string.booking_category_quiet_pod,
+            R.string.booking_category_discussion_area, R.string.booking_category_library_seat};
     private Repo repo;
     private int category;
     private String groupId;
@@ -65,7 +68,7 @@ public class BookingFragment extends Fragment {
         adapter = new BookableAdapter(this::open);
         rv.setAdapter(adapter);
         TabLayout tabs = v.findViewById(R.id.tabs);
-        for (String label : LABELS) tabs.addTab(tabs.newTab().setText(label));
+        for (int labelId : LABEL_IDS) tabs.addTab(tabs.newTab().setText(L10n.s(labelId)));
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {
                 category = tab.getPosition(); groupId = null; buildGroups();
@@ -96,7 +99,7 @@ public class BookingFragment extends Fragment {
 
     private void buildGroups() {
         groups.clear(); groups.addAll(repo.bookingGroups(CATEGORIES[category]));
-        List<String> labels = new ArrayList<>(); labels.add("全部");
+        List<String> labels = new ArrayList<>(); labels.add(L10n.s(R.string.booking_category_all));
         int selected = 0;
         for (Rows.BookingGroup group : groups) {
             labels.add(group.label);
@@ -128,10 +131,12 @@ public class BookingFragment extends Fragment {
                     if (!LibrarySeat.UNKNOWN.equals(seat.status)) known++;
                     if (LibrarySeat.AVAILABLE.equals(seat.status) || LibrarySeat.PART_FREE.equals(seat.status)) free++;
                 }
-                String stat = known == 0 ? "座位状态未知"
-                        : free + "/" + seats.size() + " 个座位有空余时段" + (known < seats.size() ? " · 部分未知" : "");
-                BookableVM vm = new BookableVM(group.id, group.label, "图书馆 · 共 " + seats.size() + " 个座位",
-                        LABELS[category], stat, known == 0 ? 0xFF7D8592 : color(free, seats.size()),
+                String stat = known == 0 ? L10n.s(R.string.booking_seats_unknown)
+                        : L10n.s(known < seats.size() ? R.string.booking_seats_stat_partial
+                                : R.string.booking_seats_stat, free, seats.size());
+                BookableVM vm = new BookableVM(group.id, group.label,
+                        L10n.s(R.string.booking_library_subtitle, seats.size()),
+                        L10n.s(LABEL_IDS[category]), stat, known == 0 ? 0xFF7D8592 : color(free, seats.size()),
                         resources.isEmpty() ? "" : repo.bookingUrlForResource(resources.get(0).id), group.displayMode);
                 vm.groupId = group.id;
                 if (!resources.isEmpty()) vm.spaceId = resources.get(0).spaceId;
@@ -152,8 +157,10 @@ public class BookingFragment extends Fragment {
                     List<Lecture> lectures = repo.lecturesOn(resource.spaceId, 0);
                     StatusCalculator.State status = StatusCalculator.of(lectures, nowMin,
                             repo.hasSchedule(resource.spaceId, 0));
-                    stat = status == StatusCalculator.State.FREE ? "课表空档" : status == StatusCalculator.State.SOON
-                            ? "即将上课" : status == StatusCalculator.State.IN_CLASS ? "上课中" : "课表状态未知";
+                    stat = status == StatusCalculator.State.FREE ? L10n.s(R.string.booking_timetable_free)
+                            : status == StatusCalculator.State.SOON ? L10n.s(R.string.booking_timetable_soon)
+                            : status == StatusCalculator.State.IN_CLASS ? L10n.s(R.string.booking_timetable_in_class)
+                            : L10n.s(R.string.booking_timetable_unknown);
                     statusColor = status == StatusCalculator.State.FREE ? 0xFF0E9F6E
                             : status == StatusCalculator.State.UNKNOWN ? 0xFF7D8592 : 0xFFE5A000;
                     freeNow = status == StatusCalculator.State.FREE;
@@ -164,8 +171,9 @@ public class BookingFragment extends Fragment {
                     }
                 } else {
                     int[] st = repo.slotStats(resource.id, 0);
-                    stat = st[0] < 0 ? "预约状态未知" : st[1] == 0 ? "今天未提供预约时段"
-                            : st[0] + "/" + st[1] + " 个时段空闲";
+                    stat = st[0] < 0 ? L10n.s(R.string.booking_slots_unknown)
+                            : st[1] == 0 ? L10n.s(R.string.booking_slots_none)
+                            : L10n.s(R.string.booking_slots_stat, st[0], st[1]);
                     if (st[0] >= 0 && st[1] > 0) statusColor = color(st[0], st[1]);
                     int[] now = nowSlotStats(resource.id, TimeProvider.minuteOfDay());
                     freeNow = now[0] > 0;
@@ -173,8 +181,9 @@ public class BookingFragment extends Fragment {
                     totalUnits = now[2];
                 }
                 BookableVM vm = new BookableVM(resource.id, resource.label,
-                        group.label + (space == null ? "" : " · " + SpaceUi.subtitle(space)),
-                        LABELS[category], stat, statusColor, repo.bookingUrlForResource(resource.id), group.displayMode);
+                        space == null ? group.label
+                                : L10n.s(R.string.booking_group_with_space, group.label, SpaceUi.subtitle(space)),
+                        L10n.s(LABEL_IDS[category]), stat, statusColor, repo.bookingUrlForResource(resource.id), group.displayMode);
                 vm.groupId = group.id; vm.spaceId = resource.spaceId;
                 vm.freeNow = freeNow; vm.freeUnits = freeUnits;
                 vm.totalUnits = totalUnits; vm.freeUntilMin = freeUntilMin;
@@ -185,7 +194,7 @@ public class BookingFragment extends Fragment {
         renderNow(items);
         rv.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        empty.setText("这个区域暂无资源数据");
+        empty.setText(L10n.s(R.string.booking_empty));
     }
 
     private int[] nowSlotStats(String resourceId, int nowMin) {
@@ -208,7 +217,7 @@ public class BookingFragment extends Fragment {
         for (BookableVM vm : items) if (vm.freeNow) free.add(vm);
         free.sort((a, b) -> Integer.compare(b.freeUnits, a.freeUnits));
         int count = Math.min(3, free.size());
-        nowEmpty.setText("此刻没有可立即使用的" + LABELS[category] + "，可查看下方全部资源。");
+        nowEmpty.setText(L10n.s(R.string.booking_now_empty, L10n.s(LABEL_IDS[category])));
         nowEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
         nowContainer.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
         for (int i = 0; i < count; i++) {
@@ -226,10 +235,10 @@ public class BookingFragment extends Fragment {
 
     private String nowStatText(BookableVM vm) {
         if (BookableVM.MODE_TIMELINE.equals(vm.mode) && vm.freeUntilMin >= 0)
-            return "现在空闲 · 可用至 " + TimeText.hhmm(vm.freeUntilMin);
+            return L10n.s(R.string.booking_now_free_until, TimeText.hhmm(vm.freeUntilMin));
         if (BookableVM.MODE_SEATS.equals(vm.mode))
-            return "现在有空位 · " + vm.freeUnits + "/" + vm.totalUnits;
-        return "现在可约 · 剩 " + vm.freeUnits + " 时段";
+            return L10n.s(R.string.booking_now_seats, vm.freeUnits, vm.totalUnits);
+        return L10n.s(R.string.booking_now_slots, vm.freeUnits);
     }
 
     private int color(int free, int total) {

@@ -22,6 +22,7 @@ import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.home.RoomDetailActivity;
 import com.xjtlu.campusspace.ui.booking.BookingDetailActivity;
@@ -61,6 +62,17 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         notifyDataSetChanged();
     }
 
+    /**
+     * 纸条分类在数据库里存的是 {@link Note#C_LOST} 等常量值，不能翻译；
+     * 只在显示时把常量映射成当前语言的标签，未知值原样返回。
+     */
+    public static String categoryLabel(String category) {
+        if (Note.C_LOST.equals(category)) return L10n.s(R.string.note_category_lost);
+        if (Note.C_REPAIR.equals(category)) return L10n.s(R.string.note_category_repair);
+        if (Note.C_CHAT.equals(category)) return L10n.s(R.string.note_category_chat);
+        return category == null ? "" : category;
+    }
+
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -76,10 +88,13 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         Activity activity = activityOf(h.itemView.getContext());
         boolean current = activity != null && isCurrentLocation(activity, n.spaceId);
         boolean clickable = n.locationAvailable && (onLocationClick != null || !current);
-        String location = n.locationLabel == null || n.locationLabel.isEmpty() ? "位置记录缺失" : n.locationLabel;
-        h.location.setText(location + (clickable ? "  ›" : ""));
+        String location = n.locationLabel == null || n.locationLabel.isEmpty()
+                ? L10n.s(R.string.note_location_missing_label) : n.locationLabel;
+        h.location.setText(clickable ? L10n.s(R.string.note_location_open, location) : location);
         h.location.setEnabled(n.locationAvailable);
-        h.location.setContentDescription(location + (current ? "，当前空间" : clickable ? "，查看空间详情" : "，不可跳转"));
+        h.location.setContentDescription(current ? L10n.s(R.string.note_location_desc_current, location)
+                : clickable ? L10n.s(R.string.note_location_desc_open, location)
+                : L10n.s(R.string.note_location_desc_unavailable, location));
         h.location.setOnClickListener(clickable ? view -> openLocation(view.getContext(), n) : null);
         h.location.setClickable(clickable);
         h.location.setFocusable(clickable);
@@ -95,9 +110,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
             color = 0xFFE6EEFF;
         }
         Pills.applySoft(h.category, color);
-        h.category.setText(n.category);
+        h.category.setText(categoryLabel(n.category));
 
-        h.nick.setText(n.nickname == null || n.nickname.trim().isEmpty() ? "匿名同学" : n.nickname);
+        h.nick.setText(n.nickname == null || n.nickname.trim().isEmpty()
+                ? L10n.s(R.string.note_anonymous) : n.nickname);
         h.time.setText(TimeText.ago(n.createdAt));
         h.content.setText(n.content);
 
@@ -110,19 +126,20 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
                 h.thumb.setImageBitmap(bmp);
                 h.thumb.setVisibility(View.VISIBLE);
                 int count = n.imagePaths == null || n.imagePaths.isEmpty() ? 1 : n.imagePaths.size();
-                h.thumb.setContentDescription("纸条图片，共 " + count + " 张，点击查看");
+                h.thumb.setContentDescription(L10n.s(R.string.note_image_desc_count, count));
                 h.thumb.setOnClickListener(v -> {
                     List<String> paths = new ArrayList<>();
                     if (n.imagePaths != null && !n.imagePaths.isEmpty()) paths.addAll(n.imagePaths);
                     else paths.add(firstImage);
                     String[] labels = new String[paths.size()];
-                    for (int i = 0; i < labels.length; i++) labels[i] = "图片 " + (i + 1);
-                    new AlertDialog.Builder(v.getContext()).setTitle("纸条图片")
+                    for (int i = 0; i < labels.length; i++) labels[i] = L10n.s(R.string.note_image_index, i + 1);
+                    new AlertDialog.Builder(v.getContext()).setTitle(L10n.s(R.string.note_images_title))
                             .setItems(labels, (dialog, which) -> {
                                 ImageView image = new ImageView(v.getContext());
                                 image.setAdjustViewBounds(true);
                                 image.setImageBitmap(ImageStore.loadThumb(paths.get(which), 1000));
-                                new AlertDialog.Builder(v.getContext()).setView(image).setPositiveButton("关闭", null).show();
+                                new AlertDialog.Builder(v.getContext()).setView(image)
+                                        .setPositiveButton(L10n.s(R.string.note_close), null).show();
                             }).show();
                 });
             } else {
@@ -143,7 +160,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         Space space = repo.spaceOf(note.spaceId);
         Activity activity = activityOf(context);
         if (space == null) {
-            Toast.makeText(context, "原位置已不可用，无法打开详情", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, L10n.s(R.string.note_location_unavailable), Toast.LENGTH_SHORT).show();
             return;
         }
         if (onLocationClick != null) { onLocationClick.onLocationClick(note); return; }

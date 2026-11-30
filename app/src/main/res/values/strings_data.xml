@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_load_failed">Cannot load data. Please try again.</string>
+    <string name="data_not_ready">Data not ready</string>
+    <string name="data_label_demo">Demo data</string>
+    <string name="data_label_mixed">Contains demo data</string>
+    <string name="data_label_snapshot">Data snapshot</string>
+    <string name="data_label_expired">%1$s · expired or missing, status unknown</string>
+    <string name="data_label_updated">%1$s · updated %2$s</string>
+    <string name="data_label_partial_suffix"> · some status unknown</string>
+
+    <string name="data_notes_unavailable">Notes are unavailable right now. Please try again.</string>
+    <string name="data_note_anonymous">Anonymous student</string>
+    <string name="data_note_location_missing">Location record missing</string>
+    <string name="data_note_location_unknown">Cannot confirm the original space</string>
+    <string name="data_note_equipment_prefix">Equipment: %1$s</string>
+    <string name="data_note_equipment_missing_suffix"> · equipment record missing</string>
+
+    <string name="data_note_save_failed">Could not save the note. Please try again.</string>
+    <string name="data_note_sign_in_required">Sign in to the local account before publishing a note</string>
+    <string name="data_note_content_required">Enter the note content</string>
+    <string name="data_note_too_long">A note can be at most 2000 characters</string>
+    <string name="data_note_category_invalid">Choose a valid note category</string>
+    <string name="data_note_equipment_missing">The selected equipment does not exist</string>
+    <string name="data_note_space_invalid">Choose a specific, valid space</string>
+    <string name="data_note_equipment_space_mismatch">The selected equipment is not in this space</string>
+    <string name="data_note_images_too_many">A note can have at most 4 images</string>
+
+    <string name="data_auth_rules_required">Read and accept the usage rules first</string>
+    <string name="data_auth_username_taken">That account name is already registered</string>
+    <string name="data_auth_bad_credentials">Incorrect account name or password</string>
+    <string name="data_auth_account_changed">The account changed. Please sign in again.</string>
+    <string name="data_auth_locked">Too many failed attempts. Try again in 60 seconds.</string>
+    <string name="data_auth_locked_seconds">Too many failed attempts. Try again in %1$d seconds.</string>
+    <string name="data_auth_sign_in_required">Please sign in first</string>
+    <string name="data_auth_account_missing">The account no longer exists. Please sign in again.</string>
+    <string name="data_auth_session_save_failed">Signed in, but the session could not be saved. Please sign in again.</string>
+    <string name="data_auth_device_unsupported">This device cannot complete password verification. Please try again later.</string>
+    <string name="data_auth_failed">The account action failed. Please try again.</string>
+    <string name="data_auth_username_rule">Account name must be 3–24 letters, digits or underscores</string>
+    <string name="data_auth_display_rule">Display name must be 1–24 characters</string>
+    <string name="data_auth_password_rule">Password must be 8–64 characters</string>
+
+    <string name="data_crowd_sign_in">Sign in before reporting how busy a space is</string>
+    <string name="data_crowd_session_changed">Your session changed. Please report again.</string>
+    <string name="data_crowd_level_invalid">Choose low, medium or high</string>
+    <string name="data_crowd_space_invalid">Choose a valid space</string>
+    <string name="data_crowd_time_invalid">The device time is invalid</string>
+    <string name="data_crowd_save_failed">Could not save the report. Please try again.</string>
+
+    <string name="data_plan_sign_in_list">Sign in to view your timetable</string>
+    <string name="data_plan_session_changed">Your session changed. Please try again.</string>
+    <string name="data_plan_read_failed">Could not read the timetable. Please try again.</string>
+    <string name="data_plan_count_failed">Could not read the self-study headcount. Please try again.</string>
+    <string name="data_plan_sign_in_plan">Sign in to plan your time</string>
+    <string name="data_plan_not_owner">You can only change your own plans</string>
+    <string name="data_plan_conflict">This overlaps an existing class or self-study plan. Please adjust the time.</string>
+    <string name="data_plan_room_unavailable">That classroom is no longer available. Please choose another.</string>
+    <string name="data_plan_time_invalid">The device time is invalid. Please check the time settings.</string>
+    <string name="data_plan_save_failed">Could not save the plan. Please try again.</string>
+    <string name="data_plan_sign_in_edit">Sign in to edit your timetable</string>
+    <string name="data_plan_cancel_not_owner">You can only cancel your own plans</string>
+    <string name="data_plan_cancel_failed">Could not cancel the plan. Please try again.</string>
+    <string name="data_plan_content_required">Enter the plan details</string>
+    <string name="data_plan_kind_invalid">Choose class or self-study</string>
+    <string name="data_plan_title_rule">Plan name must be 1–120 characters</string>
+    <string name="data_plan_location_rule">Location must be at most 200 characters</string>
+    <string name="data_plan_end_before_start">The end time must be later than the start time</string>
+    <string name="data_plan_cross_day">Split a plan that crosses midnight into two days; the end time can be 24:00 of the same day</string>
+    <string name="data_plan_study_space_required">Choose a valid classroom for the self-study plan, or keep it as a pending classroom</string>
+    <string name="data_plan_timetable_unavailable">The timetable is unavailable right now; you can still save it with a pending classroom</string>
+    <string name="data_plan_date_changed">The queried date changed. Please save the plan again.</string>
+    <string name="data_plan_no_schedule">No valid timetable for that date; you can still save it with a pending classroom</string>
+    <string name="data_plan_minute_precision">Plan times must be exact to the minute</string>
+    <string name="data_plan_room_busy">The classroom has a class during that time. Pick another time or room.</string>
+    <string name="data_plan_validity_changed">The date or timetable validity changed. Please save the plan again.</string>
+    <string name="data_plan_range_invalid">Pick a valid date and time range</string>
+
+    <!-- Display names for Chinese values stored in seed data and the database (the stored values are never rewritten). -->
+    <string name="data_name_discussion_room">Discussion room</string>
+    <string name="data_name_quiet_pod">Quiet pod</string>
+    <string name="data_name_rest_area">Rest area</string>
+    <string name="data_name_open_seating">Open seating</string>
+    <string name="data_name_common_area">Common area</string>
+    <string name="data_name_seating_area">Seating area</string>
+    <string name="data_name_water_dispenser">Water dispenser</string>
+    <string name="data_name_printer">Printer</string>
+    <string name="data_name_stairs">by the stairs</string>
+    <string name="data_name_corridor_end">end of the corridor</string>
+    <string name="data_name_lift_lobby">lift lobby</string>
+    <string name="data_name_atrium">Atrium</string>
+    <string name="data_name_east">east side</string>
+    <string name="data_name_west">west side</string>
+    <string name="data_name_library">Library</string>
+    <string name="data_name_campus_central">Central Campus</string>
+    <string name="data_name_campus_south">South Campus</string>
+    <string name="data_name_zone_suffix">Zone</string>
+
+    <!-- Facility codes stored in the database (shown as chips on the room detail page). -->
+    <string name="data_facility_multimedia">Multimedia</string>
+    <string name="data_facility_projector">Projector</string>
+    <string name="data_facility_aircon">Air conditioning</string>
+    <string name="data_facility_whiteboard">Whiteboard</string>
+    <string name="data_facility_tv">TV</string>
+    <string name="data_facility_soundproof">Soundproof</string>
+    <string name="data_facility_power">Power socket</string>
+    <string name="data_facility_reading_light">Reading light</string>
+</resources>

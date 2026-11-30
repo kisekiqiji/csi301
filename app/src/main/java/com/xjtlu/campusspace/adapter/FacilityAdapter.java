@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.xjtlu.campusspace.R;
+import com.xjtlu.campusspace.i18n.L10n;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +33,9 @@ public class FacilityAdapter extends RecyclerView.Adapter<FacilityAdapter.VH> {
         Item item = items.get(position);
         holder.type.setText(item.title); holder.loc.setText(item.location);
         holder.link.setVisibility(View.VISIBLE);
-        holder.link.setText(item.equipmentId == null ? "查看空间详情 >" : "纸条 / 报修 >");
+        holder.link.setText(item.equipmentId == null
+                ? L10n.s(R.string.facility_view_space)
+                : L10n.s(R.string.facility_notes_repair_link));
         holder.link.setOnClickListener(v -> onLink.onLink(item));
         holder.itemView.setOnClickListener(v -> onLink.onLink(item));
     }

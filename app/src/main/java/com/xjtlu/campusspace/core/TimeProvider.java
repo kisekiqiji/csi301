@@ -1,5 +1,8 @@
 package com.xjtlu.campusspace.core;
 
+import com.xjtlu.campusspace.R;
+import com.xjtlu.campusspace.i18n.L10n;
+
 import java.util.Calendar;
 import java.util.TimeZone;
 
@@ -57,21 +60,26 @@ public final class TimeProvider {
         return d;
     }
 
+    private static final int[] WEEK_LABELS = {
+            R.string.common_week_mon, R.string.common_week_tue, R.string.common_week_wed,
+            R.string.common_week_thu, R.string.common_week_fri, R.string.common_week_sat,
+            R.string.common_week_sun
+    };
+
     /** "昨天/今天/明天/后天"，其他情况回退到"周X" */
     public static String dayLabel(int off) {
         switch (off) {
-            case -1: return "昨天";
-            case 0:  return "今天";
-            case 1:  return "明天";
-            case 2:  return "后天";
+            case -1: return L10n.s(R.string.common_day_yesterday);
+            case 0:  return L10n.s(R.string.common_day_today);
+            case 1:  return L10n.s(R.string.common_day_tomorrow);
+            case 2:  return L10n.s(R.string.common_day_after_tomorrow);
             default: return weekLabel(dayOfWeekWithOffset(off));
         }
     }
 
     public static String weekLabel(int isoDay) {
-        String[] w = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
         if (isoDay < 1 || isoDay > 7) return "";
-        return w[isoDay - 1];
+        return L10n.s(WEEK_LABELS[isoDay - 1]);
     }
 
     public static String todayLabel() {

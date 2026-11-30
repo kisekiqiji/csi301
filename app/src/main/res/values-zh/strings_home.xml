@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 页面外壳 -->
+    <string name="home_tab_spaces">找自习空间</string>
+    <string name="home_tab_notes">空间纸条</string>
+    <string name="home_publish_note">发布纸条</string>
+
+    <!-- 范围与楼栋 -->
+    <string name="home_scope_room">教室</string>
+    <string name="home_scope_public">公共空间</string>
+    <string name="home_select_building">选择楼栋 ↗</string>
+    <string name="home_all_buildings">全部楼栋</string>
+
+    <!-- 日期与时间 -->
+    <string name="home_pick_date">选择日期</string>
+    <string name="home_pick_time">选择时间</string>
+    <string name="home_chip_now">现在</string>
+    <string name="home_chip_tomorrow">明天 14:00</string>
+    <string name="home_time_now">%1$s · 现在</string>
+    <string name="home_date_pattern">M月d日 E</string>
+
+    <!-- 连续空闲 -->
+    <string name="home_duration_default">连续空闲：不限 ▾</string>
+    <string name="home_duration_chip">连续空闲：%1$s</string>
+    <string name="home_duration_value_min">≥%1$s</string>
+    <string name="home_duration_cd_set">至少连续空闲%1$s，点击修改</string>
+    <string name="home_duration_cd_any">连续空闲时长不限，点击筛选</string>
+    <string name="home_minimum_free_title">至少连续空闲</string>
+    <string name="home_free_any">不限</string>
+    <string name="home_free_30">30分钟</string>
+    <string name="home_free_60">1小时</string>
+    <string name="home_free_90">1.5小时</string>
+    <string name="home_free_120">2小时</string>
+    <string name="home_free_180">3小时</string>
+    <string name="home_cancel">取消</string>
+
+    <!-- 搜索与筛选 -->
+    <string name="home_search_hint">搜索教室名称或楼栋码，例如 FB</string>
+    <string name="home_filter_all_status">全部状态</string>
+    <string name="home_filter_free_now">该时刻空闲</string>
+    <string name="home_more_filters">更多筛选</string>
+    <string name="home_filters_count">筛选 · %1$d</string>
+    <string name="home_suffix_open">%1$s ▴</string>
+    <string name="home_suffix_closed">%1$s ▾</string>
+    <string name="home_prefer_low_crowd">优先人少反馈</string>
+    <string name="home_capacity_option">%1$d人+</string>
+    <string name="home_facility_whiteboard">白板</string>
+    <string name="home_facility_projector">投影</string>
+    <string name="home_all_floors">全部楼层</string>
+    <string name="home_floor_dialog_title">筛选楼层</string>
+    <string name="home_reset_filters">重置条件</string>
+
+    <!-- 推荐方式 -->
+    <string name="home_mode_spread">分散推荐</string>
+    <string name="home_mode_longest">空档更长</string>
+    <string name="home_mode_room_number">按房间号</string>
+    <string name="home_shuffle">换一批</string>
+
+    <!-- 结果汇总 -->
+    <string name="home_status_loading">正在读取校园空间…</string>
+    <string name="home_load_failed">空间数据加载失败，点击此处重试</string>
+    <string name="home_scope_datetime">%1$s · %2$s %3$s</string>
+    <string name="home_summary_minimum">\n%1$s—%2$s 连续空闲至少%3$s · 显示 %4$d 处</string>
+    <string name="home_summary_free_room">\n显示 %1$d 处 · ≥30分钟课表空档 %2$d 处</string>
+    <string name="home_summary_free_public">\n显示 %1$d 处 · ≥30分钟可用时段 %2$d 处</string>
+    <string name="home_summary_unknown">\n%1$d 处状态未知</string>
+    <string name="home_summary_spread_note">\n同等条件轮换楼栋/楼层，展示顺序不代表实时人数。</string>
+    <string name="home_summary_out_of_range">\n超出演示课表范围（昨天至未来7天），无有效数据不计入空闲。</string>
+    <string name="home_summary_seat_snapshot">\n座位仅有当前快照，指定时刻无数据时显示未知。</string>
+    <string name="home_summary_crowd_disabled">\n指定时刻或演示时间不使用现场反馈排序。</string>
+    <string name="home_summary_study_plans">\n自习人数仅统计本机账号的重叠计划，不代表实际到场。</string>
+
+    <!-- 空状态 -->
+    <string name="home_empty_no_spaces_room">此楼栋暂无教室数据。\n可从「选择楼栋」切换，或试试全部楼栋。</string>
+    <string name="home_empty_no_spaces_public">此楼栋暂无公共空间数据。\n可从「选择楼栋」切换，或试试全部楼栋。</string>
+    <string name="home_empty_no_match_room">没有符合名称、容量、设施或楼层条件的教室。\n试试清除搜索词或重置条件。</string>
+    <string name="home_empty_no_match_public">没有符合名称、容量、设施或楼层条件的公共空间。\n试试清除搜索词或重置条件。</string>
+    <string name="home_empty_unknown">所选日期或时刻暂无有效状态，无法确认空闲。\n将连续空闲设为「不限」并切换「全部状态」可查看空间，也可以改选其他日期。</string>
+    <string name="home_empty_soon_conflict">「即将上课」表示30分钟内有课，无法同时连续空闲%1$s。\n请切换「该时刻空闲」，或缩短连续空闲时长。</string>
+    <string name="home_empty_cross_day">所选时段跨过当天，暂时无法确认完整空档。\n请提前开始、缩短时长，或将连续空闲设为「不限」。</string>
+    <string name="home_empty_minimum">当前条件下没有可确认连续空闲至少%1$s的空间。\n中途有课、预约占用或时长未知均已排除；可缩短时长或调整开始时间。</string>
+    <string name="home_empty_none_room">所选时刻没有符合筛选条件的教室。\n试试其他时间或切换全部状态。</string>
+    <string name="home_empty_none_public">所选时刻没有符合筛选条件的公共空间。\n试试其他时间或切换全部状态。</string>
+
+    <!-- 条目与收藏 -->
+    <string name="home_favorite">收藏</string>
+    <string name="home_unfavorite">取消收藏</string>
+    <string name="home_favorite_added">已收藏 %1$s</string>
+    <string name="home_favorite_removed">已取消收藏</string>
+    <string name="home_state_in_class">上课中</string>
+    <string name="home_state_no_free">暂无空余</string>
+    <string name="home_state_soon">即将上课</string>
+    <string name="home_state_free">课表空档</string>
+    <string name="home_state_available">有空余</string>
+    <string name="home_state_unknown">状态未知</string>
+
+    <!-- 本机自习计划 -->
+    <string name="home_plan_unknown">本机自习计划：空闲时段未知</string>
+    <string name="home_plan_failed">本机自习计划：人数读取失败</string>
+    <string name="home_plan_loading">本机自习计划：正在读取…</string>
+    <string name="home_plan_hint">本机自习计划：%1$d人 · %2$s（重叠统计）</string>
+    <string name="home_time_range">%1$s—%2$s</string>
+
+    <!-- 连续空闲时段 -->
+    <string name="home_availability_in_class">该时刻有课</string>
+    <string name="home_availability_booked">预约显示占用</string>
+    <string name="home_availability_unknown_room">连续课表空档未知</string>
+    <string name="home_availability_unknown_public">连续可用时段未知</string>
+    <string name="home_availability_duration_unknown">连续时长未知</string>
+    <string name="home_availability_window_room">连续课表空档 %1$d 分钟 · 至 %2$s</string>
+    <string name="home_availability_window_public">连续预约空闲时段 %1$d 分钟 · 至 %2$s</string>
+    <string name="home_next_day">次日 %1$s</string>
+
+    <!-- 现场人数 -->
+    <string name="home_crowd_unknown">现场人数未知</string>
+    <string name="home_crowd_low">人少</string>
+    <string name="home_crowd_medium">适中</string>
+    <string name="home_crowd_high">较拥挤</string>
+    <string name="home_crowd_hint">本机反馈：%1$s · %2$s</string>
+    <string name="home_crowd_just_now">刚刚</string>
+    <string name="home_crowd_minutes_ago">%1$d分钟前</string>
+
+    <!-- 推荐理由 -->
+    <string name="home_reason_minimum">满足%1$s连续空闲</string>
+    <string name="home_reason_30_room">≥30分钟课表空档</string>
+    <string name="home_reason_30_public">≥30分钟预约空闲时段</string>
+    <string name="home_reason_short">短空档 · 不足30分钟</string>
+    <string name="home_reason_with_low_crowd">%1$s · 人少反馈优先</string>
+    <string name="home_reason_with_spread">%1$s · 同等条件分散展示</string>
+</resources>

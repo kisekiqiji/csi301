@@ -23,7 +23,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="区域"
+            android:text="@string/booking_zone"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -66,7 +66,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="现在可去"
+                    android:text="@string/booking_now_title"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -74,7 +74,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="按当前时间"
+                    android:text="@string/booking_now_hint"
                     android:textColor="#9AA1AE"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -84,7 +84,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="此刻没有可立即使用的资源，可查看下方全部资源。"
+                android:text="@string/booking_now_empty_default"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:visibility="gone" />
@@ -112,7 +112,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="这个区域暂无数据"
+        android:text="@string/booking_empty"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         android:visibility="gone" />

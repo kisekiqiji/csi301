@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
 
+import com.xjtlu.campusspace.R;
+import com.xjtlu.campusspace.i18n.L10n;
+
 /** 打开外部浏览器（跳官方预约系统） */
 public final class UrlOpener {
 
@@ -13,7 +16,7 @@ public final class UrlOpener {
 
     public static void open(Context context, String url) {
         if (url == null || url.trim().isEmpty()) {
-            Toast.makeText(context, "暂无可用的预约入口", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, L10n.s(R.string.note_url_no_entry), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -22,10 +25,10 @@ public final class UrlOpener {
             if (i.resolveActivity(context.getPackageManager()) != null) {
                 context.startActivity(i);
             } else {
-                Toast.makeText(context, "手机上找不到可用的浏览器", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, L10n.s(R.string.note_url_no_browser), Toast.LENGTH_SHORT).show();
             }
         } catch (Exception e) {
-            Toast.makeText(context, "打开预约系统失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, L10n.s(R.string.note_url_open_failed), Toast.LENGTH_SHORT).show();
         }
     }
 }

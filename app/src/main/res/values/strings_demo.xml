@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_title">Demo console</string>
+    <string name="demo_current_state">Current state</string>
+    <string name="demo_mode_demo">Demo mode</string>
+    <string name="demo_mode_real">Real time</string>
+    <string name="demo_demo_now">Demo time  %1$s</string>
+    <string name="demo_using_real_time">Currently using real time</string>
+    <string name="demo_real_now">Real time  %1$s</string>
+    <string name="demo_real_now_same">Real time  %1$s (matches demo time)</string>
+    <string name="demo_hint_demo">Demo time is active. After you return to other pages, timetables, bookings and recommendations are all calculated at this time.</string>
+    <string name="demo_hint_real">Demo snapshots cover yesterday to 7 days ahead; changing the clock rebuilds them automatically.</string>
+
+    <string name="demo_quick_scenes">Quick scenes</string>
+    <string name="demo_quick_scenes_hint">Tap to change the clock and rebuild the demo snapshots immediately</string>
+    <string name="demo_preset_class">In class 10:30</string>
+    <string name="demo_preset_noon">Lunch 12:30</string>
+    <string name="demo_preset_afternoon">Afternoon class 14:30</string>
+    <string name="demo_preset_evening">Evening study 19:30</string>
+    <string name="demo_preset_tomorrow">Tomorrow 10:30</string>
+    <string name="demo_preset_weekend">Saturday 14:00</string>
+
+    <string name="demo_custom_time">Custom time</string>
+    <string name="demo_pick_date">Pick date</string>
+    <string name="demo_pick_time">Pick time</string>
+    <string name="demo_apply">Apply and rebuild demo data</string>
+    <string name="demo_restore_real">Restore real time</string>
+    <string name="demo_rebuild_only">Rebuild demo snapshots only</string>
+    <string name="demo_message_default">Demo mode only affects this device and its local demo data; it never accesses the network.</string>
+
+    <string name="demo_busy_apply">Switching demo time and rebuilding snapshots…</string>
+    <string name="demo_busy_restore">Restoring real time and rebuilding snapshots…</string>
+    <string name="demo_busy_rebuild">Rebuilding demo snapshots…</string>
+    <string name="demo_rebuilt">Demo data rebuilt</string>
+    <string name="demo_rebuild_failed">Failed to rebuild demo data</string>
+    <string name="demo_rebuild_reload_failed">Demo data rebuilt, but reloading it failed</string>
+    <string name="demo_notes_read_failed">Cannot read the local demo notes</string>
+</resources>

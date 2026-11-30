@@ -4,11 +4,13 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.DemoClock;
 import com.xjtlu.campusspace.data.AppDao;
 import com.xjtlu.campusspace.data.AppDatabase;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.SeedLoader;
+import com.xjtlu.campusspace.i18n.L10n;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,12 +55,12 @@ public final class DemoController {
                 SeedLoader.rebuildDemoNotes(app, db);
                 Repo repo = Repo.get(app);
                 repo.reload(() -> MAIN.post(() -> {
-                    if (repo.isLoaded()) callback.onDone(true, "演示数据已重建");
-                    else callback.onDone(false, "演示数据重建后加载失败");
+                    if (repo.isLoaded()) callback.onDone(true, L10n.s(R.string.demo_rebuilt));
+                    else callback.onDone(false, L10n.s(R.string.demo_rebuild_reload_failed));
                 }));
             } catch (Exception failure) {
                 MAIN.post(() -> callback.onDone(false,
-                        failure.getMessage() == null ? "重建演示数据失败" : failure.getMessage()));
+                        failure.getMessage() == null ? L10n.s(R.string.demo_rebuild_failed) : failure.getMessage()));
             }
         });
     }

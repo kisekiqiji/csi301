@@ -6,28 +6,28 @@
 
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/planner_toolbar"
         android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
-        android:background="@android:color/white" app:navigationIcon="?attr/homeAsUpIndicator" app:title="我的时间表" />
+        android:background="@android:color/white" app:navigationIcon="?attr/homeAsUpIndicator" app:title="@string/planner_title" />
 
     <TextView android:id="@+id/planner_scope_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:background="#FFF3DB" android:paddingHorizontal="16dp" android:paddingVertical="8dp"
-        android:text="只保存本机账号的计划。自习意向不是教室预约，也不保证现场空位。"
+        android:text="@string/planner_scope_hint"
         android:textColor="#765A23" android:textSize="12sp" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_date"
             style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="选择日期 ▾" app:cornerRadius="12dp" />
+            android:layout_weight="1" android:text="@string/planner_choose_date" app:cornerRadius="12dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_today"
             style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="6dp" android:text="今天" />
+            android:layout_marginStart="6dp" android:text="@string/planner_today" />
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
         android:paddingHorizontal="8dp" android:gravity="center_vertical">
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_previous_week"
             style="@style/Widget.Material3.Button.TextButton" android:layout_width="48dp" android:layout_height="48dp"
-            android:minWidth="0dp" android:padding="0dp" android:text="‹" android:textSize="24sp" android:contentDescription="上一周" />
+            android:minWidth="0dp" android:padding="0dp" android:text="‹" android:textSize="24sp" android:contentDescription="@string/planner_previous_week" />
         <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
             <com.google.android.material.chip.ChipGroup android:id="@+id/planner_week"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -35,17 +35,17 @@
         </HorizontalScrollView>
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_next_week"
             style="@style/Widget.Material3.Button.TextButton" android:layout_width="48dp" android:layout_height="48dp"
-            android:minWidth="0dp" android:padding="0dp" android:text="›" android:textSize="24sp" android:contentDescription="下一周" />
+            android:minWidth="0dp" android:padding="0dp" android:text="›" android:textSize="24sp" android:contentDescription="@string/planner_next_week" />
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
         android:paddingHorizontal="16dp" android:gravity="center_vertical">
         <TextView android:id="@+id/planner_summary" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="正在读取时间表…" android:textColor="@color/text_secondary" android:textSize="12sp"
+            android:layout_weight="1" android:text="@string/planner_summary_loading" android:textColor="@color/text_secondary" android:textSize="12sp"
             android:accessibilityLiveRegion="polite" />
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_add"
             style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="＋ 添加安排" />
+            android:text="@string/planner_add_plan" />
     </LinearLayout>
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
@@ -54,14 +54,14 @@
         <LinearLayout android:id="@+id/planner_empty" android:layout_width="match_parent" android:layout_height="match_parent"
             android:gravity="center" android:orientation="vertical" android:padding="28dp">
             <TextView android:id="@+id/planner_empty_text" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center" android:text="这一天还没有安排。\n添加课程或自习计划，规划自己的时间。"
+                android:gravity="center" android:text="@string/planner_empty_day"
                 android:textColor="@color/text_secondary" android:textSize="14sp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/planner_sign_in"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                android:text="登录 / 注册本机账号" android:visibility="gone" />
+                android:text="@string/planner_sign_in" android:visibility="gone" />
             <com.google.android.material.button.MaterialButton android:id="@+id/planner_retry"
                 style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:text="重新读取" android:visibility="gone" />
+                android:layout_marginTop="12dp" android:text="@string/planner_retry" android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

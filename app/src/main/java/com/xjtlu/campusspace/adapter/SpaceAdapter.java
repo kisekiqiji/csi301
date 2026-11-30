@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.data.entity.Space;
+import com.xjtlu.campusspace.i18n.DataText;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.widget.Pills;
 
 import java.util.ArrayList;
@@ -103,24 +105,25 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         bindHint(h.recommendation, it.recommendationHint);
         bindHint(h.plan, it.planHint);
 
-        String fac = s.facilities == null ? "" : s.facilities.replace(",", " · ");
+        String fac = DataText.facilities(s.facilities);
         h.fac.setText(fac);
         h.fac.setVisibility(fac.isEmpty() ? View.GONE : View.VISIBLE);
 
         int color;
         String label;
+        boolean room = "CLASSROOM".equals(s.type) || s.isDiscussionArea();
         if (it.state == StatusCalculator.State.IN_CLASS) {
             color = h.itemView.getContext().getResources().getColor(R.color.state_busy, null);
-            label = "CLASSROOM".equals(s.type) || s.isDiscussionArea() ? "上课中" : "暂无空余";
+            label = L10n.s(room ? R.string.home_state_in_class : R.string.home_state_no_free);
         } else if (it.state == StatusCalculator.State.SOON) {
             color = h.itemView.getContext().getResources().getColor(R.color.state_soon, null);
-            label = "即将上课";
+            label = L10n.s(R.string.home_state_soon);
         } else if (it.state == StatusCalculator.State.FREE) {
             color = h.itemView.getContext().getResources().getColor(R.color.state_free, null);
-            label = "CLASSROOM".equals(s.type) || s.isDiscussionArea() ? "课表空档" : "有空余";
+            label = L10n.s(room ? R.string.home_state_free : R.string.home_state_available);
         } else {
             color = 0xFF7D8592;
-            label = "状态未知";
+            label = L10n.s(R.string.home_state_unknown);
         }
         Pills.apply(h.state, color);
         h.state.setText(label);
@@ -128,7 +131,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         boolean favorite = favoriteIds.contains(s.id);
         h.fav.setVisibility(onFavorite == null ? View.GONE : View.VISIBLE);
         h.fav.setImageResource(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
-        h.fav.setContentDescription(favorite ? "取消收藏" : "收藏");
+        h.fav.setContentDescription(L10n.s(favorite ? R.string.home_unfavorite : R.string.home_favorite));
         h.fav.setOnClickListener(v -> {
             if (onFavorite != null) onFavorite.onFavorite(s, !favorite);
         });

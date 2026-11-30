@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="facility_type_drinking">Water dispenser</string>
+    <string name="facility_type_printer">Printer</string>
+    <string name="facility_type_rest">Public rest area</string>
+    <string name="facility_type_open_seating">Open seating area</string>
+
+    <string name="facility_count_one">%1$s %2$s · %3$s · %4$d place</string>
+    <string name="facility_count_many">%1$s %2$s · %3$s · %4$d places</string>
+    <string name="facility_no_floor_data">no floor data</string>
+
+    <string name="facility_notes_title">Equipment notes (repair / alerts)</string>
+    <string name="facility_view_space">View space details ></string>
+    <string name="facility_notes_repair_link">Notes / repair ></string>
+
+    <string name="facility_note_view">View equipment notes</string>
+    <string name="facility_note_publish">Publish equipment note</string>
+    <string name="facility_open_space">View its space</string>
+    <string name="facility_cancel">Cancel</string>
+
+    <string name="facility_notes_dialog_title">Equipment notes</string>
+    <string name="facility_notes_empty">No notes here yet</string>
+    <string name="facility_publish_note">Publish note</string>
+    <string name="facility_close">Close</string>
+
+    <string name="facility_category_repair">Equipment repair</string>
+    <string name="facility_category_lost">Lost and found</string>
+    <string name="facility_category_chat">Space chatter</string>
+</resources>

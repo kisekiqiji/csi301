@@ -9,18 +9,20 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.DemoClock;
 import com.xjtlu.campusspace.core.TimeProvider;
+import com.xjtlu.campusspace.i18n.AppLanguage;
+import com.xjtlu.campusspace.i18n.L10n;
 
 import java.util.Calendar;
 import java.util.TimeZone;
 
 /** 答辩演示用：拨表、快速场景与演示数据重建。 */
-public class DemoConsoleActivity extends AppCompatActivity {
+public class DemoConsoleActivity extends BaseActivity {
     private static final TimeZone CAMPUS_ZONE = TimeZone.getTimeZone("Asia/Shanghai");
     private static final String STATE_CUSTOM = "custom_time";
 
@@ -105,13 +107,13 @@ public class DemoConsoleActivity extends AppCompatActivity {
 
     private void applyTime(long timestamp) {
         resetCustomTo(timestamp);
-        setBusy(true, "正在切换演示时间并重建快照…");
+        setBusy(true, L10n.s(R.string.demo_busy_apply));
         DemoController.apply(this, timestamp, this::afterRebuild);
     }
 
     private void restoreReal() {
         if (busy) return;
-        setBusy(true, "正在恢复真实时间并重建快照…");
+        setBusy(true, L10n.s(R.string.demo_busy_restore));
         DemoController.restoreReal(this, (success, text) -> {
             if (success) resetCustomTo(System.currentTimeMillis());
             afterRebuild(success, text);
@@ -120,7 +122,7 @@ public class DemoConsoleActivity extends AppCompatActivity {
 
     private void rebuildSnapshots() {
         if (busy) return;
-        setBusy(true, "正在重建演示快照…");
+        setBusy(true, L10n.s(R.string.demo_busy_rebuild));
         DemoController.rebuild(this, this::afterRebuild);
     }
 
@@ -167,19 +169,21 @@ public class DemoConsoleActivity extends AppCompatActivity {
     private void refreshLabels() {
         boolean demo = DemoClock.isDemo(this);
         long virtual = TimeProvider.now();
-        mode.setText(demo ? "演示模式" : "真实时间");
+        mode.setText(demo ? R.string.demo_mode_demo : R.string.demo_mode_real);
         mode.setTextColor(demo ? 0xFFB45309 : 0xFF0E9F6E);
-        demoNow.setText(demo ? "演示时间  " + DemoClock.label(virtual) : "当前使用真实时间");
-        realNow.setText("真实时间  " + DemoClock.label(System.currentTimeMillis())
-                + (demo ? "" : "（与演示时间一致）"));
-        hint.setText(demo
-                ? "正在使用演示时间；返回其他页面后，课表、预约和推荐都会按此时间计算。"
-                : "演示快照覆盖昨天至未来 7 天；拨表后会自动重建。");
+        demoNow.setText(demo ? L10n.s(R.string.demo_demo_now, DemoClock.label(virtual))
+                : L10n.s(R.string.demo_using_real_time));
+        realNow.setText(demo
+                ? L10n.s(R.string.demo_real_now, DemoClock.label(System.currentTimeMillis()))
+                : L10n.s(R.string.demo_real_now_same, DemoClock.label(System.currentTimeMillis())));
+        hint.setText(demo ? R.string.demo_hint_demo : R.string.demo_hint_real);
     }
 
     private void updateCustomLabels() {
-        java.text.SimpleDateFormat date = new java.text.SimpleDateFormat("M月d日 E", java.util.Locale.CHINA);
-        java.text.SimpleDateFormat time = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.CHINA);
+        java.util.Locale locale = AppLanguage.localeOf(AppLanguage.current(this));
+        String pattern = AppLanguage.isEnglish(this) ? "MMM d, EEE" : "M月d日 E";
+        java.text.SimpleDateFormat date = new java.text.SimpleDateFormat(pattern, locale);
+        java.text.SimpleDateFormat time = new java.text.SimpleDateFormat("HH:mm", locale);
         date.setTimeZone(CAMPUS_ZONE);
         time.setTimeZone(CAMPUS_ZONE);
         ((TextView) customDate).setText(date.format(custom.getTime()) + "  ▾");

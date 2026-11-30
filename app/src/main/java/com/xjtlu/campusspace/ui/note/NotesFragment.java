@@ -24,6 +24,7 @@ import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.entity.Building;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -102,7 +103,7 @@ public class NotesFragment extends Fragment {
                 keyword = text.toString();
                 generation++;
                 if (root != null) {
-                    count.setText("正在搜索当前范围的纸条…");
+                    count.setText(L10n.s(R.string.note_searching));
                     root.removeCallbacks(delayedLoad); root.postDelayed(delayedLoad, 180);
                 }
             }
@@ -125,12 +126,12 @@ public class NotesFragment extends Fragment {
         final String selectedBuilding = building, selectedFloor = floor, selectedKeyword = keyword;
         updateScopeLabel();
         adapter.setItems(new ArrayList<>()); empty.setVisibility(View.GONE);
-        count.setText("正在读取当前范围的纸条…");
+        count.setText(L10n.s(R.string.note_loading));
         buildingButton.setEnabled(false); floorButton.setEnabled(false);
         repo.ensureLoaded(() -> {
             if (!active(request)) return;
             buildingButton.setEnabled(repo.isLoaded()); floorButton.setEnabled(repo.isLoaded());
-            if (!repo.isLoaded()) { showError(request, "空间数据加载失败，请重试"); return; }
+            if (!repo.isLoaded()) { showError(request, L10n.s(R.string.note_space_load_failed)); return; }
             repo.notesForLocation(selectedBuilding, selectedFloor, selectedKeyword,
                     rows -> showRows(request, rows), error -> showError(request, error));
         });
@@ -139,38 +140,47 @@ public class NotesFragment extends Fragment {
     private void showRows(int request, List<Note> rows) {
         if (!active(request)) return;
         adapter.setItems(rows);
-        count.setText("显示 " + rows.size() + " 条 · 当前范围最多展示最新100条");
+        count.setText(L10n.s(R.string.note_count, rows.size()));
         empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.notes_retry).setVisibility(View.GONE);
-        emptyText.setText(keyword.trim().isEmpty() ? "这个范围还没有纸条。\n可以切换楼栋或楼层，也可以选一个具体空间发布。"
-                : "没有匹配的纸条。\n试试其他关键词，或切换楼栋、楼层。搜索在当前范围内进行。");
+        emptyText.setText(keyword.trim().isEmpty() ? L10n.s(R.string.note_empty)
+                : L10n.s(R.string.note_empty_search));
     }
 
     private void showError(int request, String message) {
         if (!active(request)) return;
-        count.setText("纸条读取失败 · 点击下方重新读取");
+        count.setText(L10n.s(R.string.note_load_failed));
         empty.setVisibility(View.VISIBLE); emptyText.setText(message);
         root.findViewById(R.id.notes_retry).setVisibility(View.VISIBLE);
     }
 
     private void updateScopeLabel() {
         if (root == null) return;
-        title.setText(building == null ? (floor == null ? "全部空间纸条" : "全部楼栋 · " + floor + " 的纸条")
-                : building + (floor == null ? "" : " · " + floor) + " 的空间纸条");
-        buildingButton.setText((building == null ? "全部楼栋" : building) + " ▾");
-        floorButton.setText((floor == null ? "全部楼层" : floor) + " ▾");
+        if (building == null) {
+            title.setText(floor == null ? L10n.s(R.string.note_scope_all_spaces)
+                    : L10n.s(R.string.note_scope_all_buildings_floor, floor));
+        } else {
+            title.setText(floor == null ? L10n.s(R.string.note_scope_building, building)
+                    : L10n.s(R.string.note_scope_building_floor, building, floor));
+        }
+        buildingButton.setText(L10n.s(R.string.note_filter_caret,
+                building == null ? L10n.s(R.string.note_all_buildings) : building));
+        floorButton.setText(L10n.s(R.string.note_filter_caret,
+                floor == null ? L10n.s(R.string.note_all_floors) : floor));
     }
 
     private void chooseBuilding(View ignored) {
         if (!repo.isLoaded()) return;
         List<String> codes = new ArrayList<>(), labels = new ArrayList<>();
-        codes.add(null); labels.add("全部楼栋");
-        for (Building row : repo.buildings) { codes.add(row.code); labels.add(row.campus + " · " + row.code); }
+        codes.add(null); labels.add(L10n.s(R.string.note_all_buildings));
+        for (Building row : repo.buildings) {
+            codes.add(row.code); labels.add(L10n.s(R.string.note_building_option, row.campus, row.code));
+        }
         int selected = Math.max(0, codes.indexOf(building));
-        new AlertDialog.Builder(requireContext()).setTitle("筛选纸条 · 楼栋")
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.note_filter_building_title)
                 .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
                     building = codes.get(which); floor = null; dialog.dismiss(); updateScopeLabel(); load();
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(R.string.note_cancel, null).show();
     }
 
     private void chooseFloor(View ignored) {
@@ -180,12 +190,12 @@ public class NotesFragment extends Fragment {
             if (building != null && !building.equals(row.code)) continue;
             for (Rows.Floor rowFloor : repo.floorsOf(row.code)) codes.add(rowFloor.code);
         }
-        List<String> labels = new ArrayList<>(); labels.add("全部楼层"); labels.addAll(codes);
+        List<String> labels = new ArrayList<>(); labels.add(L10n.s(R.string.note_all_floors)); labels.addAll(codes);
         int selected = floor == null ? 0 : Math.max(0, labels.indexOf(floor));
-        new AlertDialog.Builder(requireContext()).setTitle("筛选纸条 · 楼层")
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.note_filter_floor_title)
                 .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
                     floor = which == 0 ? null : labels.get(which); dialog.dismiss(); updateScopeLabel(); load();
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(R.string.note_cancel, null).show();
     }
 
     private boolean searchNow(TextView input, int action, KeyEvent event) {

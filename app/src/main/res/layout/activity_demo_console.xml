@@ -13,7 +13,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/white"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:title="演示控制台" />
+        app:title="@string/demo_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -54,7 +54,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="当前状态"
+                            android:text="@string/demo_current_state"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -63,7 +63,7 @@
                             android:id="@+id/tv_mode"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="真实时间"
+                            android:text="@string/demo_mode_real"
                             android:textColor="@color/state_free"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -91,7 +91,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="演示快照覆盖昨天至未来 7 天；拨表后会自动重建。"
+                        android:text="@string/demo_hint_real"
                         android:textColor="#9AA1AE"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -116,7 +116,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="快速场景"
+                        android:text="@string/demo_quick_scenes"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -125,7 +125,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="点击后立即拨表并重建演示快照"
+                        android:text="@string/demo_quick_scenes_hint"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
 
@@ -141,7 +141,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="上课中 10:30"
+                            android:text="@string/demo_preset_class"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
 
@@ -152,7 +152,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="午休 12:30"
+                            android:text="@string/demo_preset_noon"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
@@ -169,7 +169,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="下午课 14:30"
+                            android:text="@string/demo_preset_afternoon"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
 
@@ -180,7 +180,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="晚自习 19:30"
+                            android:text="@string/demo_preset_evening"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
@@ -197,7 +197,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="明天上午 10:30"
+                            android:text="@string/demo_preset_tomorrow"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
 
@@ -208,7 +208,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="周六下午 14:00"
+                            android:text="@string/demo_preset_weekend"
                             android:textSize="12sp"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
@@ -234,7 +234,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="自定义时间"
+                        android:text="@string/demo_custom_time"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -251,7 +251,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="选择日期"
+                            android:text="@string/demo_pick_date"
                             android:textSize="13sp"
                             app:cornerRadius="12dp" />
 
@@ -262,7 +262,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="选择时间"
+                            android:text="@string/demo_pick_time"
                             android:textSize="13sp"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
@@ -272,7 +272,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="应用并重建演示数据"
+                        android:text="@string/demo_apply"
                         android:textSize="13sp"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
@@ -299,7 +299,7 @@
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="恢复真实时间"
+                        android:text="@string/demo_restore_real"
                         android:textSize="13sp"
                         app:cornerRadius="12dp" />
 
@@ -309,7 +309,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="仅重建演示快照"
+                        android:text="@string/demo_rebuild_only"
                         android:textSize="13sp" />
 
                     <ProgressBar
@@ -327,7 +327,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:accessibilityLiveRegion="polite"
-                        android:text="演示模式只影响本机显示与本地演示数据，不会访问网络。"
+                        android:text="@string/demo_message_default"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>

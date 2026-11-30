@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timeline_description">教室课表时间轴</string>
+    <string name="widget_timeline_unknown">暂无有效课表，状态未知</string>
+</resources>

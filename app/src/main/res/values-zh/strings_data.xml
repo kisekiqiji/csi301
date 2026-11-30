@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_load_failed">数据加载失败，请重试</string>
+    <string name="data_not_ready">数据未就绪</string>
+    <string name="data_label_demo">演示数据</string>
+    <string name="data_label_mixed">含演示数据</string>
+    <string name="data_label_snapshot">数据快照</string>
+    <string name="data_label_expired">%1$s · 已过期或缺失，状态未知</string>
+    <string name="data_label_updated">%1$s · 更新于 %2$s</string>
+    <string name="data_label_partial_suffix"> · 部分状态未知</string>
+
+    <string name="data_notes_unavailable">暂时无法读取纸条，请重试</string>
+    <string name="data_note_anonymous">匿名同学</string>
+    <string name="data_note_location_missing">位置记录缺失</string>
+    <string name="data_note_location_unknown">无法确认原绑定空间</string>
+    <string name="data_note_equipment_prefix">设备：%1$s</string>
+    <string name="data_note_equipment_missing_suffix"> · 设备记录缺失</string>
+
+    <string name="data_note_save_failed">纸条保存失败，请重试</string>
+    <string name="data_note_sign_in_required">请先登录本机账号后再发布纸条</string>
+    <string name="data_note_content_required">请填写纸条内容</string>
+    <string name="data_note_too_long">纸条内容最多2000字</string>
+    <string name="data_note_category_invalid">请选择有效的纸条分类</string>
+    <string name="data_note_equipment_missing">所选设备不存在</string>
+    <string name="data_note_space_invalid">请选择一个具体且有效的空间</string>
+    <string name="data_note_equipment_space_mismatch">所选设备不属于当前空间</string>
+    <string name="data_note_images_too_many">每条纸条最多添加4张图片</string>
+
+    <string name="data_auth_rules_required">请先阅读并同意使用规则</string>
+    <string name="data_auth_username_taken">该用户名已被注册</string>
+    <string name="data_auth_bad_credentials">用户名或密码不正确</string>
+    <string name="data_auth_account_changed">账号信息已更新，请重新登录</string>
+    <string name="data_auth_locked">登录失败次数过多，请60秒后重试</string>
+    <string name="data_auth_locked_seconds">登录失败次数过多，请%1$d秒后重试</string>
+    <string name="data_auth_sign_in_required">请先登录</string>
+    <string name="data_auth_account_missing">账号不存在，请重新登录</string>
+    <string name="data_auth_session_save_failed">账号验证成功，但登录状态未能保存，请重新登录</string>
+    <string name="data_auth_device_unsupported">当前设备无法完成密码验证，请稍后重试</string>
+    <string name="data_auth_failed">账号操作失败，请重试</string>
+    <string name="data_auth_username_rule">用户名需为3至24位字母、数字或下划线</string>
+    <string name="data_auth_display_rule">昵称需为1至24个字符</string>
+    <string name="data_auth_password_rule">密码长度需为8至64位</string>
+
+    <string name="data_crowd_sign_in">请先登录后再上报现场人数</string>
+    <string name="data_crowd_session_changed">登录状态已变化，请重新上报</string>
+    <string name="data_crowd_level_invalid">请选择人少、适中或较多</string>
+    <string name="data_crowd_space_invalid">请选择一个有效空间</string>
+    <string name="data_crowd_time_invalid">设备时间无效</string>
+    <string name="data_crowd_save_failed">现场反馈保存失败，请重试</string>
+
+    <string name="data_plan_sign_in_list">请先登录本机账号查看我的时间表</string>
+    <string name="data_plan_session_changed">登录状态已变化，请重新操作</string>
+    <string name="data_plan_read_failed">时间表读取失败，请重试</string>
+    <string name="data_plan_count_failed">自习计划人数读取失败，请重试</string>
+    <string name="data_plan_sign_in_plan">请先登录本机账号规划时间</string>
+    <string name="data_plan_not_owner">只能修改当前账号自己的计划</string>
+    <string name="data_plan_conflict">与已有上课或自习计划时间冲突，请调整时间</string>
+    <string name="data_plan_room_unavailable">所选教室已不可用，请重新选择</string>
+    <string name="data_plan_time_invalid">设备时间无效，请检查时间设置</string>
+    <string name="data_plan_save_failed">计划保存失败，请重试</string>
+    <string name="data_plan_sign_in_edit">请先登录本机账号修改时间表</string>
+    <string name="data_plan_cancel_not_owner">只能取消当前账号自己的计划</string>
+    <string name="data_plan_cancel_failed">计划取消失败，请重试</string>
+    <string name="data_plan_content_required">请填写计划内容</string>
+    <string name="data_plan_kind_invalid">请选择上课或自习</string>
+    <string name="data_plan_title_rule">计划名称需要1至120个字</string>
+    <string name="data_plan_location_rule">地点最多200个字</string>
+    <string name="data_plan_end_before_start">结束时间必须晚于开始时间</string>
+    <string name="data_plan_cross_day">请将跨日计划拆分到两天，结束时间可选当天24:00</string>
+    <string name="data_plan_study_space_required">自习计划请选择一个有效教室，或先设为待选教室</string>
+    <string name="data_plan_timetable_unavailable">课表暂不可用，可先保存为待选教室</string>
+    <string name="data_plan_date_changed">查询日期已变化，请重新保存计划</string>
+    <string name="data_plan_no_schedule">该日期暂无有效课表，可先保存为待选教室</string>
+    <string name="data_plan_minute_precision">计划时间请精确到分钟</string>
+    <string name="data_plan_room_busy">所选教室在这段时间有课，请换时间或教室</string>
+    <string name="data_plan_validity_changed">查询日期或课表有效性已变化，请重新保存计划</string>
+    <string name="data_plan_range_invalid">请选择有效日期和时间段</string>
+
+    <!-- 数据里的中文名称在英文界面下的显示映射（源值不改写，此处仅作对照） -->
+    <string name="data_name_discussion_room">讨论室</string>
+    <string name="data_name_quiet_pod">静音仓</string>
+    <string name="data_name_rest_area">休息处</string>
+    <string name="data_name_open_seating">开放座位区</string>
+    <string name="data_name_common_area">公共区域</string>
+    <string name="data_name_seating_area">座位区</string>
+    <string name="data_name_water_dispenser">饮水机</string>
+    <string name="data_name_printer">打印机</string>
+    <string name="data_name_stairs">楼梯旁</string>
+    <string name="data_name_corridor_end">走廊尽头</string>
+    <string name="data_name_lift_lobby">电梯口</string>
+    <string name="data_name_atrium">中庭</string>
+    <string name="data_name_east">东侧</string>
+    <string name="data_name_west">西侧</string>
+    <string name="data_name_library">图书馆</string>
+    <string name="data_name_campus_central">中校区</string>
+    <string name="data_name_campus_south">南校区</string>
+    <string name="data_name_zone_suffix">区</string>
+
+    <!-- 数据库里的设施编码，仅作对照（中文界面直接显示原值） -->
+    <string name="data_facility_multimedia">多媒体</string>
+    <string name="data_facility_projector">投影</string>
+    <string name="data_facility_aircon">空调</string>
+    <string name="data_facility_whiteboard">白板</string>
+    <string name="data_facility_tv">电视</string>
+    <string name="data_facility_soundproof">隔音</string>
+    <string name="data_facility_power">电源</string>
+    <string name="data_facility_reading_light">阅读灯</string>
+</resources>

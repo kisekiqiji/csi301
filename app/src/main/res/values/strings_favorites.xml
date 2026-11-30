@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">My favorites</string>
+    <string name="favorites_subtitle">Favorites stay on this device and are never uploaded. Tap the star again to remove one.</string>
+    <string name="favorites_empty">No favorite spaces yet.\nTap the star on a classroom or space detail page to save one.</string>
+    <string name="favorites_load_failed">Cannot load space data. Tap to retry.</string>
+    <string name="favorites_added">Added %1$s</string>
+    <string name="favorites_removed">Removed %1$s</string>
+    <string name="favorites_state_in_class">In class</string>
+    <string name="favorites_state_no_free">No free time</string>
+    <string name="favorites_state_soon">Class starts soon</string>
+    <string name="favorites_state_free">Free now</string>
+    <string name="favorites_state_available">Available</string>
+    <string name="favorites_state_unknown">Status unknown</string>
+</resources>

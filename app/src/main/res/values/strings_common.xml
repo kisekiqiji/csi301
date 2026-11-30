@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_day_yesterday">Yesterday</string>
+    <string name="common_day_today">Today</string>
+    <string name="common_day_tomorrow">Tomorrow</string>
+    <string name="common_day_after_tomorrow">Day after tomorrow</string>
+
+    <string name="common_week_mon">Mon</string>
+    <string name="common_week_tue">Tue</string>
+    <string name="common_week_wed">Wed</string>
+    <string name="common_week_thu">Thu</string>
+    <string name="common_week_fri">Fri</string>
+    <string name="common_week_sat">Sat</string>
+    <string name="common_week_sun">Sun</string>
+
+    <string name="common_time_just_now">Just now</string>
+    <string name="common_time_minutes_ago">%1$d minutes ago</string>
+    <string name="common_time_hours_ago">%1$d hours ago</string>
+    <string name="common_time_days_ago">%1$d days ago</string>
+
+    <string name="common_type_classroom">Classroom</string>
+    <string name="common_type_classroom_large">Large classroom</string>
+    <string name="common_type_discussion_room">Discussion room</string>
+    <string name="common_type_discussion_area">Discussion area</string>
+    <string name="common_type_quiet_pod">Quiet pod</string>
+    <string name="common_type_public_rest">Public lounge</string>
+    <string name="common_type_open_seating">Open seating area</string>
+    <string name="common_type_library_area">Library seating area</string>
+    <string name="common_type_public_space">Public space</string>
+
+    <string name="common_space_subtitle">%1$s · %2$s · %3$s</string>
+    <string name="common_space_subtitle_capacity">%1$s · %2$s · %3$s · %4$d people</string>
+
+    <string name="common_action_favorite">Favorite</string>
+</resources>

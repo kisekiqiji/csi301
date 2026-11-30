@@ -14,7 +14,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/white"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:title="发布纸条" />
+        app:title="@string/note_publish_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="纸条类型"
+                android:text="@string/note_category_title"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -46,7 +46,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="失物招领"
+                    android:text="@string/note_category_lost"
                     android:textSize="13sp" />
 
                 <RadioButton
@@ -54,7 +54,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="空间碎碎念"
+                    android:text="@string/note_category_chat"
                     android:textSize="13sp" />
 
                 <RadioButton
@@ -62,7 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="设备报修"
+                    android:text="@string/note_category_repair"
                     android:textSize="13sp" />
             </RadioGroup>
 
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="说点什么…"
+                android:hint="@string/note_content_hint"
                 app:counterEnabled="true"
                 app:counterMaxLength="2000">
 
@@ -99,7 +99,7 @@
                     android:id="@+id/iv_preview"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="预览图"
+                    android:contentDescription="@string/note_preview_desc"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
 
@@ -108,7 +108,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="＋ 添加图片（可选）"
+                    android:text="@string/note_add_image"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </FrameLayout>
@@ -118,7 +118,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingVertical="8dp"
-                android:text="最多 4 张图片"
+                android:text="@string/note_image_limit"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -132,7 +132,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="位置"
+                    android:text="@string/note_location_title"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -151,7 +151,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="发布前必须选择具体空间；点击位置标签可更换。设备纸条也会关联其所在空间。"
+                android:text="@string/note_publish_hint"
                 android:textColor="#9AA1AE"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -167,7 +167,7 @@
             android:id="@+id/btn_publish"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:text="发布"
+            android:text="@string/note_publish"
             android:textSize="15sp"
             app:cornerRadius="14dp" />
     </LinearLayout>

@@ -14,7 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -33,6 +33,8 @@ import com.xjtlu.campusspace.data.PlanStore;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.AppLanguage;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.account.AccountActivity;
 import java.text.SimpleDateFormat;
@@ -45,7 +47,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /** A local-account daily planner. Plans express intentions, never classroom reservations. */
-public class PlannerActivity extends AppCompatActivity {
+public class PlannerActivity extends BaseActivity {
     public static final String EXTRA_SPACE_ID = "planner_space_id";
     public static final String EXTRA_STARTS_AT = "planner_starts_at";
     public static final String EXTRA_ENDS_AT = "planner_ends_at";
@@ -94,7 +96,7 @@ public class PlannerActivity extends AppCompatActivity {
             store.save(copy(draft), new PlanStore.Callback<Rows.PlannedActivity>() {
                 @Override public void onSuccess(Rows.PlannedActivity value) {
                     busy = false; editorOpen = false; draft = null;
-                    completion.setValue(new Outcome(true, "计划已保存", owner));
+                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_saved), owner));
                 }
                 @Override public void onError(String message) {
                     busy = false; completion.setValue(new Outcome(false, message, owner));
@@ -109,7 +111,7 @@ public class PlannerActivity extends AppCompatActivity {
             store.delete(draft.id, new PlanStore.Callback<Void>() {
                 @Override public void onSuccess(Void value) {
                     busy = false; editorOpen = false; draft = null;
-                    completion.setValue(new Outcome(true, "安排已取消", owner));
+                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_cancelled), owner));
                 }
                 @Override public void onError(String message) {
                     busy = false; completion.setValue(new Outcome(false, message, owner));
@@ -163,30 +165,31 @@ public class PlannerActivity extends AppCompatActivity {
             if (state.editorOpen && user != null && !user.id.equals(state.editorOwnerId)) closeEditor(true);
             findViewById(R.id.planner_sign_in).setVisibility(user == null ? View.VISIBLE : View.GONE);
             findViewById(R.id.planner_retry).setVisibility(View.GONE);
-            ((TextView)findViewById(R.id.planner_add)).setText(user == null ? "登录后添加" : "＋ 添加安排");
+            ((TextView)findViewById(R.id.planner_add)).setText(user == null
+                    ? L10n.s(R.string.planner_add_after_sign_in) : L10n.s(R.string.planner_add_plan));
             if (user == null) {
                 closeEditor(true); adapter.setItems(Collections.emptyList()); empty.setVisibility(View.VISIBLE);
-                summary.setText("登录后查看自己的课程与自习安排");
-                emptyText.setText("登录本机账号后，可以规划上课与自习时间。\n个人时间表只在当前账号内显示。");
+                summary.setText(L10n.s(R.string.planner_guest_summary));
+                emptyText.setText(L10n.s(R.string.planner_guest_empty));
                 return;
             }
-            summary.setText("正在读取这一天的安排…");
+            summary.setText(L10n.s(R.string.planner_summary_reading_day));
             adapter.setItems(Collections.emptyList()); empty.setVisibility(View.GONE);
             store.loadMine(state.selectedDay, nextDay(state.selectedDay), new PlanStore.Callback<List<Rows.PlannedActivity>>() {
                 @Override public void onSuccess(List<Rows.PlannedActivity> value) {
                     if (!sameUser(request, user.id)) return;
                     adapter.setItems(value); empty.setVisibility(value.isEmpty() ? View.VISIBLE : View.GONE);
-                    emptyText.setText("这一天还没有安排。\n添加课程或自习计划，规划自己的时间。");
+                    emptyText.setText(L10n.s(R.string.planner_empty_day));
                     long study = 0, classes = 0;
                     for (Rows.PlannedActivity plan : value) {
                         long duration = Math.max(0, (plan.endsAt - plan.startsAt) / 60_000L);
                         if ("STUDY".equals(plan.kind)) study += duration; else classes += duration;
                     }
-                    summary.setText(value.size() + " 项安排 · 上课 " + classes + " 分钟 · 自习 " + study + " 分钟");
+                    summary.setText(L10n.s(R.string.planner_summary_count, value.size(), classes, study));
                 }
                 @Override public void onError(String message) {
                     if (!sameUser(request, user.id)) return;
-                    summary.setText("时间表读取失败"); empty.setVisibility(View.VISIBLE); emptyText.setText(message);
+                    summary.setText(L10n.s(R.string.planner_summary_failed)); empty.setVisibility(View.VISIBLE); emptyText.setText(message);
                     findViewById(R.id.planner_retry).setVisibility(View.VISIBLE);
                 }
             });
@@ -204,14 +207,14 @@ public class PlannerActivity extends AppCompatActivity {
         state.prefillConsumed = true;
         long start = getIntent().getLongExtra(EXTRA_STARTS_AT, 0), end = getIntent().getLongExtra(EXTRA_ENDS_AT, 0);
         if (start <= 0 || end <= start || end > nextDay(dayStart(start))) {
-            Toast.makeText(this, "预填时段已不可用，请重新添加安排", Toast.LENGTH_SHORT).show(); return;
+            Toast.makeText(this, L10n.s(R.string.planner_prefill_unavailable), Toast.LENGTH_SHORT).show(); return;
         }
         newDraft(userId);
         state.draftDay = dayStart(start); state.selectedDay = state.draftDay;
         state.startMinute = minuteOfDay(start); state.endMinute = end == nextDay(state.draftDay) ? 1440 : minuteOfDay(end);
         Space space = repo.spaceOf(getIntent().getStringExtra(EXTRA_SPACE_ID));
         if (space != null && isClassroom(space)) state.draft.spaceId = space.id;
-        state.draft.title = "自习";
+        state.draft.title = L10n.s(R.string.planner_default_study_title);
         renderDates(); showEditor();
     }
 
@@ -222,16 +225,18 @@ public class PlannerActivity extends AppCompatActivity {
     }
 
     private void renderDates() {
-        dateButton.setText(format(state.selectedDay, "M月d日 EEEE") + " ▾");
-        ((TextView)findViewById(R.id.planner_scope_hint)).setText((TimeProvider.isFake() ? "演示时间 · " : "")
-                + "只保存本机账号的计划。自习意向不是教室预约，也不保证现场空位。");
+        dateButton.setText(L10n.s(R.string.planner_date_dropdown,
+                dateText(state.selectedDay, "M月d日 EEEE", "MMM d, EEEE")));
+        String scope = L10n.s(R.string.planner_scope_hint);
+        ((TextView)findViewById(R.id.planner_scope_hint)).setText(
+                TimeProvider.isFake() ? L10n.s(R.string.planner_scope_hint_demo, scope) : scope);
         week.removeAllViews();
         Calendar calendar = calendar(state.selectedDay);
         int iso = calendar.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY ? 7 : calendar.get(Calendar.DAY_OF_WEEK) - 1;
         calendar.add(Calendar.DAY_OF_MONTH, 1 - iso);
         for (int i = 0; i < 7; i++) {
             long date = calendar.getTimeInMillis();
-            Chip chip = new Chip(this); chip.setText(format(date, "E d日")); chip.setCheckable(true);
+            Chip chip = new Chip(this); chip.setText(dateText(date, "E d日", "EEE d")); chip.setCheckable(true);
             chip.setChecked(date == state.selectedDay); chip.setTag(date); chip.setOnClickListener(this::selectDay);
             week.addView(chip); calendar.add(Calendar.DAY_OF_MONTH, 1);
         }
@@ -260,7 +265,8 @@ public class PlannerActivity extends AppCompatActivity {
     }
 
     private void newDraft(String userId) {
-        state.draft = new Rows.PlannedActivity(); state.draft.kind = "STUDY"; state.draft.title = "自习";
+        state.draft = new Rows.PlannedActivity(); state.draft.kind = "STUDY";
+        state.draft.title = L10n.s(R.string.planner_default_study_title);
         state.draftDay = state.selectedDay;
         int now = minuteOfDay(TimeProvider.now());
         state.startMinute = state.selectedDay == dayStart(TimeProvider.now()) ? Math.min(1430, ((now + 4) / 5) * 5) : 9 * 60;
@@ -293,9 +299,11 @@ public class PlannerActivity extends AppCompatActivity {
         editorView.findViewById(R.id.plan_editor_start).setOnClickListener(this::chooseStart);
         editorView.findViewById(R.id.plan_editor_end).setOnClickListener(this::chooseEnd);
         editorView.findViewById(R.id.plan_editor_space).setOnClickListener(this::chooseSpace);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(isNewDraft() ? "添加安排" : "编辑安排")
-                .setView(editorView).setPositiveButton("保存计划", null).setNegativeButton("取消", this::cancelEditor);
-        if (!isNewDraft()) builder.setNeutralButton("取消安排", null);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(L10n.s(isNewDraft() ? R.string.planner_add_title : R.string.planner_edit_title))
+                .setView(editorView).setPositiveButton(L10n.s(R.string.planner_save), null)
+                .setNegativeButton(L10n.s(R.string.planner_cancel), this::cancelEditor);
+        if (!isNewDraft()) builder.setNeutralButton(L10n.s(R.string.planner_delete), null);
         editor = builder.create(); editor.setOnCancelListener(this::cancelEditor);
         editor.setOnDismissListener(dialog -> { editor = null; editorView = null; });
         editor.show();
@@ -308,23 +316,28 @@ public class PlannerActivity extends AppCompatActivity {
     private void selectKind(MaterialButtonToggleGroup group, int id, boolean checked) {
         if (!checked || state.draft == null) return;
         captureDraft(); state.draft.kind = id == R.id.plan_editor_class ? "CLASS" : "STUDY";
-        if ("CLASS".equals(state.draft.kind) && "自习".equals(titleInput.getText().toString().trim())) titleInput.setText("");
-        if ("STUDY".equals(state.draft.kind) && titleInput.getText().toString().trim().isEmpty()) titleInput.setText("自习");
+        String defaultTitle = L10n.s(R.string.planner_default_study_title);
+        if ("CLASS".equals(state.draft.kind) && defaultTitle.equals(titleInput.getText().toString().trim())) titleInput.setText("");
+        if ("STUDY".equals(state.draft.kind) && titleInput.getText().toString().trim().isEmpty()) titleInput.setText(defaultTitle);
         bindEditor();
     }
 
     private void bindEditor() {
         if (editorView == null || state.draft == null) return;
-        ((TextView)editorView.findViewById(R.id.plan_editor_date)).setText(format(state.draftDay, "yyyy年M月d日 E") + " ▾");
-        ((TextView)editorView.findViewById(R.id.plan_editor_start)).setText("开始 " + TimeText.hhmm(state.startMinute));
-        ((TextView)editorView.findViewById(R.id.plan_editor_end)).setText("结束 " + endLabel(state.endMinute));
+        ((TextView)editorView.findViewById(R.id.plan_editor_date)).setText(L10n.s(R.string.planner_date_dropdown,
+                dateText(state.draftDay, "yyyy年M月d日 E", "MMM d, yyyy, EEE")));
+        ((TextView)editorView.findViewById(R.id.plan_editor_start)).setText(
+                L10n.s(R.string.planner_start_time, TimeText.hhmm(state.startMinute)));
+        ((TextView)editorView.findViewById(R.id.plan_editor_end)).setText(
+                L10n.s(R.string.planner_end_time, endLabel(state.endMinute)));
         Space space = state.draft.spaceId == null ? null : repo.spaceOf(state.draft.spaceId);
-        ((TextView)editorView.findViewById(R.id.plan_editor_space)).setText((space == null
-                ? ("CLASS".equals(state.draft.kind) ? "其他 / 手填地点" : "待选教室") : space.name) + " ▾");
+        String spaceLabel = space != null ? space.name
+                : "CLASS".equals(state.draft.kind) ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room);
+        ((TextView)editorView.findViewById(R.id.plan_editor_space)).setText(
+                L10n.s(R.string.planner_space_dropdown, spaceLabel));
         editorView.findViewById(R.id.plan_editor_location_wrap).setVisibility("CLASS".equals(state.draft.kind) && space == null ? View.VISIBLE : View.GONE);
         ((TextView)editorView.findViewById(R.id.plan_editor_hint)).setText("STUDY".equals(state.draft.kind)
-                ? "可先保存为待选教室。绑定教室须整段课表空闲；只计入本机自习意向，不预占教室。"
-                : "这是你手动添加的课程安排，不会修改学校课表。相邻安排可以首尾相接，中途重叠会提示冲突。");
+                ? L10n.s(R.string.planner_hint_study) : L10n.s(R.string.planner_hint_class));
         setEditorBusy();
     }
 
@@ -349,20 +362,22 @@ public class PlannerActivity extends AppCompatActivity {
 
     private void chooseSpace(View ignored) {
         if (!repo.isLoaded()) {
-            Toast.makeText(this, "空间目录暂不可用，可先保存为待定或手填上课地点", Toast.LENGTH_SHORT).show(); return;
+            Toast.makeText(this, L10n.s(R.string.planner_catalog_unavailable), Toast.LENGTH_SHORT).show(); return;
         }
         List<Space> rooms = new ArrayList<>(); List<String> labels = new ArrayList<>();
-        labels.add("CLASS".equals(state.draft.kind) ? "其他 / 手填地点" : "待选教室（暂不计入人数）");
+        labels.add("CLASS".equals(state.draft.kind)
+                ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room_option));
         int selected = 0;
         for (Space space : repo.allSpaces()) if (isClassroom(space)) {
-            rooms.add(space); labels.add(space.name + " · " + space.building + " · " + space.floorCode);
+            rooms.add(space);
+            labels.add(L10n.s(R.string.planner_room_option, space.name, space.building, space.floorCode));
             if (space.id.equals(state.draft.spaceId)) selected = rooms.size();
         }
-        new AlertDialog.Builder(this).setTitle("选择具体教室")
+        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.planner_choose_room))
                 .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
                     state.draft.spaceId = which == 0 ? null : rooms.get(which - 1).id;
                     dialog.dismiss(); bindEditor();
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(L10n.s(R.string.planner_cancel), null).show();
     }
 
     private void captureDraft() {
@@ -379,17 +394,17 @@ public class PlannerActivity extends AppCompatActivity {
         Rows.User user = auth.currentUser();
         if (user == null || !user.id.equals(state.editorOwnerId)) { closeEditor(true); refresh(); return; }
         captureDraft();
-        if (state.draft.title.isEmpty()) { showEditorError("请填写安排名称"); return; }
-        if (state.endMinute <= state.startMinute) { showEditorError("结束时间应晚于开始时间"); return; }
+        if (state.draft.title.isEmpty()) { showEditorError(L10n.s(R.string.planner_error_title_required)); return; }
+        if (state.endMinute <= state.startMinute) { showEditorError(L10n.s(R.string.planner_error_end_before_start)); return; }
         editorError.setVisibility(View.GONE); state.save(store); setEditorBusy();
     }
 
     private void confirmDelete(View ignored) {
         if (state.busy) return;
-        new AlertDialog.Builder(this).setTitle("取消这项安排？")
-                .setMessage("取消自习计划后，不再计入对应教室的计划人数。")
-                .setPositiveButton("取消安排", (dialog, which) -> { state.delete(store); setEditorBusy(); })
-                .setNegativeButton("保留", null).show();
+        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.planner_delete_title))
+                .setMessage(L10n.s(R.string.planner_delete_message))
+                .setPositiveButton(L10n.s(R.string.planner_delete), (dialog, which) -> { state.delete(store); setEditorBusy(); })
+                .setNegativeButton(L10n.s(R.string.planner_keep), null).show();
     }
 
     private void setEditorBusy() {
@@ -398,7 +413,8 @@ public class PlannerActivity extends AppCompatActivity {
         editor.setCancelable(enabled); editor.setCanceledOnTouchOutside(enabled);
         for (int button : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL})
             if (editor.getButton(button) != null) editor.getButton(button).setEnabled(enabled);
-        editor.getButton(AlertDialog.BUTTON_POSITIVE).setText(enabled ? "保存计划" : "正在保存…");
+        editor.getButton(AlertDialog.BUTTON_POSITIVE).setText(enabled
+                ? L10n.s(R.string.planner_save) : L10n.s(R.string.planner_saving));
         for (int id : new int[]{R.id.plan_editor_class, R.id.plan_editor_study, R.id.plan_editor_title,
                 R.id.plan_editor_location, R.id.plan_editor_date, R.id.plan_editor_start, R.id.plan_editor_end, R.id.plan_editor_space})
             editorView.findViewById(id).setEnabled(enabled);
@@ -417,7 +433,7 @@ public class PlannerActivity extends AppCompatActivity {
 
     private void showEditorError(String message) {
         if (editorError != null && editor != null) {
-            editorError.setText(message == null ? "暂时无法保存，请重试" : message); editorError.setVisibility(View.VISIBLE);
+            editorError.setText(message == null ? L10n.s(R.string.planner_error_save) : message); editorError.setVisibility(View.VISIBLE);
         } else Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
     private void cancelEditor(android.content.DialogInterface ignored) { if (!state.busy) closeEditor(true); }
@@ -441,15 +457,20 @@ public class PlannerActivity extends AppCompatActivity {
         }
         @Override public void onBindViewHolder(@NonNull PlanHolder holder, int position) {
             Rows.PlannedActivity plan = items.get(position);
-            holder.time.setText(format(plan.startsAt, "HH:mm") + "—" + (plan.endsAt == nextDay(dayStart(plan.startsAt)) ? "24:00" : format(plan.endsAt, "HH:mm")));
-            holder.kind.setText("STUDY".equals(plan.kind) ? "自习计划" : "上课安排");
+            holder.time.setText(L10n.s(R.string.planner_time_range, format(plan.startsAt, "HH:mm"),
+                    plan.endsAt == nextDay(dayStart(plan.startsAt)) ? "24:00" : format(plan.endsAt, "HH:mm")));
+            holder.kind.setText("STUDY".equals(plan.kind)
+                    ? L10n.s(R.string.planner_kind_study_plan) : L10n.s(R.string.planner_kind_class_plan));
             holder.kind.setTextColor("STUDY".equals(plan.kind) ? 0xFF00856A : 0xFF3268B8);
             holder.title.setText(plan.title);
             Space space = plan.spaceId == null ? null : repo.spaceOf(plan.spaceId);
-            holder.location.setText(space != null ? space.name + " · " + SpaceUi.subtitle(space)
+            holder.location.setText(space != null
+                    ? L10n.s(R.string.planner_location_with_space, space.name, SpaceUi.subtitle(space))
                     : plan.spaceId != null ? (plan.locationText == null || plan.locationText.isEmpty()
-                    ? "空间资料暂不可用" : plan.locationText)
-                    : "STUDY".equals(plan.kind) ? "待选教室 · 暂不计入教室人数" : plan.locationText == null || plan.locationText.isEmpty() ? "地点未填写" : plan.locationText);
+                    ? L10n.s(R.string.planner_space_data_unavailable) : plan.locationText)
+                    : "STUDY".equals(plan.kind) ? L10n.s(R.string.planner_pending_room_detail)
+                    : plan.locationText == null || plan.locationText.isEmpty()
+                    ? L10n.s(R.string.planner_location_missing) : plan.locationText);
             holder.space.setVisibility(space == null ? View.GONE : View.VISIBLE);
             holder.space.setOnClickListener(view -> openSpace(plan));
             holder.itemView.setOnClickListener(view -> editPlan(plan));
@@ -482,7 +503,8 @@ public class PlannerActivity extends AppCompatActivity {
         if (!state.editorOpen) return;
         state.draft = new Rows.PlannedActivity(); state.draft.id = saved.getString("draft_id", "");
         state.draft.spaceId = saved.getString("draft_space"); state.draft.kind = saved.getString("draft_kind", "STUDY");
-        state.draft.title = saved.getString("draft_title", "自习"); state.draft.locationText = saved.getString("draft_location", "");
+        state.draft.title = saved.getString("draft_title", L10n.s(R.string.planner_default_study_title));
+        state.draft.locationText = saved.getString("draft_location", "");
         state.draftDay = saved.getLong("draft_day", state.selectedDay); state.startMinute = saved.getInt("draft_start", 540); state.endMinute = saved.getInt("draft_end", 600);
     }
     @Override protected void onDestroy() {
@@ -502,6 +524,14 @@ public class PlannerActivity extends AppCompatActivity {
     private static int minuteOfDay(long time) { Calendar calendar = calendar(time); return calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE); }
     private static long dateOf(int year, int month, int day) { Calendar calendar = Calendar.getInstance(CAMPUS_ZONE); calendar.clear(); calendar.set(year, month, day); return calendar.getTimeInMillis(); }
     private static String format(long timestamp, String pattern) { SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.CHINA); format.setTimeZone(CAMPUS_ZONE); return format.format(new Date(timestamp)); }
+    /** 日期文案随界面语言切换 pattern 与 Locale；英文界面不能沿用中文 pattern。 */
+    private String dateText(long timestamp, String chinesePattern, String englishPattern) {
+        boolean english = AppLanguage.isEnglish(this);
+        SimpleDateFormat formatter = new SimpleDateFormat(english ? englishPattern : chinesePattern,
+                AppLanguage.localeOf(english ? AppLanguage.EN : AppLanguage.ZH));
+        formatter.setTimeZone(CAMPUS_ZONE);
+        return formatter.format(new Date(timestamp));
+    }
     private static String endLabel(int minute) { return minute == 1440 ? "24:00" : TimeText.hhmm(minute); }
     private static Rows.PlannedActivity copy(Rows.PlannedActivity source) {
         Rows.PlannedActivity copy = new Rows.PlannedActivity(); copy.id = source.id; copy.ownerId = source.ownerId;

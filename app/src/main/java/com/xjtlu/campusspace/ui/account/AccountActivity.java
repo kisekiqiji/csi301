@@ -10,7 +10,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -21,10 +21,11 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import java.util.Arrays;
 
 /** Local credentials only. The Activity never receives password hashes or salts. */
-public class AccountActivity extends AppCompatActivity {
+public class AccountActivity extends BaseActivity {
     public static final String EXTRA_REGISTER = "show_registration";
     private LocalAuth auth;
     private AccountState state;
@@ -63,7 +64,7 @@ public class AccountActivity extends AppCompatActivity {
                 else auth.login(username, password, callback);
             } catch (RuntimeException failure) {
                 busy = false;
-                error = "账号操作暂时失败，请重试";
+                error = L10n.s(R.string.account_error_failed);
                 completion.setValue(new Outcome(false, error));
             } finally {
                 Arrays.fill(password, '\0');
@@ -89,7 +90,7 @@ public class AccountActivity extends AppCompatActivity {
         mode = findViewById(R.id.account_mode);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (state.busy) Toast.makeText(AccountActivity.this, "账号正在处理，请稍候", Toast.LENGTH_SHORT).show();
+                if (state.busy) Toast.makeText(AccountActivity.this, R.string.account_busy, Toast.LENGTH_SHORT).show();
                 else finish();
             }
         });
@@ -128,11 +129,13 @@ public class AccountActivity extends AppCompatActivity {
         confirmation.setEnabled(enabled); accepted.setEnabled(enabled);
         for (int n = 0; n < mode.getChildCount(); n++) mode.getChildAt(n).setEnabled(enabled);
         submit.setEnabled(enabled);
-        submit.setText(!ready ? "正在读取本机账号…" : state.busy ? "正在处理…" : registration ? "同意规则并注册" : "登录");
+        submit.setText(!ready ? R.string.account_submit_loading : state.busy ? R.string.account_submit_working
+                : registration ? R.string.account_submit_register : R.string.account_submit_login);
         error.setText(state.error);
         error.setVisibility(state.error == null || state.error.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextInputLayout)findViewById(R.id.account_password_wrap))
-                .setHelperText(registration ? "8–64 位，空格也属于密码内容" : "请输入本机账号密码");
+                .setHelperText(getText(registration
+                        ? R.string.account_password_helper_register : R.string.account_password_helper_login));
     }
 
     private void submit() {
@@ -141,16 +144,16 @@ public class AccountActivity extends AppCompatActivity {
         error.setText(null); error.setVisibility(View.GONE);
         String name = text(username).trim();
         if (!name.matches("[A-Za-z0-9_]{3,24}")) {
-            fieldError(R.id.account_username_wrap, "请输入 3–24 位字母、数字或下划线", username); return;
+            fieldError(R.id.account_username_wrap, L10n.s(R.string.account_error_username), username); return;
         }
         String nickname = text(display).trim();
         if (state.registering && (nickname.isEmpty() || nickname.codePointCount(0, nickname.length()) > 24)) {
-            fieldError(R.id.account_display_wrap, "昵称需为 1–24 字", display); return;
+            fieldError(R.id.account_display_wrap, L10n.s(R.string.account_error_display), display); return;
         }
         char[] secret = chars(password);
         if (secret.length < 8 || secret.length > 64) {
             Arrays.fill(secret, '\0');
-            fieldError(R.id.account_password_wrap, "密码需为 8–64 位", password); return;
+            fieldError(R.id.account_password_wrap, L10n.s(R.string.account_error_password), password); return;
         }
         if (state.registering) {
             char[] repeated = chars(confirmation);
@@ -158,10 +161,10 @@ public class AccountActivity extends AppCompatActivity {
             Arrays.fill(repeated, '\0');
             if (!matches) {
                 Arrays.fill(secret, '\0');
-                fieldError(R.id.account_confirm_wrap, "两次输入的密码不一致", confirmation); return;
+                fieldError(R.id.account_confirm_wrap, L10n.s(R.string.account_error_confirm), confirmation); return;
             }
             if (!accepted.isChecked()) {
-                Arrays.fill(secret, '\0'); state.error = "注册前请阅读并勾选同意使用规则"; updateUi(); return;
+                Arrays.fill(secret, '\0'); state.error = L10n.s(R.string.account_error_rules); updateUi(); return;
             }
         }
         state.submit(auth, name, nickname, secret, accepted.isChecked());

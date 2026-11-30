@@ -9,6 +9,8 @@ import android.os.Looper;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.R;
+import com.xjtlu.campusspace.i18n.L10n;
 
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
@@ -82,8 +84,8 @@ public final class LocalAuth {
                 loadIfNeeded();
                 String normalized = normalizeUsername(username), name = validateDisplayName(displayName);
                 validatePassword(secret);
-                if (!accepted) throw new AuthFailure("请先阅读并同意使用规则");
-                if (db.dao().userByUsername(normalized) != null) throw new AuthFailure("该用户名已被注册");
+                if (!accepted) throw new AuthFailure(L10n.s(R.string.data_auth_rules_required));
+                if (db.dao().userByUsername(normalized) != null) throw new AuthFailure(L10n.s(R.string.data_auth_username_taken));
                 PasswordHasher.Encoded encoded = PasswordHasher.hash(secret);
                 Rows.User user = new Rows.User();
                 user.id = "USER-" + UUID.randomUUID();
@@ -97,7 +99,7 @@ public final class LocalAuth {
                 user.rulesAcceptedAt = user.createdAt;
                 try { db.dao().insertUser(user); }
                 catch (SQLiteConstraintException duplicate) {
-                    if (db.dao().userByUsername(normalized) != null) throw new AuthFailure("该用户名已被注册");
+                    if (db.dao().userByUsername(normalized) != null) throw new AuthFailure(L10n.s(R.string.data_auth_username_taken));
                     throw duplicate;
                 }
                 saveSession(user);
@@ -117,7 +119,7 @@ public final class LocalAuth {
                 if (!registered(user)) {
                     // Keep unknown-user attempts comparable to a real password derivation.
                     PasswordHasher.hash(secret);
-                    throw new AuthFailure("用户名或密码不正确");
+                    throw new AuthFailure(L10n.s(R.string.data_auth_bad_credentials));
                 }
                 checkLocked(user, clock.getAsLong());
                 boolean matches = PasswordHasher.verify(secret, user.salt, user.passwordHash,
@@ -127,7 +129,7 @@ public final class LocalAuth {
                 db.runInTransaction(() -> {
                     Rows.User latest = db.dao().userById(user.id);
                     if (!registered(latest) || !sameCredential(user, latest)) {
-                        throw new AuthFailure("账号信息已更新，请重新登录");
+                        throw new AuthFailure(L10n.s(R.string.data_auth_account_changed));
                     }
                     long now = clock.getAsLong();
                     checkLocked(latest, now);
@@ -136,7 +138,8 @@ public final class LocalAuth {
                         int attempts = Math.min(MAX_FAILED_ATTEMPTS, previous + 1);
                         long until = attempts >= MAX_FAILED_ATTEMPTS ? now + LOCK_MILLIS : 0;
                         db.dao().updateLoginState(latest.id, attempts, until);
-                        failure[0] = until > now ? "登录失败次数过多，请60秒后重试" : "用户名或密码不正确";
+                        failure[0] = until > now ? L10n.s(R.string.data_auth_locked)
+                                : L10n.s(R.string.data_auth_bad_credentials);
                     } else {
                         db.dao().updateLoginState(latest.id, 0, 0);
                         latest.failedAttempts = 0;
@@ -167,10 +170,10 @@ public final class LocalAuth {
             loadIfNeeded();
             String name = validateDisplayName(displayName);
             Rows.User user = authenticatedUserForWrite();
-            if (user == null) throw new AuthFailure("请先登录");
-            if (db.dao().updateAccountDisplayName(user.id, name) != 1) throw new AuthFailure("账号不存在，请重新登录");
+            if (user == null) throw new AuthFailure(L10n.s(R.string.data_auth_sign_in_required));
+            if (db.dao().updateAccountDisplayName(user.id, name) != 1) throw new AuthFailure(L10n.s(R.string.data_auth_account_missing));
             Rows.User fresh = db.dao().userById(user.id);
-            if (!registered(fresh)) throw new AuthFailure("账号不存在，请重新登录");
+            if (!registered(fresh)) throw new AuthFailure(L10n.s(R.string.data_auth_account_missing));
             sessionUser = profile(fresh);
             return profile(fresh);
         });
@@ -197,7 +200,7 @@ public final class LocalAuth {
 
     private void saveSession(Rows.User user) {
         if (!preferences.edit().putString(SESSION_KEY, user.id).commit()) {
-            throw new AuthFailure("账号验证成功，但登录状态未能保存，请重新登录");
+            throw new AuthFailure(L10n.s(R.string.data_auth_session_save_failed));
         }
         sessionUser = profile(user);
     }
@@ -210,9 +213,9 @@ public final class LocalAuth {
             } catch (AuthFailure expected) {
                 postError(callback, expected.getMessage());
             } catch (GeneralSecurityException unavailable) {
-                postError(callback, "当前设备无法完成密码验证，请稍后重试");
+                postError(callback, L10n.s(R.string.data_auth_device_unsupported));
             } catch (Exception unavailable) {
-                postError(callback, "账号操作失败，请重试");
+                postError(callback, L10n.s(R.string.data_auth_failed));
             }
         });
     }
@@ -223,27 +226,27 @@ public final class LocalAuth {
 
     private static String normalizeUsername(String input) {
         String value = input == null ? "" : input.trim();
-        if (!value.matches("[A-Za-z0-9_]{3,24}")) throw new AuthFailure("用户名需为3至24位字母、数字或下划线");
+        if (!value.matches("[A-Za-z0-9_]{3,24}")) throw new AuthFailure(L10n.s(R.string.data_auth_username_rule));
         return value.toLowerCase(Locale.ROOT);
     }
 
     private static String validateDisplayName(String input) {
         String value = input == null ? "" : input.trim();
         int length = value.codePointCount(0, value.length());
-        if (length < 1 || length > 24) throw new AuthFailure("昵称需为1至24个字符");
+        if (length < 1 || length > 24) throw new AuthFailure(L10n.s(R.string.data_auth_display_rule));
         return value;
     }
 
     private static void validatePassword(char[] password) {
         if (password == null || password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
-            throw new AuthFailure("密码长度需为8至64位");
+            throw new AuthFailure(L10n.s(R.string.data_auth_password_rule));
         }
     }
 
     private static void checkLocked(Rows.User user, long now) {
         if (user.lockedUntil > now) {
             long seconds = (user.lockedUntil - now + 999L) / 1000L;
-            throw new AuthFailure("登录失败次数过多，请" + seconds + "秒后重试");
+            throw new AuthFailure(L10n.s(R.string.data_auth_locked_seconds, seconds));
         }
     }
 

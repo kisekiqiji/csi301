@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_subtitle">The local account exists on this device only; it is not university single sign-on.</string>
+
+    <string name="profile_guest_title">Browsing as a guest</string>
+    <string name="profile_guest_body">You can search campus spaces right away. Sign in to publish notes and see your own notes here.</string>
+    <string name="profile_sign_in">Sign in or create a local account</string>
+
+    <string name="profile_note_count_loading">Published notes: loading…</string>
+    <string name="profile_note_count">Published notes: %1$d</string>
+    <string name="profile_note_count_unavailable">Published notes: unavailable</string>
+
+    <string name="profile_edit_name">Change display name</string>
+    <string name="profile_working">Working…</string>
+    <string name="profile_logout">Sign out</string>
+
+    <string name="profile_planner">My timetable · classes and self-study</string>
+    <string name="profile_favorites">My favorites</string>
+    <string name="profile_favorites_count">My favorites · %1$d</string>
+    <string name="profile_demo">Demo console</string>
+    <string name="profile_rules">Usage rules</string>
+
+    <string name="profile_status_loading">Reading the local account…</string>
+    <string name="profile_status_reading_notes">Reading your notes…</string>
+    <string name="profile_status_notes_failed">Notes are unavailable right now. Tap to retry.</string>
+    <string name="profile_status_guest">No student ID, phone number or email is required. You accept the usage rules when you register.</string>
+    <string name="profile_status_no_notes">You have not published any notes yet. You can publish from a space or equipment page.</string>
+    <string name="profile_status_only_mine">Only notes published by this local account are listed here.</string>
+
+    <string name="profile_notes_title">My notes</string>
+    <string name="profile_username">Account name: %1$s</string>
+    <string name="profile_created">Registered: %1$s</string>
+    <string name="profile_created_unknown">not recorded</string>
+
+    <string name="profile_rename_title">Change display name</string>
+    <string name="profile_rename_save">Save</string>
+    <string name="profile_rename_cancel">Cancel</string>
+    <string name="profile_rename_error">Display name must be 1–24 characters</string>
+    <string name="profile_rename_done">Display name updated</string>
+    <string name="profile_logout_done">Signed out of the local account</string>
+    <string name="profile_action_failed">Something went wrong. Please try again.</string>
+
+    <string name="profile_name_hint">Display name</string>
+    <string name="profile_name_helper">1–24 characters; shown on your notes</string>
+</resources>

@@ -9,8 +9,10 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.data.entity.Lecture;
+import com.xjtlu.campusspace.i18n.L10n;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +72,8 @@ public class TimelineView extends View {
 
     public void setDataKnown(boolean known) {
         dataKnown = known;
-        setContentDescription(known ? "教室课表时间轴" : "暂无有效课表，状态未知");
+        setContentDescription(L10n.s(known
+                ? R.string.widget_timeline_description : R.string.widget_timeline_unknown));
         invalidate();
     }
 

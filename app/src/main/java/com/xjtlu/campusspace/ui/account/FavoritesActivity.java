@@ -6,7 +6,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -17,6 +17,7 @@ import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.entity.Space;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 /** 本机收藏列表，状态仍按当前时间实时计算。 */
-public class FavoritesActivity extends AppCompatActivity {
+public class FavoritesActivity extends BaseActivity {
     private Repo repo;
     private SpaceAdapter adapter;
     private TextView empty;
@@ -58,7 +59,7 @@ public class FavoritesActivity extends AppCompatActivity {
     private void render() {
         if (!repo.isLoaded()) {
             adapter.setItems(new ArrayList<>());
-            empty.setText("空间数据加载失败，点击重试");
+            empty.setText(R.string.favorites_load_failed);
             empty.setOnClickListener(v -> load());
             empty.setVisibility(View.VISIBLE);
             return;
@@ -78,14 +79,14 @@ public class FavoritesActivity extends AppCompatActivity {
                 .thenComparing(item -> item.space.name));
         adapter.setFavoriteIds(ids);
         adapter.setItems(items);
-        empty.setText("还没有收藏的空间。\n在教室或空间详情页点击 ☆ 收藏。");
+        empty.setText(R.string.favorites_empty);
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void toggleFavorite(Space space, boolean favorite) {
         FavoritesStore.get(this).set(space.id, favorite);
         render();
-        Toast.makeText(this, favorite ? "已收藏 " + space.name : "已取消收藏 " + space.name,
+        Toast.makeText(this, L10n.s(favorite ? R.string.favorites_added : R.string.favorites_removed, space.name),
                 Toast.LENGTH_SHORT).show();
     }
 
@@ -95,9 +96,11 @@ public class FavoritesActivity extends AppCompatActivity {
 
     private String stateLabel(Space space, StatusCalculator.State state) {
         boolean room = "CLASSROOM".equals(space.type) || space.isDiscussionArea();
-        if (state == StatusCalculator.State.IN_CLASS) return room ? "上课中" : "暂无空余";
-        if (state == StatusCalculator.State.SOON) return "即将上课";
-        if (state == StatusCalculator.State.FREE) return room ? "空闲中" : "有空余";
-        return "状态未知";
+        if (state == StatusCalculator.State.IN_CLASS)
+            return L10n.s(room ? R.string.favorites_state_in_class : R.string.favorites_state_no_free);
+        if (state == StatusCalculator.State.SOON) return L10n.s(R.string.favorites_state_soon);
+        if (state == StatusCalculator.State.FREE)
+            return L10n.s(room ? R.string.favorites_state_free : R.string.favorites_state_available);
+        return L10n.s(R.string.favorites_state_unknown);
     }
 }

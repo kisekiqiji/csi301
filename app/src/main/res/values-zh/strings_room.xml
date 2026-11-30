@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_status_loading">正在加载空间数据…</string>
+    <string name="room_status_load_failed">空间数据加载失败，点击重试\n%1$s</string>
+    <string name="room_status_space_missing">找不到这个空间，请返回列表重选</string>
+
+    <string name="room_favorite_add">收藏</string>
+    <string name="room_favorite_remove">取消收藏</string>
+    <string name="room_favorite_added">已收藏 %1$s</string>
+    <string name="room_favorite_removed">已取消收藏 %1$s</string>
+
+    <string name="room_status_no_schedule">%1$s暂无有效课表，状态未知</string>
+    <string name="room_status_state_in_class">有课</string>
+    <string name="room_status_state_soon">课表空档，30 分钟内有课</string>
+    <string name="room_status_state_free">课表空档</string>
+    <string name="room_status_selected">%1$s %2$s · %3$s · 当天共 %4$d 节课</string>
+    <string name="room_status_lessons">%1$s共 %2$d 节课 · 仅反映课表安排</string>
+    <string name="room_status_in_class">上课中，%1$s 下课（还有 %2$d 分钟）</string>
+    <string name="room_status_soon">即将上课</string>
+    <string name="room_status_free">当前为课表空档</string>
+    <string name="room_status_next">%1$s · %2$s %3$s</string>
+    <string name="room_status_rest_free">今天余下时间未排课 · 请以现场使用情况为准</string>
+
+    <string name="room_crowd_title">现场人数</string>
+    <string name="room_crowd_status_unknown">现场人数未知</string>
+    <string name="room_crowd_source">课表空档不代表现场没人。到达后可反馈；仅存本机，30 分钟有效，不与其他设备同步。</string>
+    <string name="room_crowd_low">人少</string>
+    <string name="room_crowd_medium">适中</string>
+    <string name="room_crowd_high">较拥挤</string>
+    <string name="room_crowd_switch_now">切换到现在，查看或反馈</string>
+    <string name="room_crowd_fake">演示时间不显示真实现场反馈</string>
+    <string name="room_crowd_not_now">所选时间的现场人数未知；当前反馈不能预测未来人数</string>
+    <string name="room_crowd_none">现场人数未知 · 暂无 30 分钟内的本机反馈</string>
+    <string name="room_crowd_report">本机反馈：%1$s · %2$s</string>
+    <string name="room_crowd_just_now">刚刚</string>
+    <string name="room_crowd_minutes_ago">%1$d 分钟前</string>
+    <string name="room_crowd_login_required">登录本机账号后，可反馈当前现场人数</string>
+    <string name="room_crowd_saved">已保存本机反馈，30 分钟后自动失效</string>
+
+    <string name="room_legend">灰 = 课表空档　蓝 = 有课　斜线 = 未知　红线 = 现在</string>
+
+    <string name="room_free_windows_title">空闲时段 · 自习计划</string>
+    <string name="room_free_windows_desc">按08:00—24:00课表列出空档。人数统计与该空档重叠的本机自习计划账号，不代表同时到场，也不跨设备同步。</string>
+    <string name="room_free_windows_loading">正在读取空闲时段…</string>
+    <string name="room_free_windows_no_schedule">这一天暂无有效完整课表，无法确认空闲时段；计划人数未知。</string>
+    <string name="room_free_windows_none">%1$s · 所选时间之后暂无可确认的课表空档。</string>
+    <string name="room_free_windows_plans_failed">%1$s · 课表空档已列出，本机计划读取失败，人数未知。</string>
+    <string name="room_free_windows_plans_loading">%1$s · 正在读取这些空档的本机自习计划…</string>
+    <string name="room_free_windows_summary">%1$s · 从 %2$s 起，共 %3$d 个课表空档</string>
+    <string name="room_free_windows_summary_history">%1$s · 从 %2$s 起，共 %3$d 个课表空档（历史时段仅供查看）</string>
+    <string name="room_free_windows_show_more">查看其他空档</string>
+    <string name="room_free_windows_collapse">收起其他空档</string>
+    <string name="room_free_windows_more">查看其余 %1$d 个空档</string>
+    <string name="room_free_windows_retry">重新读取本机计划</string>
+    <string name="room_date_pattern">M月d日 E</string>
+
+    <string name="room_window_time">%1$s—%2$s · %3$d 分钟</string>
+    <string name="room_window_people_unknown">本机计划人数未知</string>
+    <string name="room_window_people_loading">本机计划：正在读取…</string>
+    <string name="room_window_people_none">本机暂无自习计划</string>
+    <string name="room_window_people_count">本机计划：%1$d 人（与此时段重叠）</string>
+    <string name="room_window_plan">安排在这里自习</string>
+    <string name="room_window_ended">时段已结束</string>
+    <string name="room_window_ended_toast">此空档已结束，请重新选择</string>
+
+    <string name="room_notes_title">这个空间的纸条</string>
+    <string name="room_note_hint">说点什么…</string>
+    <string name="room_note_publish">发布</string>
+</resources>

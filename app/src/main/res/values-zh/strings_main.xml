@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_loading_data">正在加载校园空间数据…</string>
+    <string name="main_load_failed">数据加载失败</string>
+    <string name="main_data_unavailable">暂时无法读取校园空间数据</string>
+    <string name="main_load_error">%1$s\n点击重试</string>
+    <string name="main_demo_banner">演示模式 · %1$s\n%2$s · 点击打开演示控制台</string>
+
+    <string name="main_tab_home">教学楼</string>
+    <string name="main_tab_booking">可预约</string>
+    <string name="main_tab_facility">公共设备</string>
+    <string name="main_tab_profile">我的</string>
+</resources>

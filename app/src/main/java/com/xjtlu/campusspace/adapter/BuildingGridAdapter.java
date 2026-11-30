@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.data.entity.Building;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.util.BuildingArtwork;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,14 +53,17 @@ public final class BuildingGridAdapter extends RecyclerView.Adapter<RecyclerView
         card.code.setText(building.code);
         card.code.setTextSize(building.code.length() > 8 ? 16 : 27);
         card.name.setText(building.name.equals(building.code) ? building.campus : building.name);
-        card.counts.setText(entry.classrooms + " 间教室 · " + entry.publicSpaces + " 处公共空间");
+        card.counts.setText(L10n.s(R.string.building_counts, entry.classrooms, entry.publicSpaces));
         boolean empty = (publicScope ? entry.publicSpaces : entry.classrooms) == 0;
-        card.hint.setText(empty ? "暂无" + (publicScope ? "公共空间" : "教室") + "数据 · 可选择" : "点选查看  →");
+        card.hint.setText(empty
+                ? L10n.s(publicScope ? R.string.building_hint_empty_public : R.string.building_hint_empty_rooms)
+                : L10n.s(R.string.building_hint_select));
         boolean selected = building.code.equals(selectedCode);
         card.card.setStrokeColor(Color.parseColor(selected ? "#526F46" : "#D9DED4"));
         card.card.setStrokeWidth(Math.round((selected ? 2 : 1) * card.itemView.getResources().getDisplayMetrics().density));
         card.card.setCardBackgroundColor(Color.parseColor(selected ? "#EDF2E5" : "#FFFEFA"));
-        card.itemView.setContentDescription(building.campus + "，" + building.code + "，" + card.counts.getText() + "，" + card.hint.getText());
+        card.itemView.setContentDescription(L10n.s(R.string.building_content_description,
+                building.campus, building.code, card.counts.getText(), card.hint.getText()));
         card.itemView.setOnClickListener(v -> onSelect.select(building));
     }
     private static final class Heading extends RecyclerView.ViewHolder {

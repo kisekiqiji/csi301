@@ -1,5 +1,8 @@
 package com.xjtlu.campusspace.data;
 
+import com.xjtlu.campusspace.R;
+import com.xjtlu.campusspace.i18n.L10n;
+
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -68,18 +71,18 @@ public final class CrowdStore {
     public void report(String spaceId, String level, Callback<Rows.CrowdReport> callback) {
         auth.ensureLoaded(() -> {
             Rows.User requested = auth.currentUser();
-            if (requested == null) { fail(callback, "请先登录后再上报现场人数"); return; }
+            if (requested == null) { fail(callback, L10n.s(R.string.data_crowd_sign_in)); return; }
             String expectedAuthor = requested.id;
             io.execute(() -> {
                 try {
                     Rows.CrowdReport saved = db.runInTransaction((Callable<Rows.CrowdReport>) () -> {
                         Rows.User author = auth.authenticatedUserForWrite();
                         if (author == null || !expectedAuthor.equals(author.id)) {
-                            throw new IllegalArgumentException("登录状态已变化，请重新上报");
+                            throw new IllegalArgumentException(L10n.s(R.string.data_crowd_session_changed));
                         }
-                        if (!CrowdFreshness.isValidLevel(level)) throw new IllegalArgumentException("请选择人少、适中或较多");
+                        if (!CrowdFreshness.isValidLevel(level)) throw new IllegalArgumentException(L10n.s(R.string.data_crowd_level_invalid));
                         if (spaceId == null || db.dao().spaceById(spaceId) == null) {
-                            throw new IllegalArgumentException("请选择一个有效空间");
+                            throw new IllegalArgumentException(L10n.s(R.string.data_crowd_space_invalid));
                         }
                         Rows.CrowdReport previous = db.dao().crowdReportOf(author.id, spaceId);
                         Rows.CrowdReport row = new Rows.CrowdReport();
@@ -88,12 +91,12 @@ public final class CrowdStore {
                         row.authorId = author.id;
                         row.level = level;
                         row.createdAt = clock.getAsLong();
-                        if (row.createdAt <= 0) throw new IllegalStateException("设备时间无效");
+                        if (row.createdAt <= 0) throw new IllegalStateException(L10n.s(R.string.data_crowd_time_invalid));
                         if (previous == null) db.dao().insertCrowdReport(row);
                         else if (db.dao().updateCrowdReport(row) != 1) throw new IllegalStateException("Report was removed");
                         Rows.User current = auth.currentUser();
                         if (current == null || !expectedAuthor.equals(current.id)) {
-                            throw new IllegalArgumentException("登录状态已变化，请重新上报");
+                            throw new IllegalArgumentException(L10n.s(R.string.data_crowd_session_changed));
                         }
                         return row;
                     });
@@ -101,7 +104,7 @@ public final class CrowdStore {
                 } catch (IllegalArgumentException invalid) {
                     fail(callback, invalid.getMessage());
                 } catch (RuntimeException unavailable) {
-                    fail(callback, "现场反馈保存失败，请重试");
+                    fail(callback, L10n.s(R.string.data_crowd_save_failed));
                 }
             });
         });

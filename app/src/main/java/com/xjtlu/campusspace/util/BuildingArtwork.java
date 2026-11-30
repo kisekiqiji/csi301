@@ -86,8 +86,11 @@ public final class BuildingArtwork {
             case "FILM & CREATIVE TECH":
             case "FILM AND CREATIVE TECHNOLOGY BUILDING": return "AS";
             case "BS": return "BS";
+            case "CB":
+            case "CENTRAL BUILDING": return "CB";
             case "DB":
             case "DESIGN BUILDING": return "DB";
+            case "EB": return "EB";
             case "EE": return "EE";
             case "ES":
             case "EMERGING SCIENCES": return "ES";

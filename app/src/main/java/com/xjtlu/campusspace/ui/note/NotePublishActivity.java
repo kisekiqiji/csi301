@@ -15,7 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -31,6 +31,7 @@ import com.xjtlu.campusspace.data.entity.Facility;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.util.ImageStore;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +39,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Every note must bind to an existing concrete space before it can be saved. */
-public class NotePublishActivity extends AppCompatActivity {
+public class NotePublishActivity extends BaseActivity {
     public static final String EXTRA_SPACE_ID = "space_id";
     public static final String EXTRA_EQUIPMENT_ID = "equipment_id";
     public static final String EXTRA_TARGET_TYPE = "target_type";
@@ -70,7 +71,7 @@ public class NotePublishActivity extends AppCompatActivity {
             if (running) return;
             running = true;
             repo.addNote(note, () -> { running = false; completion.setValue(""); },
-                    error -> { running = false; completion.setValue(error == null ? "请重试" : error); });
+                    error -> { running = false; completion.setValue(error == null ? L10n.s(R.string.note_try_again) : error); });
         }
     }
     private final ActivityResultLauncher<PickVisualMediaRequest> picker =
@@ -88,7 +89,7 @@ public class NotePublishActivity extends AppCompatActivity {
                         if (isFinishing() || isDestroyed()) return;
                         copying = false;
                         if (paths.size() != uris.size()) {
-                            toast("部分图片保存失败，请重新选择"); updatePublishButton(); return;
+                            toast(L10n.s(R.string.note_image_save_failed)); updatePublishButton(); return;
                         }
                         imagePaths.clear(); imagePaths.addAll(paths);
                         showImages(thumb); updatePublishButton();
@@ -112,8 +113,8 @@ public class NotePublishActivity extends AppCompatActivity {
             if (result == null) return;
             publishState.completion.setValue(null);
             publishing = false;
-            if (result.isEmpty()) { toast("发布成功"); setResult(RESULT_OK); finish(); }
-            else { updatePublishButton(); toast("发布失败：" + result); }
+            if (result.isEmpty()) { toast(L10n.s(R.string.note_publish_success)); setResult(RESULT_OK); finish(); }
+            else { updatePublishButton(); toast(L10n.s(R.string.note_publish_failed, result)); }
         });
         ((MaterialToolbar)findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> {
             if (!publishing) finish();
@@ -126,7 +127,7 @@ public class NotePublishActivity extends AppCompatActivity {
             ArrayList<String> paths = saved.getStringArrayList("images");
             if (paths != null) imagePaths.addAll(paths);
         }
-        location.setText("#请选择具体空间");
+        location.setText(L10n.s(R.string.note_location_none));
         location.setOnClickListener(v -> { if (ready && !publishing) chooseBuilding(); });
         findViewById(R.id.box_image).setOnClickListener(v -> {
             if (!publishing && !copying) picker.launch(new PickVisualMediaRequest.Builder()
@@ -134,7 +135,7 @@ public class NotePublishActivity extends AppCompatActivity {
         });
         imageCount.setOnClickListener(v -> {
             if (publishing || copying || imagePaths.isEmpty()) return;
-            new AlertDialog.Builder(this).setItems(new String[]{"移除全部图片"}, (d, n) -> {
+            new AlertDialog.Builder(this).setItems(new String[]{L10n.s(R.string.note_remove_all_images)}, (d, n) -> {
                 imagePaths.clear(); showImages(null);
             }).show();
         });
@@ -150,7 +151,7 @@ public class NotePublishActivity extends AppCompatActivity {
             if (LocalAuth.get(this).currentUser() != null) { loadSpace(); return; }
             if (!accountPending) {
                 accountPending = true;
-                toast("登录本机账号后即可发布纸条");
+                toast(L10n.s(R.string.note_sign_in_required));
                 account.launch(new Intent(this, AccountActivity.class));
             }
         });
@@ -160,19 +161,19 @@ public class NotePublishActivity extends AppCompatActivity {
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             ready = repo.isLoaded();
-            if (!ready) { toast("空间数据加载失败，请返回后重试"); updatePublishButton(); return; }
+            if (!ready) { toast(L10n.s(R.string.note_space_load_failed_back)); updatePublishButton(); return; }
             if (spaceId == null) {
                 Space legacy = repo.spaceForTarget(getIntent().getStringExtra(EXTRA_TARGET_TYPE),
                         getIntent().getStringExtra(EXTRA_TARGET_ID));
                 if (legacy != null) spaceId = legacy.id;
             }
             if (spaceId != null && repo.spaceOf(spaceId) == null) {
-                toast("原位置已不存在，请重新选择空间"); spaceId = null; equipmentId = null;
+                toast(L10n.s(R.string.note_original_location_gone)); spaceId = null; equipmentId = null;
             }
             if (equipmentId != null) {
                 Facility equipment = repo.facilityOf(equipmentId);
                 if (equipment == null || !equipment.spaceId.equals(spaceId)) {
-                    toast("设备位置无效，请重新选择"); equipmentId = null;
+                    toast(L10n.s(R.string.note_equipment_invalid)); equipmentId = null;
                 } else if (freshDraft) ((RadioGroup)findViewById(R.id.group_category)).check(R.id.rb_repair);
             }
             freshDraft = false;
@@ -184,64 +185,69 @@ public class NotePublishActivity extends AppCompatActivity {
     private void chooseBuilding() {
         List<Building> buildings = repo.buildings;
         String[] labels = new String[buildings.size()];
-        for (int n = 0; n < labels.length; n++) labels[n] = buildings.get(n).campus + " · " + buildings.get(n).code;
-        new AlertDialog.Builder(this).setTitle("选择位置 · 楼栋").setItems(labels,
-                (dialog, which) -> chooseFloor(buildings.get(which).code)).setNegativeButton("取消", null).show();
+        for (int n = 0; n < labels.length; n++) {
+            labels[n] = L10n.s(R.string.note_building_option, buildings.get(n).campus, buildings.get(n).code);
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.note_choose_building_title).setItems(labels,
+                (dialog, which) -> chooseFloor(buildings.get(which).code)).setNegativeButton(R.string.note_cancel, null).show();
     }
     private void chooseFloor(String building) {
         List<Rows.Floor> floors = repo.floorsOf(building);
         String[] labels = new String[floors.size()];
         for (int n = 0; n < labels.length; n++) labels[n] = floors.get(n).code;
-        if (labels.length == 0) { toast("这个楼栋暂无楼层数据"); return; }
-        new AlertDialog.Builder(this).setTitle("选择位置 · " + building).setItems(labels,
-                (dialog, which) -> chooseSpace(building, floors.get(which).code)).setNegativeButton("取消", null).show();
+        if (labels.length == 0) { toast(L10n.s(R.string.note_no_floors)); return; }
+        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.note_choose_floor_title, building)).setItems(labels,
+                (dialog, which) -> chooseSpace(building, floors.get(which).code)).setNegativeButton(R.string.note_cancel, null).show();
     }
     private void chooseSpace(String building, String floor) {
         List<Space> choices = new ArrayList<>();
         for (Space s : repo.allSpaces()) {
             if (building.equals(s.building) && floor.equals(s.floorCode) && !"PUBLIC_AREA".equals(s.type)) choices.add(s);
         }
-        if (choices.isEmpty()) { toast("这一层暂无可选空间"); return; }
+        if (choices.isEmpty()) { toast(L10n.s(R.string.note_no_spaces)); return; }
         String[] labels = new String[choices.size()];
         for (int n = 0; n < labels.length; n++) labels[n] = choices.get(n).name;
-        new AlertDialog.Builder(this).setTitle("选择具体空间 · " + building + " " + floor).setItems(labels, (dialog, which) -> {
+        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.note_choose_space_title, building, floor)).setItems(labels, (dialog, which) -> {
             spaceId = choices.get(which).id; equipmentId = null; showLocation(); updatePublishButton();
-        }).setNegativeButton("取消", null).show();
+        }).setNegativeButton(R.string.note_cancel, null).show();
     }
     private void showLocation() {
         Space space = repo.spaceOf(spaceId);
         Facility equipment = equipmentId == null ? null : repo.facilityOf(equipmentId);
-        location.setText(space == null ? "#请选择具体空间" : "#" + space.name
-                + (equipment == null ? "" : " · " + equipment.type + " " + equipment.locationText));
+        location.setText(space == null ? L10n.s(R.string.note_location_none)
+                : equipment == null ? L10n.s(R.string.note_location_label, space.name)
+                : L10n.s(R.string.note_location_label_equipment, space.name, equipment.type, equipment.locationText));
     }
     private void showImages(Bitmap bitmap) {
         preview.setImageBitmap(bitmap);
         preview.setVisibility(bitmap == null ? View.GONE : View.VISIBLE);
         addImage.setVisibility(bitmap == null ? View.VISIBLE : View.GONE);
-        imageCount.setText(imagePaths.isEmpty() ? "最多 4 张图片" : "已选 " + imagePaths.size() + " 张 · 点击图片更换 / 点此移除");
+        imageCount.setText(imagePaths.isEmpty() ? L10n.s(R.string.note_image_limit)
+                : L10n.s(R.string.note_images_selected, imagePaths.size()));
     }
     private void updatePublishButton() {
         TextView button = findViewById(R.id.btn_publish);
         button.setEnabled(ready && !publishing && !copying);
-        button.setText(publishing ? "正在发布…" : copying ? "正在保存图片…" : "发布");
+        button.setText(publishing ? L10n.s(R.string.note_publishing)
+                : copying ? L10n.s(R.string.note_saving_images) : L10n.s(R.string.note_publish));
     }
     private void publish() {
         if (!ready || publishing || copying) return;
         if (LocalAuth.get(this).currentUser() == null) { ensureAccount(); return; }
         Space space = repo.spaceOf(spaceId);
-        if (space == null) { toast("请先选择具体空间"); chooseBuilding(); return; }
+        if (space == null) { toast(L10n.s(R.string.note_space_required)); chooseBuilding(); return; }
         if (equipmentId != null) {
             Facility equipment = repo.facilityOf(equipmentId);
             if (equipment == null || !space.id.equals(equipment.spaceId)) {
-                toast("设备不属于当前空间，请重新选择位置"); return;
+                toast(L10n.s(R.string.note_equipment_mismatch)); return;
             }
         }
         String body = content.getText() == null ? "" : content.getText().toString().trim();
-        if (body.isEmpty()) { content.setError("请填写纸条正文"); content.requestFocus(); return; }
-        if (body.length() > 2000) { content.setError("正文最多 2000 字"); content.requestFocus(); return; }
+        if (body.isEmpty()) { content.setError(L10n.s(R.string.note_content_required)); content.requestFocus(); return; }
+        if (body.length() > 2000) { content.setError(L10n.s(R.string.note_content_too_long)); content.requestFocus(); return; }
         int category = ((RadioGroup)findViewById(R.id.group_category)).getCheckedRadioButtonId();
         if (category != R.id.rb_lost && category != R.id.rb_chat && category != R.id.rb_repair) {
-            toast("请选择纸条类型"); return;
+            toast(L10n.s(R.string.note_category_required)); return;
         }
         Note note = new Note();
         note.id = draftId; note.spaceId = space.id; note.equipmentId = equipmentId;

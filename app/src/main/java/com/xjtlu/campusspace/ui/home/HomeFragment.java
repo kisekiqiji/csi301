@@ -55,6 +55,8 @@ import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.AppLanguage;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.note.NotesFragment;
 import java.text.SimpleDateFormat;
@@ -76,7 +78,9 @@ public class HomeFragment extends Fragment {
     private static final String ALL_BUILDINGS = "__ALL_BUILDINGS__";
     private static final String NOTES_TAG = "home_notes";
     private static final int[] MINIMUM_FREE_OPTIONS = {0, 30, 60, 90, 120, 180};
-    private static final String[] MINIMUM_FREE_LABELS = {"不限", "30分钟", "1小时", "1.5小时", "2小时", "3小时"};
+    private static final int[] MINIMUM_FREE_LABELS = {
+            R.string.home_free_any, R.string.home_free_30, R.string.home_free_60,
+            R.string.home_free_90, R.string.home_free_120, R.string.home_free_180};
     private Repo repo;
     private SpaceAdapter adapter;
     private View header;
@@ -178,7 +182,7 @@ public class HomeFragment extends Fragment {
         });
         search.setOnEditorActionListener(this::submitSearch);
         view.findViewById(R.id.fab_note).setOnClickListener(this::publishNote);
-        summary.setText("正在读取校园空间…");
+        summary.setText(L10n.s(R.string.home_status_loading));
         renderPage();
         load();
     }
@@ -203,7 +207,7 @@ public class HomeFragment extends Fragment {
     private void onLoaded() {
         if (!isAdded() || getView() == null) return;
         if (!repo.isLoaded()) {
-            summary.setText("空间数据加载失败，点击此处重试");
+            summary.setText(L10n.s(R.string.home_load_failed));
             summary.setOnClickListener(this::retryLoad);
             return;
         }
@@ -299,8 +303,10 @@ public class HomeFragment extends Fragment {
     private void toggleFavorite(Space space, boolean favorite) {
         FavoritesStore.get(requireContext()).set(space.id, favorite);
         adapter.setFavoriteIds(FavoritesStore.get(requireContext()).ids());
-        Toast.makeText(requireContext(), favorite ? "已收藏 " + space.name : "已取消收藏",
-                Toast.LENGTH_SHORT).show();
+        String message = favorite
+                ? L10n.s(R.string.home_favorite_added, space.name)
+                : L10n.s(R.string.home_favorite_removed);
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     private void openBuildingPicker(View view) {
@@ -356,12 +362,23 @@ public class HomeFragment extends Fragment {
         return 0;
     }
 
-    private String durationLabel() { return MINIMUM_FREE_LABELS[durationOptionIndex()]; }
+    private String durationLabel() { return L10n.s(MINIMUM_FREE_LABELS[durationOptionIndex()]); }
+
+    private String durationValueLabel() {
+        String label = durationLabel();
+        return minimumFreeMinutes > 0 ? L10n.s(R.string.home_duration_value_min, label) : label;
+    }
+
+    private String[] durationLabels() {
+        String[] labels = new String[MINIMUM_FREE_LABELS.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = L10n.s(MINIMUM_FREE_LABELS[i]);
+        return labels;
+    }
 
     private void pickMinimumDuration(View view) {
-        new AlertDialog.Builder(requireContext()).setTitle("至少连续空闲")
-                .setSingleChoiceItems(MINIMUM_FREE_LABELS, durationOptionIndex(), this::selectMinimumDuration)
-                .setNegativeButton("取消", null).show();
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.home_minimum_free_title)
+                .setSingleChoiceItems(durationLabels(), durationOptionIndex(), this::selectMinimumDuration)
+                .setNegativeButton(R.string.home_cancel, null).show();
     }
 
     private void selectMinimumDuration(DialogInterface dialog, int which) {
@@ -388,15 +405,15 @@ public class HomeFragment extends Fragment {
         toggle.check(publicScope ? R.id.btn_scope_public : R.id.btn_scope_room);
         nowChip.setChecked(queryNow);
         tomorrowChip.setChecked(!queryNow && selectedOffset() == 1 && queryMinute == 840);
-        dateButton.setText(dateLabel() + "  ▾");
-        timeButton.setText(TimeText.hhmm(selectedMinute()) + (queryNow ? " · 现在" : "") + "  ▾");
+        dateButton.setText(dateButtonText());
+        timeButton.setText(timeButtonText());
         buildBuildings(); buildFilters(); buildAdvanced(); buildRecommendations(); syncNoteScope();
         binding = false;
     }
 
     private void buildBuildings() {
         buildingChips.removeAllViews();
-        addBuildingChip(null, "全部楼栋");
+        addBuildingChip(null, L10n.s(R.string.home_all_buildings));
         Set<String> quick = new LinkedHashSet<>();
         for (String code : new String[]{"FB", "CB", "SA", "LIB"}) {
             for (Building row : repo.buildings) if (code.equals(row.code)) quick.add(code);
@@ -414,9 +431,9 @@ public class HomeFragment extends Fragment {
 
     private void buildFilters() {
         filterChips.removeAllViews();
-        String[] labels = {"全部状态", "该时刻空闲", "即将上课"};
+        int[] labels = {R.string.home_filter_all_status, R.string.home_filter_free_now, R.string.home_state_soon};
         for (int i = 0; i < labels.length; i++) {
-            Chip chip = chip(labels[i], filter == i);
+            Chip chip = chip(L10n.s(labels[i]), filter == i);
             chip.setTag(i); chip.setOnClickListener(this::selectFilter);
             filterChips.addView(chip);
         }
@@ -424,27 +441,33 @@ public class HomeFragment extends Fragment {
 
     private void buildAdvanced() {
         advancedChips.removeAllViews();
-        durationChip.setText("连续空闲：" + (minimumFreeMinutes > 0 ? "≥" : "") + durationLabel() + " ▾");
+        durationChip.setText(L10n.s(R.string.home_suffix_closed,
+                L10n.s(R.string.home_duration_chip, durationValueLabel())));
         durationChip.setContentDescription(minimumFreeMinutes > 0
-                ? "至少连续空闲" + durationLabel() + "，点击修改" : "连续空闲时长不限，点击筛选");
+                ? L10n.s(R.string.home_duration_cd_set, durationLabel())
+                : L10n.s(R.string.home_duration_cd_any));
         header.findViewById(R.id.advanced_filters_row).setVisibility(advancedExpanded ? View.VISIBLE : View.GONE);
         int selectedFilters = (minimumCapacity > 0 ? 1 : 0) + (whiteboard ? 1 : 0) + (projector ? 1 : 0)
                 + (floorCode != null ? 1 : 0) + (preferLowCrowd ? 1 : 0);
-        ((TextView) header.findViewById(R.id.btn_more_filters)).setText((selectedFilters > 0 ? "筛选 · " + selectedFilters : "更多筛选")
-                + (advancedExpanded ? " ▴" : " ▾"));
-        Chip crowd = chip("优先人少反馈", preferLowCrowd);
+        String filtersLabel = selectedFilters > 0
+                ? L10n.s(R.string.home_filters_count, selectedFilters)
+                : L10n.s(R.string.home_more_filters);
+        ((TextView) header.findViewById(R.id.btn_more_filters)).setText(
+                L10n.s(advancedExpanded ? R.string.home_suffix_open : R.string.home_suffix_closed, filtersLabel));
+        Chip crowd = chip(L10n.s(R.string.home_prefer_low_crowd), preferLowCrowd);
         crowd.setEnabled(canUseCrowd()); crowd.setOnClickListener(this::selectCrowdPreference);
-        Chip capacity20 = chip("20人+", minimumCapacity == 20);
+        Chip capacity20 = chip(L10n.s(R.string.home_capacity_option, 20), minimumCapacity == 20);
         capacity20.setTag(20); capacity20.setOnClickListener(this::selectCapacity);
-        Chip capacity50 = chip("50人+", minimumCapacity == 50);
+        Chip capacity50 = chip(L10n.s(R.string.home_capacity_option, 50), minimumCapacity == 50);
         capacity50.setTag(50); capacity50.setOnClickListener(this::selectCapacity);
-        Chip board = chip("白板", whiteboard);
+        Chip board = chip(L10n.s(R.string.home_facility_whiteboard), whiteboard);
         board.setOnClickListener(this::selectWhiteboard);
-        Chip projection = chip("投影", projector);
+        Chip projection = chip(L10n.s(R.string.home_facility_projector), projector);
         projection.setOnClickListener(this::selectProjector);
-        Chip floors = chip((floorCode == null ? "全部楼层" : floorCode) + " ▾", floorCode != null);
+        Chip floors = chip(L10n.s(R.string.home_suffix_closed,
+                floorCode == null ? L10n.s(R.string.home_all_floors) : floorCode), floorCode != null);
         floors.setCheckable(false); floors.setOnClickListener(this::pickFloor);
-        Chip clear = chip("重置条件", false); clear.setCheckable(false);
+        Chip clear = chip(L10n.s(R.string.home_reset_filters), false); clear.setCheckable(false);
         clear.setOnClickListener(this::resetConditions);
         for (Chip chip : new Chip[]{crowd, capacity20, capacity50, board, projection, floors, clear}) advancedChips.addView(chip);
     }
@@ -452,9 +475,9 @@ public class HomeFragment extends Fragment {
     private void buildRecommendations() {
         recommendationChips.removeAllViews();
         StudyRecommendation.Mode[] modes = StudyRecommendation.Mode.values();
-        String[] labels = {"分散推荐", "空档更长", "按房间号"};
+        int[] labels = {R.string.home_mode_spread, R.string.home_mode_longest, R.string.home_mode_room_number};
         for (int i = 0; i < modes.length; i++) {
-            Chip chip = chip(labels[i], recommendationMode == modes[i]);
+            Chip chip = chip(L10n.s(labels[i]), recommendationMode == modes[i]);
             chip.setTag(modes[i]); chip.setOnClickListener(this::selectRecommendationMode);
             recommendationChips.addView(chip);
         }
@@ -495,12 +518,14 @@ public class HomeFragment extends Fragment {
             if (building != null && !building.equals(row.code)) continue;
             for (Rows.Floor floor : repo.floorsOf(row.code)) codes.add(floor.code);
         }
-        List<String> options = new ArrayList<>(); options.add("全部楼层"); options.addAll(codes);
+        List<String> options = new ArrayList<>();
+        options.add(L10n.s(R.string.home_all_floors));
+        options.addAll(codes);
         floorOptions = options;
         int selected = floorCode == null ? 0 : Math.max(0, options.indexOf(floorCode));
-        new AlertDialog.Builder(requireContext()).setTitle("筛选楼层")
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.home_floor_dialog_title)
                 .setSingleChoiceItems(options.toArray(new String[0]), selected, this::selectFloor)
-                .setNegativeButton("取消", null).show();
+                .setNegativeButton(R.string.home_cancel, null).show();
     }
 
     private void selectFloor(DialogInterface dialog, int which) {
@@ -515,10 +540,11 @@ public class HomeFragment extends Fragment {
         }
         syncNoteScope();
         if (showNotes) return;
-        dateButton.setText(dateLabel() + "  ▾");
-        timeButton.setText(TimeText.hhmm(selectedMinute()) + (queryNow ? " · 现在" : "") + "  ▾");
+        dateButton.setText(dateButtonText());
+        timeButton.setText(timeButtonText());
         ClassroomSearch.Filters filters = new ClassroomSearch.Filters();
         filters.building = building; filters.keyword = keyword; filters.minimumCapacity = minimumCapacity; filters.floorCode = floorCode;
+        // Facility codes are data values matched by ClassroomSearch, so they stay in Chinese.
         if (whiteboard) filters.facilities.add("白板"); if (projector) filters.facilities.add("投影");
         filters.status = filter == 1 ? ClassroomSearch.StatusFilter.FREE : filter == 2 ? ClassroomSearch.StatusFilter.SOON : ClassroomSearch.StatusFilter.ALL;
         List<Space> spaces = publicScope ? repo.publicSpacesOf(building) : repo.spacesOf(building);
@@ -544,7 +570,8 @@ public class HomeFragment extends Fragment {
         List<SpaceAdapter.Item> items = new ArrayList<>();
         int suitableCount = 0;
         for (StudyRecommendation.Candidate candidate : ordered) {
-            String subtitle = SpaceUi.subtitle(candidate.space) + " · " + dateLabel() + " " + TimeText.hhmm(minute);
+            String subtitle = L10n.s(R.string.home_scope_datetime,
+                    SpaceUi.subtitle(candidate.space), dateLabel(), TimeText.hhmm(minute));
             if (StudyRecommendation.available(candidate) && candidate.freeMinutes >= 30) suitableCount++;
             items.add(new SpaceAdapter.Item(candidate.space, candidate.state, subtitle,
                     availabilityHint(candidate, minute), crowdHint(candidate, now), recommendationHint(candidate, now),
@@ -552,30 +579,45 @@ public class HomeFragment extends Fragment {
         }
         adapter.setFavoriteIds(FavoritesStore.get(requireContext()).ids());
         adapter.setItems(items);
-        String scope = publicScope ? "公共空间" : "教室";
-        String message = (building == null ? "全部楼栋" : building) + " · " + dateLabel() + " " + TimeText.hhmm(minute);
-        if (minimumFreeMinutes > 0) message += "\n" + TimeText.hhmm(minute) + "—"
-                + windowEndLabel(minute + minimumFreeMinutes) + " 连续空闲至少" + durationLabel()
-                + " · 显示 " + items.size() + " 处";
-        else message += "\n显示 " + items.size() + " 处 · ≥30分钟" + (publicScope ? "可用时段 " : "课表空档 ") + suitableCount + " 处";
-        if (results.unknownCount > 0) message += " · " + results.unknownCount + " 处状态未知";
-        if (recommendationMode == StudyRecommendation.Mode.SPREAD) message += "\n同等条件轮换楼栋/楼层，展示顺序不代表实时人数。";
-        if ((day < -1 || day > 7) && results.unknownCount > 0) message += "\n超出演示课表范围（昨天至未来7天），无有效数据不计入空闲。";
-        if (publicScope && !queryNow) message += "\n座位仅有当前快照，指定时刻无数据时显示未知。";
-        if (preferLowCrowd && !canUseCrowd()) message += "\n指定时刻或演示时间不使用现场反馈排序。";
-        if (!publicScope) message += "\n自习人数仅统计本机账号的重叠计划，不代表实际到场。";
+        String location = building == null ? L10n.s(R.string.home_all_buildings) : building;
+        String message = L10n.s(R.string.home_scope_datetime, location, dateLabel(), TimeText.hhmm(minute));
+        if (minimumFreeMinutes > 0) {
+            message += L10n.s(R.string.home_summary_minimum, TimeText.hhmm(minute),
+                    windowEndLabel(minute + minimumFreeMinutes), durationLabel(), items.size());
+        } else {
+            message += L10n.s(publicScope ? R.string.home_summary_free_public : R.string.home_summary_free_room,
+                    items.size(), suitableCount);
+        }
+        if (results.unknownCount > 0) message += L10n.s(R.string.home_summary_unknown, results.unknownCount);
+        if (recommendationMode == StudyRecommendation.Mode.SPREAD)
+            message += L10n.s(R.string.home_summary_spread_note);
+        if ((day < -1 || day > 7) && results.unknownCount > 0)
+            message += L10n.s(R.string.home_summary_out_of_range);
+        if (publicScope && !queryNow) message += L10n.s(R.string.home_summary_seat_snapshot);
+        if (preferLowCrowd && !canUseCrowd()) message += L10n.s(R.string.home_summary_crowd_disabled);
+        if (!publicScope) message += L10n.s(R.string.home_summary_study_plans);
         summary.setText(message);
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (items.isEmpty()) {
-            if (spaces.isEmpty()) empty.setText("此楼栋暂无" + scope + "数据。\n可从「选择楼栋」切换，或试试全部楼栋。");
-            else if (results.candidateCount == 0) empty.setText("没有符合名称、容量、设施或楼层条件的" + scope + "。\n试试清除搜索词或重置条件。");
-            else if (results.unknownCount == results.candidateCount) empty.setText("所选日期或时刻暂无有效状态，无法确认空闲。\n将连续空闲设为「不限」并切换「全部状态」可查看空间，也可以改选其他日期。");
-            else if (minimumFreeMinutes > 30 && filter == 2)
-                empty.setText("「即将上课」表示30分钟内有课，无法同时连续空闲" + durationLabel() + "。\n请切换「该时刻空闲」，或缩短连续空闲时长。");
-            else if (minimumFreeMinutes > 0 && minute + minimumFreeMinutes > StudyRecommendation.CALCULATION_LIMIT_MINUTE)
-                empty.setText("所选时段跨过当天，暂时无法确认完整空档。\n请提前开始、缩短时长，或将连续空闲设为「不限」。");
-            else if (minimumFreeMinutes > 0) empty.setText("当前条件下没有可确认连续空闲至少" + durationLabel() + "的空间。\n中途有课、预约占用或时长未知均已排除；可缩短时长或调整开始时间。");
-            else empty.setText("所选时刻没有符合筛选条件的" + scope + "。\n试试其他时间或切换全部状态。");
+            if (spaces.isEmpty()) {
+                empty.setText(L10n.s(publicScope
+                        ? R.string.home_empty_no_spaces_public : R.string.home_empty_no_spaces_room));
+            } else if (results.candidateCount == 0) {
+                empty.setText(L10n.s(publicScope
+                        ? R.string.home_empty_no_match_public : R.string.home_empty_no_match_room));
+            } else if (results.unknownCount == results.candidateCount) {
+                empty.setText(L10n.s(R.string.home_empty_unknown));
+            } else if (minimumFreeMinutes > 30 && filter == 2) {
+                empty.setText(L10n.s(R.string.home_empty_soon_conflict, durationLabel()));
+            } else if (minimumFreeMinutes > 0
+                    && minute + minimumFreeMinutes > StudyRecommendation.CALCULATION_LIMIT_MINUTE) {
+                empty.setText(L10n.s(R.string.home_empty_cross_day));
+            } else if (minimumFreeMinutes > 0) {
+                empty.setText(L10n.s(R.string.home_empty_minimum, durationLabel()));
+            } else {
+                empty.setText(L10n.s(publicScope
+                        ? R.string.home_empty_none_public : R.string.home_empty_none_room));
+            }
         }
         scheduleTick();
     }
@@ -608,14 +650,16 @@ public class HomeFragment extends Fragment {
 
     private String studyPlanHint(StudyRecommendation.Candidate candidate, long dayStart, int minute) {
         if (!"CLASSROOM".equals(candidate.space.type) && !candidate.space.isDiscussionArea()) return null;
-        if (!StudyRecommendation.available(candidate)) return "本机自习计划：空闲时段未知";
-        if (!studyPlansReady) return studyPlansFailed ? "本机自习计划：人数读取失败" : "本机自习计划：正在读取…";
+        if (!StudyRecommendation.available(candidate)) return L10n.s(R.string.home_plan_unknown);
+        if (!studyPlansReady) {
+            return L10n.s(studyPlansFailed ? R.string.home_plan_failed : R.string.home_plan_loading);
+        }
         int duration = minimumFreeMinutes > 0 ? minimumFreeMinutes : candidate.freeMinutes;
         int endMinute = Math.min(1440, minute + duration);
         long from = dayStart + minute * 60_000L, until = dayStart + endMinute * 60_000L;
         int people = PlanningIntervals.countStudyPeople(studyPlans, candidate.space.id, from, until);
-        String range = TimeText.hhmm(minute) + "—" + windowEndLabel(endMinute);
-        return "本机自习计划：" + people + "人 · " + range + "（重叠统计）";
+        String range = L10n.s(R.string.home_time_range, TimeText.hhmm(minute), windowEndLabel(endMinute));
+        return L10n.s(R.string.home_plan_hint, people, range);
     }
 
     private int freeMinutesFor(Space space, int day, int minute) {
@@ -655,34 +699,53 @@ public class HomeFragment extends Fragment {
 
     private String availabilityHint(StudyRecommendation.Candidate candidate, int minute) {
         boolean classroom = "CLASSROOM".equals(candidate.space.type) || candidate.space.isDiscussionArea();
-        if (candidate.state == StatusCalculator.State.IN_CLASS) return classroom ? "该时刻有课" : "预约显示占用";
-        if (candidate.freeMinutes < 0) return classroom ? "连续课表空档未知" : "连续可用时段未知";
-        if (candidate.freeMinutes == 0) return "连续时长未知";
-        return "连续" + (classroom ? "课表空档 " : "预约空闲时段 ") + candidate.freeMinutes + " 分钟 · 至 "
-                + windowEndLabel(minute + candidate.freeMinutes);
+        if (candidate.state == StatusCalculator.State.IN_CLASS) {
+            return L10n.s(classroom ? R.string.home_availability_in_class : R.string.home_availability_booked);
+        }
+        if (candidate.freeMinutes < 0) {
+            return L10n.s(classroom
+                    ? R.string.home_availability_unknown_room : R.string.home_availability_unknown_public);
+        }
+        if (candidate.freeMinutes == 0) return L10n.s(R.string.home_availability_duration_unknown);
+        return L10n.s(classroom
+                        ? R.string.home_availability_window_room : R.string.home_availability_window_public,
+                candidate.freeMinutes, windowEndLabel(minute + candidate.freeMinutes));
     }
 
     private static String windowEndLabel(int minute) {
         if (minute == 1440) return "24:00";
-        return (minute > 1440 ? "次日 " : "") + TimeText.hhmm(minute);
+        String time = TimeText.hhmm(minute);
+        return minute > 1440 ? L10n.s(R.string.home_next_day, time) : time;
     }
 
     private String crowdHint(StudyRecommendation.Candidate candidate, long now) {
-        if (!canUseCrowd() || !StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) return "现场人数未知";
-        String level = candidate.crowdLevel == StudyRecommendation.CrowdLevel.LOW ? "人少"
-                : candidate.crowdLevel == StudyRecommendation.CrowdLevel.MEDIUM ? "适中" : "较拥挤";
+        if (!canUseCrowd() || !StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) {
+            return L10n.s(R.string.home_crowd_unknown);
+        }
+        int level = candidate.crowdLevel == StudyRecommendation.CrowdLevel.LOW ? R.string.home_crowd_low
+                : candidate.crowdLevel == StudyRecommendation.CrowdLevel.MEDIUM ? R.string.home_crowd_medium
+                : R.string.home_crowd_high;
         long minutes = (now - candidate.crowdReportedAt) / 60000;
-        return "本机反馈：" + level + " · " + (minutes == 0 ? "刚刚" : minutes + "分钟前");
+        String ago = minutes == 0
+                ? L10n.s(R.string.home_crowd_just_now) : L10n.s(R.string.home_crowd_minutes_ago, minutes);
+        return L10n.s(R.string.home_crowd_hint, L10n.s(level), ago);
     }
 
     private String recommendationHint(StudyRecommendation.Candidate candidate, long now) {
         if (!StudyRecommendation.available(candidate)) return null;
         boolean classroom = "CLASSROOM".equals(candidate.space.type) || candidate.space.isDiscussionArea();
-        String reason = minimumFreeMinutes > 0 ? "满足" + durationLabel() + "连续空闲"
-                : candidate.freeMinutes >= 30 ? "≥30分钟" + (classroom ? "课表空档" : "预约空闲时段") : "短空档 · 不足30分钟";
+        String reason = minimumFreeMinutes > 0
+                ? L10n.s(R.string.home_reason_minimum, durationLabel())
+                : candidate.freeMinutes >= 30
+                        ? L10n.s(classroom ? R.string.home_reason_30_room : R.string.home_reason_30_public)
+                        : L10n.s(R.string.home_reason_short);
         if (preferLowCrowd && canUseCrowd() && candidate.crowdLevel == StudyRecommendation.CrowdLevel.LOW
-                && StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) return reason + " · 人少反馈优先";
-        if (recommendationMode == StudyRecommendation.Mode.SPREAD) return reason + " · 同等条件分散展示";
+                && StudyRecommendation.freshCrowd(candidate.crowdLevel, candidate.crowdReportedAt, now)) {
+            return L10n.s(R.string.home_reason_with_low_crowd, reason);
+        }
+        if (recommendationMode == StudyRecommendation.Mode.SPREAD) {
+            return L10n.s(R.string.home_reason_with_spread, reason);
+        }
         return reason;
     }
 
@@ -721,9 +784,17 @@ public class HomeFragment extends Fragment {
 
     private int selectedOffset() { return queryNow ? 0 : ClassroomSearch.dayOffset(selectedDate, TimeProvider.now()); }
     private int selectedMinute() { return queryNow ? TimeProvider.minuteOfDay() : queryMinute; }
+    private String dateButtonText() { return L10n.s(R.string.home_suffix_closed, dateLabel()); }
+    private String timeButtonText() {
+        String time = TimeText.hhmm(selectedMinute());
+        return L10n.s(R.string.home_suffix_closed,
+                queryNow ? L10n.s(R.string.home_time_now, time) : time);
+    }
     private String dateLabel() {
         long date = queryNow ? TimeProvider.now() : selectedDate;
-        SimpleDateFormat format = new SimpleDateFormat("M月d日 E", Locale.CHINA); format.setTimeZone(CAMPUS_ZONE);
+        Locale locale = AppLanguage.isEnglish(requireContext()) ? Locale.ENGLISH : Locale.SIMPLIFIED_CHINESE;
+        SimpleDateFormat format = new SimpleDateFormat(L10n.s(R.string.home_date_pattern), locale);
+        format.setTimeZone(CAMPUS_ZONE);
         return format.format(new Date(date));
     }
 

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Category tabs and zone filter -->
+    <string name="booking_category_all">All</string>
+    <string name="booking_category_discussion_room">Discussion room</string>
+    <string name="booking_category_quiet_pod">Quiet pod</string>
+    <string name="booking_category_discussion_area">Discussion area</string>
+    <string name="booking_category_library_seat">Library seat</string>
+
+    <!-- Booking list -->
+    <string name="booking_zone">Zone</string>
+    <string name="booking_now_title">Available now</string>
+    <string name="booking_now_hint">Based on the current time</string>
+    <string name="booking_now_empty_default">Nothing is available right now. See all resources below.</string>
+    <string name="booking_now_empty">No %1$s is available right now. See all resources below.</string>
+    <string name="booking_now_free_until">Free now · until %1$s</string>
+    <string name="booking_now_seats">Seats free now · %1$d/%2$d</string>
+    <string name="booking_now_slots">Bookable now · %1$d slots left</string>
+    <string name="booking_empty">No resources in this zone yet.</string>
+    <string name="booking_library_subtitle">Library · %1$d seats</string>
+    <string name="booking_group_with_space">%1$s · %2$s</string>
+
+    <!-- Availability summaries -->
+    <string name="booking_seats_unknown">Seat status unknown</string>
+    <string name="booking_seats_stat">%1$d/%2$d seats have free time</string>
+    <string name="booking_seats_stat_partial">%1$d/%2$d seats have free time · partially unknown</string>
+    <string name="booking_timetable_free">Free window</string>
+    <string name="booking_timetable_soon">Class soon</string>
+    <string name="booking_timetable_in_class">In class</string>
+    <string name="booking_timetable_unknown">Timetable status unknown</string>
+    <string name="booking_slots_unknown">Booking status unknown</string>
+    <string name="booking_slots_none">No booking slots offered today</string>
+    <string name="booking_slots_stat">%1$d/%2$d time slots free</string>
+
+    <!-- Booking detail -->
+    <string name="booking_detail_loading">Loading resource data…</string>
+    <string name="booking_detail_load_failed">Cannot load resource data. Tap to retry.\n%1$s</string>
+    <string name="booking_detail_group_missing">This booking group no longer exists. Go back and pick another.</string>
+    <string name="booking_detail_meta">%1$s · %2$s\n%3$s</string>
+    <string name="booking_reserve">Go and make a reservation</string>
+    <string name="booking_reserve_unconfigured">Booking link not configured yet</string>
+    <string name="booking_favorite">Favorite</string>
+    <string name="booking_unfavorite">Remove favorite</string>
+    <string name="booking_favorited">Added this space to favorites</string>
+    <string name="booking_unfavorited">Removed this space from favorites</string>
+    <string name="booking_no_resource">No resource data</string>
+    <string name="booking_no_snapshot">No valid booking snapshot for this day, so the status is unknown. Check the official system.</string>
+    <string name="booking_no_slots_day">No booking slots are offered on this day</string>
+    <string name="booking_no_space_link">This resource is not linked to a valid space, so the status is unknown</string>
+    <string name="booking_status_unknown">Status unknown</string>
+    <string name="booking_slot_free">Free</string>
+    <string name="booking_slot_booked">Booked</string>
+    <string name="booking_slot_legend">Green = available · Yellow-green = partly free · Yellow = reserved · Gray = unavailable · Blue-gray = unknown</string>
+    <string name="booking_room_plans">View classroom free windows and self-study plans</string>
+    <string name="booking_timetable_day_unknown">No valid timetable for this day, so the status is unknown</string>
+    <string name="booking_query_time">%1$s %2$s</string>
+    <string name="booking_timetable_msg_in_class">The timetable shows a class in progress</string>
+    <string name="booking_timetable_msg_soon">A class starts within 30 minutes</string>
+    <string name="booking_timetable_msg_free">Currently a free window in the timetable; check on site</string>
+    <string name="booking_lecture_count">%1$s · %2$d classes</string>
+    <string name="booking_timeline_legend">Gray = free window · Blue = class · Hatched = unknown</string>
+    <string name="booking_seats_empty">No seat resources in this zone yet</string>
+    <string name="booking_seat_available">Free</string>
+    <string name="booking_seat_part_free">Partly free</string>
+    <string name="booking_seat_reserved">Booked</string>
+    <string name="booking_seat_unavailable">Unavailable</string>
+    <string name="booking_seat_unknown">Status unknown (no valid snapshot)</string>
+    <string name="booking_seat_description">%1$s · %2$s · %3$s</string>
+
+    <!-- Notes and actions -->
+    <string name="booking_notes_title">Tips from previous visitors</string>
+    <string name="booking_note_add">Leave a note for this space</string>
+</resources>

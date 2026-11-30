@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 分类页签与区域筛选 -->
+    <string name="booking_category_all">全部</string>
+    <string name="booking_category_discussion_room">讨论室</string>
+    <string name="booking_category_quiet_pod">静音仓</string>
+    <string name="booking_category_discussion_area">讨论区</string>
+    <string name="booking_category_library_seat">图书馆座位</string>
+
+    <!-- 可预约列表 -->
+    <string name="booking_zone">区域</string>
+    <string name="booking_now_title">现在可去</string>
+    <string name="booking_now_hint">按当前时间</string>
+    <string name="booking_now_empty_default">此刻没有可立即使用的资源，可查看下方全部资源。</string>
+    <string name="booking_now_empty">此刻没有可立即使用的%1$s，可查看下方全部资源。</string>
+    <string name="booking_now_free_until">现在空闲 · 可用至 %1$s</string>
+    <string name="booking_now_seats">现在有空位 · %1$d/%2$d</string>
+    <string name="booking_now_slots">现在可约 · 剩 %1$d 时段</string>
+    <string name="booking_empty">这个区域暂无资源数据</string>
+    <string name="booking_library_subtitle">图书馆 · 共 %1$d 个座位</string>
+    <string name="booking_group_with_space">%1$s · %2$s</string>
+
+    <!-- 可用状态摘要 -->
+    <string name="booking_seats_unknown">座位状态未知</string>
+    <string name="booking_seats_stat">%1$d/%2$d 个座位有空余时段</string>
+    <string name="booking_seats_stat_partial">%1$d/%2$d 个座位有空余时段 · 部分未知</string>
+    <string name="booking_timetable_free">课表空档</string>
+    <string name="booking_timetable_soon">即将上课</string>
+    <string name="booking_timetable_in_class">上课中</string>
+    <string name="booking_timetable_unknown">课表状态未知</string>
+    <string name="booking_slots_unknown">预约状态未知</string>
+    <string name="booking_slots_none">今天未提供预约时段</string>
+    <string name="booking_slots_stat">%1$d/%2$d 个时段空闲</string>
+
+    <!-- 预约详情 -->
+    <string name="booking_detail_loading">正在加载资源数据…</string>
+    <string name="booking_detail_load_failed">资源数据加载失败，点击重试\n%1$s</string>
+    <string name="booking_detail_group_missing">找不到这个预约分组，请返回列表重选</string>
+    <string name="booking_detail_meta">%1$s · %2$s\n%3$s</string>
+    <string name="booking_reserve">前往预约</string>
+    <string name="booking_reserve_unconfigured">预约入口待配置</string>
+    <string name="booking_favorite">收藏</string>
+    <string name="booking_unfavorite">取消收藏</string>
+    <string name="booking_favorited">已收藏这个空间</string>
+    <string name="booking_unfavorited">已取消收藏</string>
+    <string name="booking_no_resource">暂无资源数据</string>
+    <string name="booking_no_snapshot">这一天没有有效预约快照，状态未知。请以官方系统为准。</string>
+    <string name="booking_no_slots_day">这一天未提供预约时段</string>
+    <string name="booking_no_space_link">这个资源没有有效空间关联，状态未知</string>
+    <string name="booking_status_unknown">状态未知</string>
+    <string name="booking_slot_free">空闲</string>
+    <string name="booking_slot_booked">已预约</string>
+    <string name="booking_slot_legend">绿 = 有空位 · 黄绿 = 部分空闲 · 黄 = 已预约 · 灰 = 不可用 · 蓝灰 = 未知</string>
+    <string name="booking_room_plans">查看教室空档与自习计划</string>
+    <string name="booking_timetable_day_unknown">这一天暂无有效课表，状态未知</string>
+    <string name="booking_query_time">%1$s %2$s</string>
+    <string name="booking_timetable_msg_in_class">课表显示上课中</string>
+    <string name="booking_timetable_msg_soon">30 分钟内即将上课</string>
+    <string name="booking_timetable_msg_free">当前为课表空档，请以现场情况为准</string>
+    <string name="booking_lecture_count">%1$s共 %2$d 节课</string>
+    <string name="booking_timeline_legend">灰 = 课表空档 · 蓝 = 有课 · 斜线 = 未知</string>
+    <string name="booking_seats_empty">这个区域暂无座位资源</string>
+    <string name="booking_seat_available">空闲</string>
+    <string name="booking_seat_part_free">部分时段空闲</string>
+    <string name="booking_seat_reserved">已预约</string>
+    <string name="booking_seat_unavailable">不可用</string>
+    <string name="booking_seat_unknown">状态未知（没有有效快照）</string>
+    <string name="booking_seat_description">%1$s · %2$s · %3$s</string>
+
+    <!-- 纸条与操作 -->
+    <string name="booking_notes_title">前人留下的经验</string>
+    <string name="booking_note_add">给这个空间留张纸条</string>
+</resources>

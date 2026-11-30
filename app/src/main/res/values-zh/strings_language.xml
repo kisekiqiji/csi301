@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_title">语言设置</string>
+    <string name="language_button">语言：%1$s</string>
+    <string name="language_choose">选择语言</string>
+    <string name="language_option_zh">中文</string>
+    <string name="language_option_en">English</string>
+</resources>

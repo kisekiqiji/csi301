@@ -13,7 +13,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/white"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:title="本机账号" />
+        app:title="@string/account_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="浏览无需登录，登录后可规划时间表、发布纸条、反馈现场人数。"
+                android:text="@string/account_intro"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="账号仅用于当前设备，不是学校统一认证。请使用专用密码。"
+                android:text="@string/account_intro_sub"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -57,7 +57,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="登录" />
+                    android:text="@string/account_mode_login" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/account_register_mode"
@@ -65,7 +65,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="注册" />
+                    android:text="@string/account_mode_register" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -74,8 +74,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="账号名"
-                app:helperText="3–24 位字母、数字或下划线，不区分大小写">
+                android:hint="@string/account_username_hint"
+                app:helperText="@string/account_username_helper">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/account_username"
@@ -94,9 +94,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="昵称"
+                android:hint="@string/account_display_hint"
                 android:visibility="gone"
-                app:helperText="1–24 字，用于纸条展示">
+                app:helperText="@string/account_display_helper">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/account_display"
@@ -114,9 +114,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="密码"
+                android:hint="@string/account_password_hint"
                 app:endIconMode="password_toggle"
-                app:helperText="8–64 位，空格也属于密码内容">
+                app:helperText="@string/account_password_helper_register">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/account_password"
@@ -135,7 +135,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="再次输入密码"
+                android:hint="@string/account_confirm_hint"
                 android:visibility="gone"
                 app:endIconMode="password_toggle">
 
@@ -156,7 +156,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:checked="false"
-                android:text="我已阅读并同意使用规则"
+                android:text="@string/account_accept_rules"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -165,7 +165,7 @@
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="查看使用规则" />
+                android:text="@string/account_view_rules" />
 
             <TextView
                 android:id="@+id/account_error"
@@ -182,7 +182,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:layout_marginTop="8dp"
-                android:text="登录"
+                android:text="@string/account_submit_login"
                 app:cornerRadius="14dp" />
         </LinearLayout>
     </ScrollView>

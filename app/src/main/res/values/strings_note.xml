@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Note feed -->
+    <string name="note_scope_all_spaces">Notes across all spaces</string>
+    <string name="note_scope_all_buildings_floor">All buildings · notes on %1$s</string>
+    <string name="note_scope_building">Notes in %1$s</string>
+    <string name="note_scope_building_floor">Notes in %1$s · %2$s</string>
+    <string name="note_all_buildings">All buildings</string>
+    <string name="note_all_floors">All floors</string>
+    <string name="note_building_option">%1$s · %2$s</string>
+    <string name="note_filter_caret">%1$s ▾</string>
+    <string name="note_filter_building_title">Filter notes · building</string>
+    <string name="note_filter_floor_title">Filter notes · floor</string>
+    <string name="note_cancel">Cancel</string>
+    <string name="note_search_hint">Search classroom name, equipment location or note text</string>
+    <string name="note_searching">Searching notes in this scope…</string>
+    <string name="note_loading">Reading notes in this scope…</string>
+    <string name="note_count_cap">Up to the latest 100 notes in this scope</string>
+    <string name="note_count">Showing %1$d · up to the latest 100 in this scope</string>
+    <string name="note_space_load_failed">Cannot load space data. Please retry.</string>
+    <string name="note_empty_short">No notes in this scope yet</string>
+    <string name="note_empty">No notes in this scope yet.\nSwitch building or floor, or pick a specific space to publish one.</string>
+    <string name="note_empty_search">No matching notes.\nTry other keywords, or switch building or floor. Search runs inside the current scope.</string>
+    <string name="note_load_failed">Cannot read notes · tap below to retry</string>
+    <string name="note_retry">Reload</string>
+    <string name="note_publish_from_space">Choose a space and publish a note</string>
+
+    <!-- Publish note -->
+    <string name="note_publish_title">Publish a note</string>
+    <string name="note_category_title">Note type</string>
+    <string name="note_category_lost">Lost and found</string>
+    <string name="note_category_chat">Space chatter</string>
+    <string name="note_category_repair">Equipment repair</string>
+    <string name="note_content_hint">Say something…</string>
+    <string name="note_preview_desc">Preview image</string>
+    <string name="note_add_image">＋ Add images (optional)</string>
+    <string name="note_image_limit">Up to 4 images</string>
+    <string name="note_location_title">Location</string>
+    <string name="note_publish_hint">A specific space is required before publishing; tap the location chip to change it. Equipment notes also link to their space.</string>
+    <string name="note_publish">Publish</string>
+    <string name="note_publishing">Publishing…</string>
+    <string name="note_saving_images">Saving images…</string>
+    <string name="note_content_required">Write the note body</string>
+    <string name="note_content_too_long">The body can be up to 2000 characters</string>
+    <string name="note_category_required">Choose a note type</string>
+    <string name="note_space_required">Choose a specific space first</string>
+    <string name="note_equipment_mismatch">This equipment does not belong to the current space. Choose the location again.</string>
+    <string name="note_image_save_failed">Some images could not be saved. Please pick them again.</string>
+    <string name="note_publish_success">Note published</string>
+    <string name="note_publish_failed">Publish failed: %1$s</string>
+    <string name="note_try_again">Please try again</string>
+    <string name="note_remove_all_images">Remove all images</string>
+    <string name="note_sign_in_required">Sign in to a local account to publish notes</string>
+    <string name="note_space_load_failed_back">Cannot load space data. Go back and retry.</string>
+    <string name="note_original_location_gone">The original location no longer exists. Choose a space again.</string>
+    <string name="note_equipment_invalid">Invalid equipment location. Choose again.</string>
+    <string name="note_choose_building_title">Choose location · building</string>
+    <string name="note_choose_floor_title">Choose location · %1$s</string>
+    <string name="note_no_floors">No floor data for this building</string>
+    <string name="note_choose_space_title">Choose a specific space · %1$s %2$s</string>
+    <string name="note_no_spaces">No spaces available on this floor</string>
+    <string name="note_location_none"># Choose a specific space</string>
+    <string name="note_location_label">#%1$s</string>
+    <string name="note_location_label_equipment">#%1$s · %2$s %3$s</string>
+    <string name="note_images_selected">%1$d selected · tap the image to replace it, tap here to remove</string>
+
+    <!-- Note row -->
+    <string name="note_location_missing_label">Location not recorded</string>
+    <string name="note_location_open">%1$s  ›</string>
+    <string name="note_location_desc_current">%1$s, current space</string>
+    <string name="note_location_desc_open">%1$s, view space details</string>
+    <string name="note_location_desc_unavailable">%1$s, no details available</string>
+    <string name="note_location_unavailable">The original location is no longer available, so details cannot be opened.</string>
+    <string name="note_anonymous">Anonymous student</string>
+    <string name="note_image_desc">Note image</string>
+    <string name="note_image_desc_count">Note image, %1$d in total, tap to view</string>
+    <string name="note_image_index">Image %1$d</string>
+    <string name="note_images_title">Note images</string>
+    <string name="note_close">Close</string>
+
+    <!-- External links -->
+    <string name="note_url_no_entry">No booking entry available</string>
+    <string name="note_url_no_browser">No browser available on this device</string>
+    <string name="note_url_open_failed">Cannot open the booking system</string>
+</resources>

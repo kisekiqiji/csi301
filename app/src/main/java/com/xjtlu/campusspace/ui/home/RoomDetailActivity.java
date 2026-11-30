@@ -10,7 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.LinearLayout;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import com.xjtlu.campusspace.ui.BaseActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -34,6 +34,8 @@ import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
+import com.xjtlu.campusspace.i18n.DataText;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.account.AccountActivity;
 import com.xjtlu.campusspace.ui.planner.PlannerActivity;
@@ -45,7 +47,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-public class RoomDetailActivity extends AppCompatActivity {
+public class RoomDetailActivity extends BaseActivity {
     public static final String EXTRA_SPACE_ID = "space_id";
     public static final String EXTRA_DAY_OFFSET = "day_offset";
     public static final String EXTRA_QUERY_MINUTE = "query_minute";
@@ -103,7 +105,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         for (int id : new int[]{R.id.btn_crowd_low, R.id.btn_crowd_medium, R.id.btn_crowd_high})
             findViewById(id).setOnClickListener(this::reportCrowd);
         findViewById(R.id.btn_crowd_now).setOnClickListener(this::showNowForCrowd);
-        status.setText("正在加载空间数据…");
+        status.setText(L10n.s(R.string.room_status_loading));
         load();
     }
 
@@ -111,20 +113,20 @@ public class RoomDetailActivity extends AppCompatActivity {
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (!repo.isLoaded()) {
-                status.setText("空间数据加载失败，点击重试\n" + repo.getLoadError());
+                status.setText(L10n.s(R.string.room_status_load_failed, repo.getLoadError()));
                 status.setOnClickListener(v -> load()); return;
             }
             status.setOnClickListener(null);
             space = repo.spaceOf(getIntent().getStringExtra(EXTRA_SPACE_ID));
             updateFavoriteIcon();
-            if (space == null) { status.setText("找不到这个空间，请返回列表重选"); return; }
+            if (space == null) { status.setText(L10n.s(R.string.room_status_space_missing)); return; }
             ((MaterialToolbar)findViewById(R.id.toolbar)).setTitle(space.name);
             ((TextView)findViewById(R.id.tv_title)).setText(space.name);
             ((TextView)findViewById(R.id.tv_meta)).setText(SpaceUi.subtitle(space) + "\n" + repo.dataLabel());
             ChipGroup facilities = findViewById(R.id.chips_fac);
             facilities.removeAllViews();
             for (String label : space.facilityList()) {
-                Chip chip = new Chip(this); chip.setText(label); chip.setClickable(false);
+                Chip chip = new Chip(this); chip.setText(DataText.facility(label)); chip.setClickable(false);
                 facilities.addView(chip);
             }
             buildDays(); render();
@@ -149,9 +151,9 @@ public class RoomDetailActivity extends AppCompatActivity {
         if (space == null) return;
         boolean favorite = FavoritesStore.get(this).toggle(space.id);
         item.setIcon(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
-        item.setTitle(favorite ? "取消收藏" : "收藏");
-        Toast.makeText(this, favorite ? "已收藏 " + space.name : "已取消收藏 " + space.name,
-                Toast.LENGTH_SHORT).show();
+        item.setTitle(L10n.s(favorite ? R.string.room_favorite_remove : R.string.room_favorite_add));
+        Toast.makeText(this, L10n.s(favorite ? R.string.room_favorite_added : R.string.room_favorite_removed,
+                space.name), Toast.LENGTH_SHORT).show();
     }
 
     private void updateFavoriteIcon() {
@@ -162,7 +164,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         item.setVisible(space != null);
         boolean favorite = space != null && FavoritesStore.get(this).isFavorite(space.id);
         item.setIcon(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
-        item.setTitle(favorite ? "取消收藏" : "收藏");
+        item.setTitle(L10n.s(favorite ? R.string.room_favorite_remove : R.string.room_favorite_add));
     }
 
     private void buildDays() {
@@ -182,24 +184,28 @@ public class RoomDetailActivity extends AppCompatActivity {
         boolean known = repo.hasSchedule(space.id, dayOffset);
         List<Lecture> lectures = repo.lecturesOn(space.id, dayOffset);
         timeline.setLectures(lectures); timeline.setDataKnown(known); timeline.setShowNowLine(dayOffset == 0);
-        if (!known) status.setText(TimeProvider.dayLabel(dayOffset) + "暂无有效课表，状态未知");
+        if (!known) status.setText(L10n.s(R.string.room_status_no_schedule, TimeProvider.dayLabel(dayOffset)));
         else if (queryMinute >= 0 && queryMinute < 1440) {
             StatusCalculator.State selected = StatusCalculator.of(lectures, queryMinute);
-            status.setText(TimeProvider.dayLabel(dayOffset) + " " + TimeText.hhmm(queryMinute) + " · "
-                    + (selected == StatusCalculator.State.IN_CLASS ? "有课" : selected == StatusCalculator.State.SOON ? "课表空档，30 分钟内有课" : "课表空档")
-                    + " · 当天共 " + lectures.size() + " 节课");
+            int stateLabel = selected == StatusCalculator.State.IN_CLASS ? R.string.room_status_state_in_class
+                    : selected == StatusCalculator.State.SOON ? R.string.room_status_state_soon
+                    : R.string.room_status_state_free;
+            status.setText(L10n.s(R.string.room_status_selected, TimeProvider.dayLabel(dayOffset),
+                    TimeText.hhmm(queryMinute), L10n.s(stateLabel), lectures.size()));
         }
-        else if (dayOffset != 0) status.setText(TimeProvider.dayLabel(dayOffset) + "共 " + lectures.size() + " 节课 · 仅反映课表安排");
+        else if (dayOffset != 0) status.setText(L10n.s(R.string.room_status_lessons,
+                TimeProvider.dayLabel(dayOffset), lectures.size()));
         else {
             int now = TimeProvider.minuteOfDay();
             StatusCalculator.State state = StatusCalculator.of(lectures, now);
             Integer end = StatusCalculator.currentEndMin(lectures, now);
             Lecture next = StatusCalculator.nextLecture(lectures, now);
             if (state == StatusCalculator.State.IN_CLASS && end != null)
-                status.setText("上课中，" + TimeText.hhmm(end) + " 下课（还有 " + (end - now) + " 分钟）");
-            else if (next != null) status.setText((state == StatusCalculator.State.SOON ? "即将上课" : "当前为课表空档")
-                    + " · " + TimeText.hhmm(next.startMin) + " " + next.course);
-            else status.setText("今天余下时间未排课 · 请以现场使用情况为准");
+                status.setText(L10n.s(R.string.room_status_in_class, TimeText.hhmm(end), end - now));
+            else if (next != null) status.setText(L10n.s(R.string.room_status_next,
+                    L10n.s(state == StatusCalculator.State.SOON ? R.string.room_status_soon : R.string.room_status_free),
+                    TimeText.hhmm(next.startMin), next.course));
+            else status.setText(L10n.s(R.string.room_status_rest_free));
         }
         repo.notesOf(Note.T_SPACE, space.id, rows -> {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
@@ -223,7 +229,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         findViewById(R.id.free_windows_retry).setVisibility(View.GONE);
         if (!covered) {
             freeWindowList.removeAllViews(); findViewById(R.id.free_windows_more).setVisibility(View.GONE);
-            freeWindowStatus.setText("这一天暂无有效完整课表，无法确认空闲时段；计划人数未知。");
+            freeWindowStatus.setText(L10n.s(R.string.room_free_windows_no_schedule));
             return;
         }
         renderFreeWindowRows();
@@ -250,39 +256,43 @@ public class RoomDetailActivity extends AppCompatActivity {
 
     private void renderFreeWindowRows() {
         freeWindowList.removeAllViews();
-        SimpleDateFormat format = new SimpleDateFormat("M月d日 E", Locale.CHINA);
+        Locale locale = L10n.locale();
+        SimpleDateFormat format = new SimpleDateFormat(L10n.s(R.string.room_date_pattern), locale);
         format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
         String day = format.format(new Date(freeWindowDayStart));
-        if (freeWindows.isEmpty()) freeWindowStatus.setText(day + " · 所选时间之后暂无可确认的课表空档。");
-        else if (planCountsFailed) freeWindowStatus.setText(day + " · 课表空档已列出，本机计划读取失败，人数未知。");
-        else if (!planCountsReady) freeWindowStatus.setText(day + " · 正在读取这些空档的本机自习计划…");
-        else freeWindowStatus.setText(day + " · 从 " + minuteLabel(freeWindowFrom) + " 起，共 " + freeWindows.size()
-                + " 个课表空档" + (dayOffset < 0 ? "（历史时段仅供查看）" : ""));
+        if (freeWindows.isEmpty()) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_none, day));
+        else if (planCountsFailed) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_plans_failed, day));
+        else if (!planCountsReady) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_plans_loading, day));
+        else freeWindowStatus.setText(L10n.s(
+                dayOffset < 0 ? R.string.room_free_windows_summary_history : R.string.room_free_windows_summary,
+                day, minuteLabel(freeWindowFrom), freeWindows.size()));
         int shown = windowsExpanded ? freeWindows.size() : Math.min(3, freeWindows.size());
         for (int i = 0; i < shown; i++) {
             FreeWindows.Window window = freeWindows.get(i);
             View row = getLayoutInflater().inflate(R.layout.item_free_window, freeWindowList, false);
-            ((TextView) row.findViewById(R.id.free_window_time)).setText(minuteLabel(window.startMin) + "—"
-                    + minuteLabel(window.endMin) + " · " + (window.endMin - window.startMin) + " 分钟");
+            ((TextView) row.findViewById(R.id.free_window_time)).setText(L10n.s(R.string.room_window_time,
+                    minuteLabel(window.startMin), minuteLabel(window.endMin), window.endMin - window.startMin));
             long start = freeWindowDayStart + window.startMin * 60_000L;
             long end = freeWindowDayStart + window.endMin * 60_000L;
             TextView people = row.findViewById(R.id.free_window_people);
-            if (planCountsFailed) people.setText("本机计划人数未知");
-            else if (!planCountsReady) people.setText("本机计划：正在读取…");
+            if (planCountsFailed) people.setText(L10n.s(R.string.room_window_people_unknown));
+            else if (!planCountsReady) people.setText(L10n.s(R.string.room_window_people_loading));
             else {
                 int count = PlanningIntervals.countStudyPeople(studyPlans, space.id, start, end);
-                people.setText(count == 0 ? "本机暂无自习计划" : "本机计划：" + count + " 人（与此时段重叠）");
+                people.setText(count == 0 ? L10n.s(R.string.room_window_people_none)
+                        : L10n.s(R.string.room_window_people_count, count));
             }
             MaterialButton button = row.findViewById(R.id.free_window_plan);
             button.setTag(new WindowAction(space.id, start, end));
             boolean ended = end <= TimeProvider.now();
-            button.setEnabled(!ended); if (ended) button.setText("时段已结束");
+            button.setEnabled(!ended); if (ended) button.setText(L10n.s(R.string.room_window_ended));
             button.setOnClickListener(this::planInWindow);
             freeWindowList.addView(row);
         }
         MaterialButton more = findViewById(R.id.free_windows_more);
         more.setVisibility(freeWindows.size() > 3 ? View.VISIBLE : View.GONE);
-        more.setText(windowsExpanded ? "收起其他空档" : "查看其余 " + (freeWindows.size() - shown) + " 个空档");
+        more.setText(windowsExpanded ? L10n.s(R.string.room_free_windows_collapse)
+                : L10n.s(R.string.room_free_windows_more, freeWindows.size() - shown));
         findViewById(R.id.free_windows_retry).setVisibility(planCountsFailed ? View.VISIBLE : View.GONE);
     }
 
@@ -295,7 +305,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         long nextMinute = now % 60_000L == 0 ? now : now + 60_000L - now % 60_000L;
         long start = Math.max(action.startsAt, nextMinute), end = Math.min(action.endsAt, start + 120 * 60_000L);
         if (end <= start) {
-            Toast.makeText(this, "此空档已结束，请重新选择", Toast.LENGTH_SHORT).show(); load(); return;
+            Toast.makeText(this, L10n.s(R.string.room_window_ended_toast), Toast.LENGTH_SHORT).show(); load(); return;
         }
         startActivity(PlannerActivity.createIntent(this, action.spaceId, start, end));
     }
@@ -328,7 +338,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         findViewById(R.id.crowd_actions).setVisibility(now ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_crowd_now).setVisibility(!now && !TimeProvider.isFake() ? View.VISIBLE : View.GONE);
         if (!now) {
-            text.setText(TimeProvider.isFake() ? "演示时间不显示真实现场反馈" : "所选时间的现场人数未知；当前反馈不能预测未来人数");
+            text.setText(L10n.s(TimeProvider.isFake() ? R.string.room_crowd_fake : R.string.room_crowd_not_now));
             return;
         }
         final String requestedSpace = space.id;
@@ -341,11 +351,15 @@ public class RoomDetailActivity extends AppCompatActivity {
                 if (requestedSpace.equals(row.spaceId) && age >= 0 && age < CrowdStore.TTL_MILLIS
                         && (latest == null || row.createdAt > latest.createdAt)) latest = row;
             }
-            if (latest == null) text.setText("现场人数未知 · 暂无 30 分钟内的本机反馈");
+            if (latest == null) text.setText(L10n.s(R.string.room_crowd_none));
             else {
                 long minutes = Math.max(0, (realNow - latest.createdAt) / 60_000L);
-                String label = "LOW".equals(latest.level) ? "人少" : "MEDIUM".equals(latest.level) ? "适中" : "较拥挤";
-                text.setText("本机反馈：" + label + " · " + (minutes == 0 ? "刚刚" : minutes + " 分钟前"));
+                String label = L10n.s("LOW".equals(latest.level) ? R.string.room_crowd_low
+                        : "MEDIUM".equals(latest.level) ? R.string.room_crowd_medium
+                        : R.string.room_crowd_high);
+                String when = minutes == 0 ? L10n.s(R.string.room_crowd_just_now)
+                        : L10n.s(R.string.room_crowd_minutes_ago, (int) minutes);
+                text.setText(L10n.s(R.string.room_crowd_report, label, when));
             }
             refreshHandler.removeCallbacks(crowdTicker);
             long untilExpiry = latest == null ? 60_000L : latest.createdAt + CrowdStore.TTL_MILLIS - System.currentTimeMillis();
@@ -358,7 +372,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         LocalAuth.get(this).ensureLoaded(() -> {
             if (!foreground || space == null || !showingNow() || reporting) return;
             if (LocalAuth.get(this).currentUser() == null) {
-                Toast.makeText(this, "登录本机账号后，可反馈当前现场人数", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, L10n.s(R.string.room_crowd_login_required), Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(this, AccountActivity.class));
                 return;
             }
@@ -367,7 +381,7 @@ public class RoomDetailActivity extends AppCompatActivity {
                 @Override public void onSuccess(Rows.CrowdReport value) {
                     if (isFinishing() || isDestroyed()) return;
                     setReporting(false); refreshCrowd();
-                    Toast.makeText(RoomDetailActivity.this, "已保存本机反馈，30 分钟后自动失效", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(RoomDetailActivity.this, L10n.s(R.string.room_crowd_saved), Toast.LENGTH_SHORT).show();
                 }
                 @Override public void onError(String message) {
                     if (isFinishing() || isDestroyed()) return;

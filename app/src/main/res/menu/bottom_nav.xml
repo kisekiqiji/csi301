@@ -3,17 +3,17 @@
     <item
         android:id="@+id/tab_home"
         android:icon="@drawable/ic_home"
-        android:title="教学楼" />
+        android:title="@string/main_tab_home" />
     <item
         android:id="@+id/tab_booking"
         android:icon="@drawable/ic_booking"
-        android:title="可预约" />
+        android:title="@string/main_tab_booking" />
     <item
         android:id="@+id/tab_facility"
         android:icon="@drawable/ic_facility"
-        android:title="公共设备" />
+        android:title="@string/main_tab_facility" />
     <item
         android:id="@+id/tab_profile"
         android:icon="@drawable/ic_profile"
-        android:title="我的" />
+        android:title="@string/main_tab_profile" />
 </menu>

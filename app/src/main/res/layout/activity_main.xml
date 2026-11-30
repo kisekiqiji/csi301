@@ -14,7 +14,7 @@
         android:background="#FFF3DB"
         android:paddingHorizontal="14dp"
         android:paddingVertical="6dp"
-        android:text="正在加载校园空间数据…"
+        android:text="@string/main_loading_data"
         android:textColor="#765A23"
         android:textSize="11sp" />
 

@@ -26,6 +26,8 @@ import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.AppLanguage;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.demo.DemoConsoleActivity;
 import com.xjtlu.campusspace.ui.planner.PlannerActivity;
 import java.text.SimpleDateFormat;
@@ -61,7 +63,7 @@ public class ProfileFragment extends Fragment {
             busy = true;
             auth.updateDisplayName(displayName, new LocalAuth.Callback<Rows.User>() {
                 @Override public void onSuccess(Rows.User user) {
-                    busy = false; completion.setValue(new Outcome(true, "昵称已更新"));
+                    busy = false; completion.setValue(new Outcome(true, L10n.s(R.string.profile_rename_done)));
                 }
                 @Override public void onError(String error) {
                     busy = false; completion.setValue(new Outcome(false, error));
@@ -71,7 +73,7 @@ public class ProfileFragment extends Fragment {
         void logout(LocalAuth auth) {
             if (busy) return;
             busy = true;
-            auth.logout(() -> { busy = false; completion.setValue(new Outcome(true, "已退出本机账号")); });
+            auth.logout(() -> { busy = false; completion.setValue(new Outcome(true, L10n.s(R.string.profile_logout_done))); });
         }
     }
 
@@ -97,6 +99,7 @@ public class ProfileFragment extends Fragment {
         view.findViewById(R.id.profile_demo).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DemoConsoleActivity.class)));
         view.findViewById(R.id.profile_planner).setOnClickListener(this::openPlanner);
+        view.findViewById(R.id.profile_language).setOnClickListener(this::chooseLanguage);
         view.findViewById(R.id.profile_edit_name).setOnClickListener(v -> editName());
         view.findViewById(R.id.profile_logout).setOnClickListener(v -> {
             if (state.busy) return;
@@ -107,7 +110,8 @@ public class ProfileFragment extends Fragment {
             state.completion.setValue(null);
             if (!isAdded() || getView() == null) return;
             updateBusy();
-            Toast.makeText(requireContext(), result.message == null ? "操作失败，请重试" : result.message,
+            Toast.makeText(requireContext(),
+                    result.message == null ? L10n.s(R.string.profile_action_failed) : result.message,
                     Toast.LENGTH_SHORT).show();
             if (result.success) refresh();
             else {
@@ -124,35 +128,70 @@ public class ProfileFragment extends Fragment {
         super.onHiddenChanged(hidden); if (!hidden) refresh();
     }
 
+    /** 语言只在个人主页切换；选完立刻重建界面，所有页面同时生效。 */
+    private void chooseLanguage(View ignored) {
+        final String[] codes = {AppLanguage.ZH, AppLanguage.EN};
+        final String current = AppLanguage.current(requireContext());
+        final int checked = AppLanguage.EN.equals(current) ? 1 : 0;
+        final String[] labels = {
+                L10n.s(R.string.language_option_zh), L10n.s(R.string.language_option_en)};
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.language_choose)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    String selected = codes[which];
+                    if (selected.equals(AppLanguage.current(requireContext()))) return;
+                    AppLanguage.set(requireContext(), selected);
+                    // 房间名、设备名等数据文案在装配 Catalog 时按语言投影，所以换语言要重新装配一次。
+                    Repo.get(requireContext()).reload(() -> {
+                        if (!isAdded() || getActivity() == null) return;
+                        requireActivity().recreate();
+                    });
+                })
+                .setNegativeButton(R.string.profile_rename_cancel, null)
+                .show();
+    }
+
+    private void updateLanguageButton() {
+        View view = getView();
+        if (view == null) return;
+        String name = AppLanguage.isEnglish(requireContext())
+                ? L10n.s(R.string.language_option_en) : L10n.s(R.string.language_option_zh);
+        ((TextView) view.findViewById(R.id.profile_language))
+                .setText(L10n.s(R.string.language_button, name));
+    }
+
     private void refresh() {
         if (auth == null || getView() == null || !isAdded()) return;
+        updateLanguageButton();
         ((TextView) getView().findViewById(R.id.profile_favorites))
-                .setText("我的收藏 · " + FavoritesStore.get(requireContext()).count());
+                .setText(L10n.s(R.string.profile_favorites_count, FavoritesStore.get(requireContext()).count()));
         final int request = ++generation;
         auth.ensureLoaded(() -> {
             if (!active(request)) return;
             Rows.User user = auth.currentUser();
             bindUser(user);
             if (user == null) return;
-            count.setText("已发布纸条：正在读取…");
-            status.setText("正在读取我的纸条…"); status.setTextColor(0xFF6B7280);
+            count.setText(R.string.profile_note_count_loading);
+            status.setText(R.string.profile_status_reading_notes);
+            status.setTextColor(0xFF6B7280);
             status.setVisibility(View.VISIBLE); status.setOnClickListener(null);
             repo.ensureLoaded(() -> {
                 if (!sameUser(request, user.id)) return;
                 if (!repo.isLoaded()) {
-                    status.setText("暂时无法读取纸条，点击重试");
-                    count.setText("已发布纸条：暂时无法读取");
+                    status.setText(R.string.profile_status_notes_failed);
+                    count.setText(R.string.profile_note_count_unavailable);
                     status.setOnClickListener(v -> refresh()); return;
                 }
                 repo.myNotes(rows -> {
                     if (!sameUser(request, user.id)) return;
                     notes.setItems(rows);
-                    status.setText(rows.isEmpty() ? "你还没有发布纸条。可以从具体空间或设备页面发布。" : "这里只显示当前本机账号发布的纸条。");
+                    status.setText(rows.isEmpty()
+                            ? R.string.profile_status_no_notes : R.string.profile_status_only_mine);
                     status.setVisibility(View.VISIBLE);
                 });
-                repo.noteCountForCurrentUser(total -> {
-                    if (sameUser(request, user.id)) count.setText("已发布纸条：" + total + " 条");
-                });
+                repo.noteCountForCurrentUser(total ->
+                        { if (sameUser(request, user.id)) count.setText(L10n.s(R.string.profile_note_count, total)); });
             });
         });
     }
@@ -169,15 +208,16 @@ public class ProfileFragment extends Fragment {
         status.setOnClickListener(null);
         status.setTextColor(0xFF6B7280);
         if (!signedIn) {
-            status.setText("无需提供学号、手机号或邮箱。注册时需要阅读并同意使用规则。");
+            status.setText(R.string.profile_status_guest);
             status.setVisibility(View.VISIBLE); return;
         }
         ((TextView)view.findViewById(R.id.profile_display_name)).setText(user.displayName);
-        ((TextView)view.findViewById(R.id.profile_username)).setText("账号名：" + user.username);
+        ((TextView)view.findViewById(R.id.profile_username))
+                .setText(L10n.s(R.string.profile_username, user.username));
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA);
         format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
-        ((TextView)view.findViewById(R.id.profile_created)).setText("注册时间："
-                + (user.createdAt > 0 ? format.format(new Date(user.createdAt)) : "未记录"));
+        ((TextView)view.findViewById(R.id.profile_created)).setText(L10n.s(R.string.profile_created,
+                user.createdAt > 0 ? format.format(new Date(user.createdAt)) : L10n.s(R.string.profile_created_unknown)));
         updateBusy();
     }
 
@@ -186,7 +226,8 @@ public class ProfileFragment extends Fragment {
         if (view == null || state == null) return;
         view.findViewById(R.id.profile_edit_name).setEnabled(!state.busy);
         view.findViewById(R.id.profile_logout).setEnabled(!state.busy);
-        ((TextView)view.findViewById(R.id.profile_edit_name)).setText(state.busy ? "正在处理…" : "修改昵称");
+        ((TextView)view.findViewById(R.id.profile_edit_name))
+                .setText(state.busy ? R.string.profile_working : R.string.profile_edit_name);
     }
 
     private void editName() {
@@ -196,13 +237,15 @@ public class ProfileFragment extends Fragment {
         EditText input = inputView.findViewById(R.id.profile_name_input);
         TextInputLayout wrapper = inputView.findViewById(R.id.profile_name_wrap);
         input.setText(user.displayName); input.setSelection(input.length());
-        nameDialog = new AlertDialog.Builder(requireContext()).setTitle("修改昵称").setView(inputView)
-                .setPositiveButton("保存", null).setNegativeButton("取消", null).create();
+        nameDialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.profile_rename_title).setView(inputView)
+                .setPositiveButton(R.string.profile_rename_save, null)
+                .setNegativeButton(R.string.profile_rename_cancel, null).create();
         nameDialog.setOnDismissListener(dialog -> nameDialog = null);
         nameDialog.setOnShowListener(dialog -> nameDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = input.getText() == null ? "" : input.getText().toString().trim();
             if (name.isEmpty() || name.codePointCount(0, name.length()) > 24) {
-                wrapper.setError("昵称需为 1–24 字"); return;
+                wrapper.setError(L10n.s(R.string.profile_rename_error)); return;
             }
             if (state.busy) return;
             state.rename(auth, name); updateBusy();

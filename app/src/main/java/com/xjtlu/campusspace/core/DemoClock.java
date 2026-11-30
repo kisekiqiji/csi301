@@ -3,6 +3,8 @@ package com.xjtlu.campusspace.core;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.xjtlu.campusspace.i18n.L10n;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -41,7 +43,9 @@ public final class DemoClock {
 
     /** 演示时间可读文本，例如 "11月24日 周二 10:30"。 */
     public static String label(long timestamp) {
-        SimpleDateFormat format = new SimpleDateFormat("M月d日 E HH:mm", Locale.CHINA);
+        Locale locale = L10n.locale();
+        String pattern = L10n.isEnglish() ? "MMM d, EEE HH:mm" : "M月d日 E HH:mm";
+        SimpleDateFormat format = new SimpleDateFormat(pattern, locale);
         format.setTimeZone(CAMPUS_ZONE);
         return format.format(new Date(timestamp));
     }

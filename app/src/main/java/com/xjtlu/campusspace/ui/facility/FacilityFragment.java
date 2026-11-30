@@ -24,13 +24,18 @@ import com.xjtlu.campusspace.data.entity.Facility;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
+import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import java.util.ArrayList;
 import java.util.List;
 
 /** The equipment tab also links to public spaces stored in spaces. */
 public class FacilityFragment extends Fragment {
+    /** 数据库里的设备类型值：只参与筛选和比较，不能换成资源。 */
     private static final String[] LABELS = {"饮水机", "打印机", "公共休息处", "开放座位区"};
+    /** 与 {@link #LABELS} 一一对应的显示文案。 */
+    private static final int[] LABELS_RES = {R.string.facility_type_drinking, R.string.facility_type_printer,
+            R.string.facility_type_rest, R.string.facility_type_open_seating};
     private Repo repo;
     private String building, floorCode;
     private int typeIndex;
@@ -128,24 +133,27 @@ public class FacilityFragment extends Fragment {
     }
     private void refresh() {
         if (repo == null || getView() == null || !repo.isLoaded()) return;
+        String typeLabel = L10n.s(LABELS_RES[typeIndex]);
         List<FacilityAdapter.Item> items = new ArrayList<>();
         if (floorCode != null) {
             if (typeIndex < 2) {
                 for (Facility f : repo.facilities()) {
                     if (building.equals(f.building) && floorCode.equals(f.floorCode) && LABELS[typeIndex].equals(f.type))
-                        items.add(new FacilityAdapter.Item(f.type, f.locationText, f.spaceId, f.id));
+                        items.add(new FacilityAdapter.Item(typeLabel, f.locationText, f.spaceId, f.id));
                 }
             } else {
                 String type = typeIndex == 2 ? "PUBLIC_REST" : "OPEN_SEATING";
                 for (Space s : repo.publicSpacesOf(building)) {
                     if (floorCode.equals(s.floorCode) && type.equals(s.type))
-                        items.add(new FacilityAdapter.Item(LABELS[typeIndex], s.name + " · " + s.locationHint, s.id, null));
+                        items.add(new FacilityAdapter.Item(typeLabel, s.name + " · " + s.locationHint, s.id, null));
                 }
             }
         }
         adapter.setItems(items);
-        count.setText((building == null ? "" : building) + " " + (floorCode == null ? "暂无楼层数据" : floorCode)
-                + " · " + LABELS[typeIndex] + " " + items.size() + " 处");
+        count.setText(L10n.s(items.size() == 1 ? R.string.facility_count_one : R.string.facility_count_many,
+                building == null ? "" : building,
+                floorCode == null ? L10n.s(R.string.facility_no_floor_data) : floorCode,
+                typeLabel, items.size()));
         repo.latestNotes(100, rows -> {
             if (!isAdded() || getView() == null) return;
             List<Note> filtered = new ArrayList<>();
@@ -166,20 +174,29 @@ public class FacilityFragment extends Fragment {
             return;
         }
         new AlertDialog.Builder(requireContext()).setTitle(item.title + " · " + item.location)
-                .setItems(new String[]{"查看设备纸条", "发布设备纸条", "查看所在空间"}, (dialog, which) -> {
+                .setItems(new String[]{L10n.s(R.string.facility_note_view), L10n.s(R.string.facility_note_publish),
+                        L10n.s(R.string.facility_open_space)}, (dialog, which) -> {
                     if (which == 1) SpaceUi.publish(requireContext(), item.spaceId, item.equipmentId);
                     else if (which == 2 && space != null) SpaceUi.open(requireContext(), space);
                     else if (which == 0) repo.notesOf(Note.T_FACILITY, item.equipmentId, rows -> {
                         if (!isAdded() || getView() == null) return;
                         StringBuilder text = new StringBuilder();
-                        for (Note note : rows) text.append(note.nickname).append(" · ").append(note.category)
+                        for (Note note : rows) text.append(note.nickname).append(" · ").append(categoryLabel(note.category))
                                 .append("\n").append(note.content).append("\n\n");
-                        new AlertDialog.Builder(requireContext()).setTitle("设备纸条")
-                                .setMessage(text.length() == 0 ? "这里还没有纸条" : text.toString())
-                                .setPositiveButton("发布纸条", (d, w) -> SpaceUi.publish(requireContext(), item.spaceId, item.equipmentId))
-                                .setNegativeButton("关闭", null).show();
+                        new AlertDialog.Builder(requireContext()).setTitle(R.string.facility_notes_dialog_title)
+                                .setMessage(text.length() == 0 ? L10n.s(R.string.facility_notes_empty) : text.toString())
+                                .setPositiveButton(R.string.facility_publish_note, (d, w) -> SpaceUi.publish(requireContext(), item.spaceId, item.equipmentId))
+                                .setNegativeButton(R.string.facility_close, null).show();
                     });
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(R.string.facility_cancel, null).show();
+    }
+
+    /** 纸条分类存的是中文原值；只在显示时换成当前语言，比较和写库仍用原值。 */
+    private String categoryLabel(String category) {
+        if (Note.C_REPAIR.equals(category)) return L10n.s(R.string.facility_category_repair);
+        if (Note.C_LOST.equals(category)) return L10n.s(R.string.facility_category_lost);
+        if (Note.C_CHAT.equals(category)) return L10n.s(R.string.facility_category_chat);
+        return category == null ? "" : category;
     }
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density); }
 }
