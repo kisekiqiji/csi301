@@ -20,6 +20,8 @@ public final class TimeText {
         return hhmm(startMin) + "-" + hhmm(endMin);
     }
 
+    public static String duration(int minutes) { return DurationText.format(minutes, L10n.isEnglish()); }
+
     /** 相对时间："35 分钟前" / "3 小时前" / "2 天前" */
     public static String ago(long createdAt) {
         long diff = TimeProvider.now() - createdAt;
