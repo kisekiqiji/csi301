@@ -41,14 +41,14 @@
     <string name="room_legend">灰 = 课表空档　蓝 = 有课　斜线 = 未知　红线 = 现在</string>
 
     <string name="room_free_windows_title">空闲时段 · 自习计划</string>
-    <string name="room_free_windows_desc">按08:00—24:00课表列出空档。人数统计与该空档重叠的本机自习计划账号，不代表同时到场，也不跨设备同步。</string>
+    <string name="room_free_windows_desc">选择空闲时段，安排自习。</string>
     <string name="room_free_windows_loading">正在读取空闲时段…</string>
     <string name="room_free_windows_no_schedule">这一天暂无有效完整课表，无法确认空闲时段；计划人数未知。</string>
     <string name="room_free_windows_none">%1$s · 所选时间之后暂无可确认的课表空档。</string>
-    <string name="room_free_windows_plans_failed">%1$s · 课表空档已列出，本机计划读取失败，人数未知。</string>
-    <string name="room_free_windows_plans_loading">%1$s · 正在读取这些空档的本机自习计划…</string>
+    <string name="room_free_windows_plans_failed">%1$s · 自习计划暂不可用</string>
+    <string name="room_free_windows_plans_loading">%1$s · 加载自习计划…</string>
     <string name="room_free_windows_summary">%1$s · 从 %2$s 起，共 %3$d 个课表空档</string>
-    <string name="room_free_windows_summary_history">%1$s · 从 %2$s 起，共 %3$d 个课表空档（历史时段仅供查看）</string>
+    <string name="room_free_windows_summary_history">%1$s · %3$d 个空闲时段</string>
     <string name="room_free_windows_show_more">查看其他空档</string>
     <string name="room_free_windows_collapse">收起其他空档</string>
     <string name="room_free_windows_more">查看其余 %1$d 个空档</string>
@@ -58,8 +58,8 @@
     <string name="room_window_time">%1$s—%2$s · %3$d 分钟</string>
     <string name="room_window_people_unknown">本机计划人数未知</string>
     <string name="room_window_people_loading">本机计划：正在读取…</string>
-    <string name="room_window_people_none">本机暂无自习计划</string>
-    <string name="room_window_people_count">本机计划：%1$d 人（与此时段重叠）</string>
+    <string name="room_window_people_none">本机 0 人计划自习</string>
+    <string name="room_window_people_count">本机 %1$d 人计划自习</string>
     <string name="room_window_plan">安排在这里自习</string>
     <string name="room_window_ended">时段已结束</string>
     <string name="room_window_ended_toast">此空档已结束，请重新选择</string>

@@ -1,70 +1,29 @@
 package com.xjtlu.campusspace.data;
-
 import android.content.Context;
 import android.content.SharedPreferences;
-
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.Set;
-
-/**
- * 本机收藏。收藏只是个人标记，不参与课表/预约状态计算，
- * 因此用 SharedPreferences 保存，避免额外升级 Room 结构。
- */
+import com.xjtlu.campusspace.data.store.Rows;
+import java.util.*;
+/** Legacy guest favourites and each registered local account use separate scopes. */
 public final class FavoritesStore {
-    private static final String PREFS = "favorites";
-    private static final String KEY_SPACES = "space_ids";
-
-    private static volatile FavoritesStore instance;
-    private final SharedPreferences prefs;
-
-    private FavoritesStore(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    public static FavoritesStore get(Context context) {
-        if (instance == null) {
-            synchronized (FavoritesStore.class) {
-                if (instance == null) instance = new FavoritesStore(context);
-            }
-        }
-        return instance;
-    }
-
-    public synchronized Set<String> ids() {
-        return new LinkedHashSet<>(prefs.getStringSet(KEY_SPACES, Collections.emptySet()));
-    }
-
-    public synchronized boolean isFavorite(String spaceId) {
-        return spaceId != null && ids().contains(spaceId);
-    }
-
-    public synchronized int count() {
-        return ids().size();
-    }
-
-    public synchronized boolean toggle(String spaceId) {
-        Set<String> next = ids();
-        boolean favorite;
-        if (!next.remove(spaceId)) {
-            next.add(spaceId);
-            favorite = true;
-        } else {
-            favorite = false;
-        }
-        save(next);
-        return favorite;
-    }
-
-    public synchronized void set(String spaceId, boolean favorite) {
-        if (spaceId == null) return;
-        Set<String> next = ids();
-        if (favorite) next.add(spaceId); else next.remove(spaceId);
-        save(next);
-    }
-
-    private void save(Set<String> ids) {
-        prefs.edit().putStringSet(KEY_SPACES, new HashSet<>(ids)).apply();
-    }
+ private static final String GUEST="space_ids",PREFIX="account_spaces:";
+ private static volatile FavoritesStore instance;
+ private final SharedPreferences prefs;private final java.util.function.Supplier<String> owner;
+ private FavoritesStore(Context c){Context app=c.getApplicationContext();prefs=app.getSharedPreferences("favorites",Context.MODE_PRIVATE);LocalAuth auth=LocalAuth.get(app);owner=()->{Rows.User u=auth.currentUser();return u==null?null:u.id;};}
+ public static FavoritesStore get(Context c){if(instance==null)synchronized(FavoritesStore.class){if(instance==null)instance=new FavoritesStore(c);}return instance;}
+ FavoritesStore(SharedPreferences prefs,java.util.function.Supplier<String> owner){this.prefs=prefs;this.owner=owner;}
+ private String actorKey(){String id=owner.get();return id==null||id.isEmpty()?GUEST:PREFIX+id;}
+ private Set<String> read(String key){return new LinkedHashSet<>(prefs.getStringSet(key,Collections.emptySet()));}
+ public synchronized Set<String> ids(){return read(actorKey());}
+ public synchronized boolean isFavorite(String id){return id!=null&&read(actorKey()).contains(id);}
+ public synchronized int count(){return read(actorKey()).size();}
+ public synchronized boolean toggle(String id){
+  if(id==null||id.isEmpty())return false;String key=actorKey();Set<String> next=read(key);boolean on=!next.remove(id);if(on)next.add(id);save(key,next);return on;
+ }
+ public synchronized void set(String id,boolean on){if(id==null||id.isEmpty())return;String key=actorKey();Set<String> next=read(key);if(on)next.add(id);else next.remove(id);save(key,next);}
+ public synchronized int peopleCount(String id){
+  if(id==null||id.isEmpty())return 0;int count=0;
+  for(Map.Entry<String,?> row:prefs.getAll().entrySet())if(row.getKey().startsWith(PREFIX)&&row.getKey().length()>PREFIX.length()&&row.getValue() instanceof Set&&((Set<?>)row.getValue()).contains(id))count++;
+  return count;
+ }
+ private void save(String key,Set<String> ids){prefs.edit().putStringSet(key,new HashSet<>(ids)).apply();}
 }

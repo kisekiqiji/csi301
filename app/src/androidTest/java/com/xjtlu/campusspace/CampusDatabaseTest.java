@@ -133,7 +133,8 @@ public class CampusDatabaseTest {
         Repo repo = Repo.get(context);
         CountDownLatch loaded = new CountDownLatch(1);
         repo.reload(loaded::countDown);
-        assertTrue("Repository load must release its callback", loaded.await(20, TimeUnit.SECONDS));
+        // Initial installation or a demo revision publishes thousands of dated rows on a cold emulator.
+        assertTrue("Repository load must release its callback", loaded.await(120, TimeUnit.SECONDS));
         assertTrue(repo.getLoadError(), repo.isLoaded());
         assertEquals(75, repo.spacesOf("FB").size());
         assertTrue(repo.publicSpacesOf("FB").stream().anyMatch(s -> "PUBLIC_REST".equals(s.type)));

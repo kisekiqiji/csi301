@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="flow_building">Choose a building</string>
+ <string name="flow_type">Choose a space type</string>
+ <string name="flow_status">Choose availability</string>
+ <string name="flow_time">Query time</string>
+ <string name="flow_free">Free at query time</string>
+ <string name="flow_soon_free">Becomes free within 2 hours</string>
+ <string name="flow_long_free">Free for more than 2 hours</string>
+ <string name="flow_all">All statuses</string>
+ <string name="flow_date">Date</string>
+ <string name="flow_now">Now</string>
+ <string name="flow_tomorrow">Tomorrow</string>
+ <string name="flow_after_tomorrow">Day after tomorrow</string>
+ <string name="flow_reset">Reset to now</string>
+ <string name="flow_back">Back</string>
+ <string name="flow_results">Show spaces</string>
+ <string name="flow_choose">Choose building and query conditions</string>
+ <string name="flow_options">More filters</string>
+ <string name="flow_empty">No matching spaces. Try another building or time.</string>
+ <string name="flow_count">%1$d spaces</string>
+ <string name="flow_free_now">Free now</string>
+ <string name="flow_busy_now">Unavailable now</string>
+ <string name="flow_free_at">Free at selected time</string>
+ <string name="flow_busy_at">Unavailable at selected time</string>
+ <string name="flow_unknown">Status unknown</string>
+ <string name="flow_free_range">Free %1$s—%2$s</string>
+ <string name="flow_next_range">Next free %1$s—%2$s</string>
+ <string name="flow_people">Favourited by %1$d local accounts</string>
+ <string name="flow_duration">Minimum study duration</string>
+ <string name="flow_sort">Sort order</string>
+ <string name="flow_capacity">Minimum capacity</string>
+ <string name="flow_facilities">Facilities</string>
+ <string name="flow_floor">Floor</string>
+ <string name="flow_shuffle">Refresh suggestions</string>
+ <string name="flow_clear">Clear extra filters</string>
+ <string name="flow_help">About this query</string>
+ <string name="flow_help_text">Availability uses timetable gaps, not guaranteed access or empty seats. Missing or expired data remains unknown. Favourites and study intentions are counted on this device only. Legacy shared favourites stay with the guest profile; signed-in accounts have separate favourites.</string>
+ <string name="flow_any">Any</string>
+ <string name="flow_duration_value">%1$s minimum</string>
+ <string name="flow_query_count">%1$d spaces · %2$s</string>
+ <string name="flow_detail_busy">In class until %1$s (%2$s remaining)</string>
+ <string name="flow_window_time">%1$s—%2$s · %3$s</string>
+ <string name="flow_coverage_unknown">%1$d timetables unknown</string>
+</resources>

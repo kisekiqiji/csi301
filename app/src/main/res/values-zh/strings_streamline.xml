@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="flow_building">选择楼栋</string>
+ <string name="flow_type">选择空间类型</string>
+ <string name="flow_status">选择教室状态</string>
+ <string name="flow_time">查询时间</string>
+ <string name="flow_free">空闲中</string>
+ <string name="flow_soon_free">2小时内空闲</string>
+ <string name="flow_long_free">较长空闲（超过2小时）</string>
+ <string name="flow_all">全部状态</string>
+ <string name="flow_date">日期</string>
+ <string name="flow_now">当前时间</string>
+ <string name="flow_tomorrow">明天</string>
+ <string name="flow_after_tomorrow">后天</string>
+ <string name="flow_reset">重置为当前时间</string>
+ <string name="flow_back">返回上一步</string>
+ <string name="flow_results">查看空间</string>
+ <string name="flow_choose">选择楼栋与查询条件</string>
+ <string name="flow_options">更多筛选</string>
+ <string name="flow_empty">暂无符合条件的空间，试试其他楼栋或时间。</string>
+ <string name="flow_count">%1$d 处空间</string>
+ <string name="flow_free_now">当前空闲</string>
+ <string name="flow_busy_now">当前不空闲</string>
+ <string name="flow_free_at">该时刻空闲</string>
+ <string name="flow_busy_at">该时刻不空闲</string>
+ <string name="flow_unknown">状态未知</string>
+ <string name="flow_free_range">空闲时间：%1$s—%2$s</string>
+ <string name="flow_next_range">下个空闲：%1$s—%2$s</string>
+ <string name="flow_people">本机已有 %1$d 人收藏</string>
+ <string name="flow_duration">连续自习时长</string>
+ <string name="flow_sort">排序方式</string>
+ <string name="flow_capacity">最少容纳人数</string>
+ <string name="flow_facilities">设施</string>
+ <string name="flow_floor">楼层</string>
+ <string name="flow_shuffle">换一批</string>
+ <string name="flow_clear">清除额外筛选</string>
+ <string name="flow_help">查询说明</string>
+ <string name="flow_help_text">空闲时间依据课表，不保证教室开门或现场无人；缺失、过期数据仍显示未知。收藏和自习计划人数仅统计本机账号。旧版共享收藏保留在游客收藏中，登录后各账号独立保存收藏。</string>
+ <string name="flow_any">不限</string>
+ <string name="flow_duration_value">至少%1$s</string>
+ <string name="flow_query_count">%1$d 处空间 · %2$s</string>
+ <string name="flow_detail_busy">上课中，%1$s 下课（还有%2$s）</string>
+ <string name="flow_window_time">%1$s—%2$s · %3$s</string>
+ <string name="flow_coverage_unknown">%1$d 间教室课表未知</string>
+</resources>

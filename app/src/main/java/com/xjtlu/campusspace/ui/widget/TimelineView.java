@@ -131,7 +131,7 @@ public class TimelineView extends View {
         for (int hr = START_H; hr <= END_H; hr++) {
             float x = (hr - START_H) * 60 * u;
             canvas.drawLine(x, barTop, x, barBottom + dp(4), paintTick);
-            if (hr % 2 == 0) {
+            if (hr >= START_H) {
                 String label = hr + ":00";
                 float tw = paintLabel.measureText(label);
                 // 首尾标签别被画到视图外面

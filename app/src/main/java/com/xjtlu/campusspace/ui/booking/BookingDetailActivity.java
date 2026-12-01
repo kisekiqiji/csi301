@@ -92,6 +92,10 @@ public class BookingDetailActivity extends BaseActivity {
     }
 
     private void load() {
+        com.xjtlu.campusspace.data.LocalAuth.get(this).ensureLoaded(() -> { if (!isFinishing() && !isDestroyed()) loadForAccount(); });
+    }
+
+    private void loadForAccount() {
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (!repo.isLoaded()) {
