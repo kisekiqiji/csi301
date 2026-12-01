@@ -22,6 +22,7 @@
     <string name="room_status_rest_free">今天余下时间未排课 · 请以现场使用情况为准</string>
 
     <string name="room_crowd_title">现场人数</string>
+    <string name="room_favorite_count">有 %1$d 人收藏了该教室</string>
     <string name="room_crowd_status_unknown">现场人数未知</string>
     <string name="room_crowd_source">课表空档不代表现场没人。到达后可反馈；仅存本机，30 分钟有效，不与其他设备同步。</string>
     <string name="room_crowd_low">人少</string>

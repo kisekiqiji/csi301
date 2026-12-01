@@ -36,7 +36,9 @@
 
     <!-- 搜索与筛选 -->
     <string name="home_search_hint">搜索教室名称或楼栋码，例如 FB</string>
-    <string name="home_filter_all_status">全部状态</string>
+    <string name="home_filter_all_status">全部</string>
+    <string name="home_filter_short">2 小时内</string>
+    <string name="home_filter_long">较长空闲</string>
     <string name="home_filter_free_now">该时刻空闲</string>
     <string name="home_more_filters">更多筛选</string>
     <string name="home_filters_count">筛选 · %1$d</string>
@@ -102,13 +104,13 @@
     <string name="home_time_range">%1$s—%2$s</string>
 
     <!-- 连续空闲时段 -->
-    <string name="home_availability_in_class">该时刻有课</string>
+    <string name="home_availability_in_class">当前不空闲</string>
     <string name="home_availability_booked">预约显示占用</string>
     <string name="home_availability_unknown_room">连续课表空档未知</string>
     <string name="home_availability_unknown_public">连续可用时段未知</string>
     <string name="home_availability_duration_unknown">连续时长未知</string>
-    <string name="home_availability_window_room">连续课表空档 %1$d 分钟 · 至 %2$s</string>
-    <string name="home_availability_window_public">连续预约空闲时段 %1$d 分钟 · 至 %2$s</string>
+    <string name="home_availability_window_room">空闲 %1$s · 至 %2$s</string>
+    <string name="home_availability_window_public">空闲 %1$s · 至 %2$s</string>
     <string name="home_next_day">次日 %1$s</string>
 
     <!-- 现场人数 -->

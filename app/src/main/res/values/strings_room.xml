@@ -22,6 +22,7 @@
     <string name="room_status_rest_free">No classes left today · Check on-site usage</string>
 
     <string name="room_crowd_title">People on site</string>
+    <string name="room_favorite_count">%1$d people saved this room</string>
     <string name="room_crowd_status_unknown">People on site unknown</string>
     <string name="room_crowd_source">A free timetable window does not mean the room is empty. Report after you arrive; reports stay on this device for 30 minutes and are not synced across devices.</string>
     <string name="room_crowd_low">Few</string>

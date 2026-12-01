@@ -102,6 +102,7 @@ public class HomeFragment extends Fragment {
     private boolean studyPlansReady, studyPlansLoading, studyPlansFailed;
     private int studyPlanGeneration;
     private int filter = 1, minimumCapacity, queryMinute, minimumFreeMinutes;
+    private int durationBand;
     private long selectedDate;
     private List<String> floorOptions = new ArrayList<>();
     private final Runnable delayedSearch = this::refresh;
@@ -132,6 +133,7 @@ public class HomeFragment extends Fragment {
             minimumFreeMinutes = MINIMUM_FREE_OPTIONS[durationOptionIndex()];
             preferLowCrowd = state.getBoolean("prefer_low_crowd");
             advancedExpanded = state.getBoolean("advanced_expanded");
+            durationBand = state.getInt("duration_band");
             try { recommendationMode = StudyRecommendation.Mode.valueOf(state.getString("recommendation_mode", "SPREAD")); }
             catch (IllegalArgumentException ignored) { recommendationMode = StudyRecommendation.Mode.SPREAD; }
         } else selectedDate = ClassroomSearch.dayStart(TimeProvider.now(), 0);
@@ -345,8 +347,11 @@ public class HomeFragment extends Fragment {
         floorCode = null; syncControls(); refresh();
     }
 
+    /** 0 = 全部；1 = 2 小时内空闲；2 = 较长空闲（> 2 小时）。只看教室时生效。 */
     private void selectFilter(View view) {
-        filter = (Integer) view.getTag(); buildFilters(); refresh();
+        durationBand = (Integer) view.getTag();
+        filter = durationBand == 0 ? 0 : 1;
+        buildFilters(); refresh();
     }
 
     private void selectCapacity(View view) {
@@ -431,9 +436,9 @@ public class HomeFragment extends Fragment {
 
     private void buildFilters() {
         filterChips.removeAllViews();
-        int[] labels = {R.string.home_filter_all_status, R.string.home_filter_free_now, R.string.home_state_soon};
+        int[] labels = {R.string.home_filter_all_status, R.string.home_filter_short, R.string.home_filter_long};
         for (int i = 0; i < labels.length; i++) {
-            Chip chip = chip(L10n.s(labels[i]), filter == i);
+            Chip chip = chip(L10n.s(labels[i]), durationBand == i);
             chip.setTag(i); chip.setOnClickListener(this::selectFilter);
             filterChips.addView(chip);
         }
@@ -556,6 +561,9 @@ public class HomeFragment extends Fragment {
         List<StudyRecommendation.Candidate> candidates = new ArrayList<>();
         for (ClassroomSearch.Match match : results.matches) {
             int freeMinutes = freeMinutesFor(match.space, day, minute);
+            // 文档要求的状态筛选：2 小时内空闲 / 较长空闲（> 2 小时）
+            if (durationBand == 1 && (freeMinutes < 0 || freeMinutes > 120)) continue;
+            if (durationBand == 2 && (freeMinutes < 0 || freeMinutes <= 120)) continue;
             Rows.CrowdReport report = activeCrowd(match.space.id, now);
             StudyRecommendation.Candidate candidate = new StudyRecommendation.Candidate(match, freeMinutes,
                     report == null ? StudyRecommendation.CrowdLevel.UNKNOWN : StudyRecommendation.crowdLevel(report.level),
@@ -709,7 +717,7 @@ public class HomeFragment extends Fragment {
         if (candidate.freeMinutes == 0) return L10n.s(R.string.home_availability_duration_unknown);
         return L10n.s(classroom
                         ? R.string.home_availability_window_room : R.string.home_availability_window_public,
-                candidate.freeMinutes, windowEndLabel(minute + candidate.freeMinutes));
+                TimeText.duration(candidate.freeMinutes), windowEndLabel(minute + candidate.freeMinutes));
     }
 
     private static String windowEndLabel(int minute) {
@@ -807,6 +815,7 @@ public class HomeFragment extends Fragment {
         state.putBoolean("show_notes", showNotes); state.putInt("minimum_free_minutes", minimumFreeMinutes);
         state.putBoolean("prefer_low_crowd", preferLowCrowd); state.putLong("recommendation_nonce", sessionNonce);
         state.putBoolean("advanced_expanded", advancedExpanded);
+        state.putInt("duration_band", durationBand);
         state.putString("recommendation_mode", recommendationMode.name());
     }
 

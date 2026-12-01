@@ -99,15 +99,19 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         Space s = it.space;
 
         h.name.setText(s.name);
-        h.sub.setText(it.subtitle);
+        // 卡片只保留「房间号 + 空闲多久」：其余信息进详情页再看，列表才扫得快
+        bindHint(h.sub, null);
+        bindHint(h.crowd, null);
+        bindHint(h.recommendation, null);
+        bindHint(h.plan, null);
+        bindHint(h.fac, null);
         bindHint(h.availability, it.availabilityHint);
-        bindHint(h.crowd, it.crowdHint);
-        bindHint(h.recommendation, it.recommendationHint);
-        bindHint(h.plan, it.planHint);
-
-        String fac = DataText.facilities(s.facilities);
-        h.fac.setText(fac);
-        h.fac.setVisibility(fac.isEmpty() ? View.GONE : View.VISIBLE);
+        if (it.availabilityHint != null && !it.availabilityHint.isEmpty()) {
+            boolean busy = it.state == StatusCalculator.State.IN_CLASS;
+            h.availability.setTextColor(h.itemView.getContext().getResources()
+                    .getColor(busy ? R.color.state_busy : R.color.state_free, null));
+            h.availability.setTextSize(13f);
+        }
 
         int color;
         String label;

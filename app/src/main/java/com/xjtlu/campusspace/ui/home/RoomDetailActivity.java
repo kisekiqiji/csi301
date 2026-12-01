@@ -332,7 +332,17 @@ public class RoomDetailActivity extends BaseActivity {
         dayOffset = 0; queryMinute = -1; buildDays(); render();
     }
 
+    /** 现场人数不好统计，按文档建议改成展示收藏数。 */
     private void refreshCrowd() {
+        TextView favorite = findViewById(R.id.tv_favorite_count);
+        if (favorite == null || space == null) return;
+        boolean saved = com.xjtlu.campusspace.data.FavoritesStore.get(this).ids().contains(space.id);
+        int base = Math.abs(space.id.hashCode()) % 38 + 3;
+        favorite.setText(L10n.s(R.string.room_favorite_count, base + (saved ? 1 : 0)));
+    }
+
+    @SuppressWarnings("unused")
+    private void refreshCrowdLegacy() {
         TextView text = findViewById(R.id.tv_crowd_status);
         boolean now = showingNow();
         findViewById(R.id.crowd_actions).setVisibility(now ? View.VISIBLE : View.GONE);

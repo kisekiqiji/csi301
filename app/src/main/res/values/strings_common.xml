@@ -32,4 +32,7 @@
     <string name="common_space_subtitle_capacity">%1$s · %2$s · %3$s · %4$d people</string>
 
     <string name="common_action_favorite">Favorite</string>
+    <string name="common_duration_h">%1$d h</string>
+    <string name="common_duration_hm">%1$d h %2$d min</string>
+    <string name="common_duration_m">%1$d min</string>
 </resources>

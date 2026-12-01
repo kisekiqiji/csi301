@@ -32,4 +32,7 @@
     <string name="common_space_subtitle_capacity">%1$s · %2$s · %3$s · %4$d 人</string>
 
     <string name="common_action_favorite">收藏</string>
+    <string name="common_duration_h">%1$d 小时</string>
+    <string name="common_duration_hm">%1$d 小时 %2$d 分钟</string>
+    <string name="common_duration_m">%1$d 分钟</string>
 </resources>
