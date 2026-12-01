@@ -90,8 +90,6 @@ public interface AppDao {
     // 演示模式重建：先删快照子表，再删演示批次；用户数据不受影响。
     @Query("DELETE FROM classroom_events WHERE sync_run_id IN (SELECT id FROM sync_runs WHERE source_id = 'DEMO_TIMETABLE')")
     void deleteDemoEvents();
-    @Query("DELETE FROM sync_runs WHERE source_id = 'DEMO_TIMETABLE'")
-    void deleteDemoTimetableRuns();
     @Query("DELETE FROM booking_slots WHERE sync_run_id IN (SELECT id FROM sync_runs WHERE source_id = 'DEMO_BOOKING')")
     void deleteDemoSlots();
     @Query("DELETE FROM seat_states WHERE sync_run_id IN (SELECT id FROM sync_runs WHERE source_id = 'DEMO_BOOKING')")

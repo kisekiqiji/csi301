@@ -109,8 +109,8 @@
     <string name="home_availability_unknown_room">Continuous timetable free window unknown</string>
     <string name="home_availability_unknown_public">Continuous free window unknown</string>
     <string name="home_availability_duration_unknown">Continuous duration unknown</string>
-    <string name="home_availability_window_room">Free %1$s · until %2$s</string>
-    <string name="home_availability_window_public">Free %1$s · until %2$s</string>
+    <string name="home_availability_window_room">Free: %1$s-%2$s</string>
+    <string name="home_availability_window_public">Free: %1$s-%2$s</string>
     <string name="home_next_day">next day %1$s</string>
 
     <!-- People on site -->

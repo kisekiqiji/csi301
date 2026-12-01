@@ -12,7 +12,6 @@ import java.util.*;
 /** Converts bundled demo templates into dated, normalized rows without replacing user data. */
 public final class SeedLoader {
     public static final String TIMETABLE = "DEMO_TIMETABLE", BOOKING = "DEMO_BOOKING";
-    private static final String TIMETABLE_REVISION = "DEMO-TT-20261201-";
     private SeedLoader() { }
 
     /** 演示拨表后重新生成演示纸条的时间，只替换 SEED-AUTHOR，不触碰用户自己的纸条。 */
@@ -186,10 +185,6 @@ public final class SeedLoader {
 
     private static void refreshDemoIfNeeded(AppDatabase db, JSONObject seed) throws Exception {
         long now = TimeProvider.now(), today = dayStart(now, 0);
-        boolean oldTimetable = false;
-        for (Rows.SyncRun previous : db.dao().syncRuns())
-            if (TIMETABLE.equals(previous.sourceId) && !previous.id.startsWith(TIMETABLE_REVISION)) oldTimetable = true;
-        if (oldTimetable) { db.dao().deleteDemoEvents(); db.dao().deleteDemoTimetableRuns(); }
         List<Rows.SyncRun> existingRuns = db.dao().syncRuns();
         Map<String, List<JSONObject>> lectures = new HashMap<>(), slots = new HashMap<>();
         Set<String> seedRooms = new HashSet<>(); for (JSONObject r : items(seed, "rooms")) seedRooms.add(r.getString("id"));
@@ -251,7 +246,7 @@ public final class SeedLoader {
         return false;
     }
     private static Rows.SyncRun run(String source, String kind, String scope, long now) {
-        Rows.SyncRun r = new Rows.SyncRun(); r.id = (TIMETABLE.equals(source) ? TIMETABLE_REVISION : "DEMO-") + UUID.randomUUID(); r.sourceId = source; r.dataKind = kind; r.scopeKey = scope;
+        Rows.SyncRun r = new Rows.SyncRun(); r.id = "DEMO-" + UUID.randomUUID(); r.sourceId = source; r.dataKind = kind; r.scopeKey = scope;
         r.windowStart = dayStart(now, -1); r.windowEnd = dayStart(now, "EVENTS".equals(kind) ? 8 : 3); r.fetchedAt = now; return r;
     }
     public static long dayStart(long now, int offset) {

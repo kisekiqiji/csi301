@@ -41,14 +41,14 @@
     <string name="room_legend">Gray = free window · Blue = in class · Hatched = unknown · Red line = now</string>
 
     <string name="room_free_windows_title">Free windows · self-study plans</string>
-    <string name="room_free_windows_desc">Choose a free window to plan your study.</string>
+    <string name="room_free_windows_desc">Free windows are listed against the 08:00–24:00 timetable. The people count covers only self-study plans on this device that overlap the window; it does not mean those people will be there at the same time, and it is not synced across devices.</string>
     <string name="room_free_windows_loading">Reading free windows…</string>
     <string name="room_free_windows_no_schedule">No complete valid timetable for this day, so free windows cannot be confirmed; planned people unknown.</string>
     <string name="room_free_windows_none">%1$s · No confirmed free window after the selected time.</string>
-    <string name="room_free_windows_plans_failed">%1$s · Study plans unavailable</string>
-    <string name="room_free_windows_plans_loading">%1$s · Loading study plans…</string>
+    <string name="room_free_windows_plans_failed">%1$s · Free windows are listed, but plans on this device failed to load; people unknown.</string>
+    <string name="room_free_windows_plans_loading">%1$s · Reading self-study plans on this device for these free windows…</string>
     <string name="room_free_windows_summary">%1$s · From %2$s, %3$d timetable free windows</string>
-    <string name="room_free_windows_summary_history">%1$s · %3$d free windows</string>
+    <string name="room_free_windows_summary_history">%1$s · From %2$s, %3$d timetable free windows (past time slots are view only)</string>
     <string name="room_free_windows_show_more">Show other free windows</string>
     <string name="room_free_windows_collapse">Collapse other free windows</string>
     <string name="room_free_windows_more">Show the other %1$d free windows</string>
@@ -58,8 +58,8 @@
     <string name="room_window_time">%1$s–%2$s · %3$d min</string>
     <string name="room_window_people_unknown">Plans on this device: unknown</string>
     <string name="room_window_people_loading">Plans on this device: reading…</string>
-    <string name="room_window_people_none">0 local study plans</string>
-    <string name="room_window_people_count">%1$d local study plans</string>
+    <string name="room_window_people_none">No self-study plan on this device</string>
+    <string name="room_window_people_count">Plans on this device: %1$d people (overlapping this window)</string>
     <string name="room_window_plan">Plan self-study here</string>
     <string name="room_window_ended">Time slot ended</string>
     <string name="room_window_ended_toast">This free window has ended. Please choose again.</string>

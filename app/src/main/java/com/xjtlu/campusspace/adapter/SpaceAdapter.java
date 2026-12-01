@@ -42,13 +42,6 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         public final String crowdHint;
         public final String recommendationHint;
         public final String planHint;
-        public final boolean compact;
-        public final String statusLabel;
-
-        public Item(Space space, StatusCalculator.State state, String availability, String label) {
-            this.space=space; this.state=state; subtitle=""; availabilityHint=availability;
-            crowdHint=recommendationHint=planHint=null; compact=true; statusLabel=label;
-        }
 
         public Item(Space space, StatusCalculator.State state, String subtitle) {
             this(space, state, subtitle, null, null, null);
@@ -68,11 +61,9 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             this.crowdHint = crowdHint;
             this.recommendationHint = recommendationHint;
             this.planHint = planHint;
-            this.compact = false; this.statusLabel = null;
         }
     }
 
-        // Compact query results keep only identity, state and the free interval.
     private final List<Item> items = new ArrayList<>();
     private final OnClick onClick;
     private final OnFavorite onFavorite;
@@ -108,17 +99,19 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
         Space s = it.space;
 
         h.name.setText(s.name);
-        h.name.setTextSize(it.compact ? 20 : 16);
-        h.sub.setText(it.subtitle);
-        h.sub.setVisibility(it.compact ? View.GONE : View.VISIBLE);
+        // 卡片只保留「房间号 + 空闲多久」：其余信息进详情页再看，列表才扫得快
+        bindHint(h.sub, null);
+        bindHint(h.crowd, null);
+        bindHint(h.recommendation, null);
+        bindHint(h.plan, null);
+        bindHint(h.fac, null);
         bindHint(h.availability, it.availabilityHint);
-        bindHint(h.crowd, it.compact ? null : it.crowdHint);
-        bindHint(h.recommendation, it.compact ? null : it.recommendationHint);
-        bindHint(h.plan, it.compact ? null : it.planHint);
-
-        String fac = DataText.facilities(s.facilities);
-        h.fac.setText(fac);
-        h.fac.setVisibility(it.compact || fac.isEmpty() ? View.GONE : View.VISIBLE);
+        if (it.availabilityHint != null && !it.availabilityHint.isEmpty()) {
+            boolean busy = it.state == StatusCalculator.State.IN_CLASS;
+            h.availability.setTextColor(h.itemView.getContext().getResources()
+                    .getColor(busy ? R.color.state_busy : R.color.state_free, null));
+            h.availability.setTextSize(13f);
+        }
 
         int color;
         String label;
@@ -136,19 +129,11 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             color = 0xFF7D8592;
             label = L10n.s(R.string.home_state_unknown);
         }
-        if (it.compact) {
-            if (it.state == StatusCalculator.State.SOON) color = h.itemView.getContext().getResources().getColor(R.color.state_free, null);
-            h.state.setBackground(null); h.state.setPadding(0,0,0,0); h.state.setTextColor(color);
-            label = it.statusLabel;
-            h.availability.setTextColor(h.itemView.getContext().getResources().getColor(room ? R.color.state_free : R.color.text_secondary, null));
-        } else {
-            Pills.apply(h.state, color);
-            h.availability.setTextColor(h.itemView.getContext().getResources().getColor(R.color.text_primary, null));
-        }
+        Pills.apply(h.state, color);
         h.state.setText(label);
 
         boolean favorite = favoriteIds.contains(s.id);
-        h.fav.setVisibility(onFavorite == null || it.compact ? View.GONE : View.VISIBLE);
+        h.fav.setVisibility(onFavorite == null ? View.GONE : View.VISIBLE);
         h.fav.setImageResource(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
         h.fav.setContentDescription(L10n.s(favorite ? R.string.home_unfavorite : R.string.home_favorite));
         h.fav.setOnClickListener(v -> {

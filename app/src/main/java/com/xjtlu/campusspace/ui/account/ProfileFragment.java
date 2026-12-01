@@ -164,12 +164,11 @@ public class ProfileFragment extends Fragment {
     private void refresh() {
         if (auth == null || getView() == null || !isAdded()) return;
         updateLanguageButton();
-
+        ((TextView) getView().findViewById(R.id.profile_favorites))
+                .setText(L10n.s(R.string.profile_favorites_count, FavoritesStore.get(requireContext()).count()));
         final int request = ++generation;
         auth.ensureLoaded(() -> {
             if (!active(request)) return;
-        ((TextView) getView().findViewById(R.id.profile_favorites))
-                .setText(L10n.s(R.string.profile_favorites_count, FavoritesStore.get(requireContext()).count()));
             Rows.User user = auth.currentUser();
             bindUser(user);
             if (user == null) return;

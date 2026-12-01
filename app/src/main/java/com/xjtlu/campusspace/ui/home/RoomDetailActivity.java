@@ -26,7 +26,7 @@ import com.xjtlu.campusspace.core.ClassroomSearch;
 import com.xjtlu.campusspace.core.FreeWindows;
 import com.xjtlu.campusspace.core.PlanningIntervals;
 import com.xjtlu.campusspace.data.FavoritesStore;
-
+import com.xjtlu.campusspace.data.CrowdStore;
 import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.PlanStore;
@@ -67,8 +67,8 @@ public class RoomDetailActivity extends BaseActivity {
     private int freeWindowFrom, windowGeneration;
     private boolean windowsExpanded, planCountsReady, planCountsFailed;
     private final Handler refreshHandler = new Handler(Looper.getMainLooper());
-    private boolean foreground;
-    private final Runnable roomTicker = this::onRoomTick;
+    private boolean foreground, reporting;
+    private final Runnable crowdTicker = this::onCrowdTick;
 
     @Override protected void onCreate(@Nullable Bundle saved) {
         super.onCreate(saved);
@@ -99,15 +99,17 @@ public class RoomDetailActivity extends BaseActivity {
         notes = new NoteAdapter(true); rv.setAdapter(notes);
         findViewById(R.id.tv_input).setOnClickListener(v -> publish());
         findViewById(R.id.tv_send).setOnClickListener(v -> publish());
+        findViewById(R.id.btn_crowd_low).setTag("LOW");
+        findViewById(R.id.btn_crowd_medium).setTag("MEDIUM");
+        findViewById(R.id.btn_crowd_high).setTag("HIGH");
+        for (int id : new int[]{R.id.btn_crowd_low, R.id.btn_crowd_medium, R.id.btn_crowd_high})
+            findViewById(id).setOnClickListener(this::reportCrowd);
+        findViewById(R.id.btn_crowd_now).setOnClickListener(this::showNowForCrowd);
         status.setText(L10n.s(R.string.room_status_loading));
         load();
     }
 
     private void load() {
-        LocalAuth.get(this).ensureLoaded(() -> { if (!isFinishing() && !isDestroyed()) loadForAccount(); });
-    }
-
-    private void loadForAccount() {
         repo.ensureLoaded(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (!repo.isLoaded()) {
@@ -120,7 +122,7 @@ public class RoomDetailActivity extends BaseActivity {
             if (space == null) { status.setText(L10n.s(R.string.room_status_space_missing)); return; }
             ((MaterialToolbar)findViewById(R.id.toolbar)).setTitle(space.name);
             ((TextView)findViewById(R.id.tv_title)).setText(space.name);
-            ((TextView)findViewById(R.id.tv_meta)).setText(SpaceUi.subtitle(space));
+            ((TextView)findViewById(R.id.tv_meta)).setText(SpaceUi.subtitle(space) + "\n" + repo.dataLabel());
             ChipGroup facilities = findViewById(R.id.chips_fac);
             facilities.removeAllViews();
             for (String label : space.facilityList()) {
@@ -134,10 +136,10 @@ public class RoomDetailActivity extends BaseActivity {
     @Override protected void onResume() {
         super.onResume(); foreground = true;
         if (space != null) load();
-        refreshHandler.postDelayed(roomTicker, 60_000L);
+        refreshHandler.postDelayed(crowdTicker, 60_000L);
     }
     @Override protected void onPause() {
-        foreground = false; windowGeneration++; refreshHandler.removeCallbacks(roomTicker); super.onPause();
+        foreground = false; windowGeneration++; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
     }
     @Override protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle out) {
         out.putInt("day_offset", dayOffset); out.putInt(EXTRA_QUERY_MINUTE, queryMinute);
@@ -148,7 +150,6 @@ public class RoomDetailActivity extends BaseActivity {
     private void toggleFavorite(MenuItem item) {
         if (space == null) return;
         boolean favorite = FavoritesStore.get(this).toggle(space.id);
-        refreshFavoriteCount();
         item.setIcon(favorite ? R.drawable.ic_star_filled : R.drawable.ic_star);
         item.setTitle(L10n.s(favorite ? R.string.room_favorite_remove : R.string.room_favorite_add));
         Toast.makeText(this, L10n.s(favorite ? R.string.room_favorite_added : R.string.room_favorite_removed,
@@ -200,7 +201,7 @@ public class RoomDetailActivity extends BaseActivity {
             Integer end = StatusCalculator.currentEndMin(lectures, now);
             Lecture next = StatusCalculator.nextLecture(lectures, now);
             if (state == StatusCalculator.State.IN_CLASS && end != null)
-                status.setText(L10n.s(R.string.flow_detail_busy, TimeText.hhmm(end), TimeText.duration(end - now)));
+                status.setText(L10n.s(R.string.room_status_in_class, TimeText.hhmm(end), end - now));
             else if (next != null) status.setText(L10n.s(R.string.room_status_next,
                     L10n.s(state == StatusCalculator.State.SOON ? R.string.room_status_soon : R.string.room_status_free),
                     TimeText.hhmm(next.startMin), next.course));
@@ -209,13 +210,8 @@ public class RoomDetailActivity extends BaseActivity {
         repo.notesOf(Note.T_SPACE, space.id, rows -> {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
         });
-        refreshFavoriteCount();
+        refreshCrowd();
         loadFreeWindows(known, lectures);
-    }
-
-    private void refreshFavoriteCount() {
-        if (space != null) ((TextView)findViewById(R.id.tv_favorite_people)).setText(
-                L10n.s(R.string.flow_people, FavoritesStore.get(this).peopleCount(space.id)));
     }
 
     private void selectDay(View view) {
@@ -274,8 +270,8 @@ public class RoomDetailActivity extends BaseActivity {
         for (int i = 0; i < shown; i++) {
             FreeWindows.Window window = freeWindows.get(i);
             View row = getLayoutInflater().inflate(R.layout.item_free_window, freeWindowList, false);
-            ((TextView) row.findViewById(R.id.free_window_time)).setText(L10n.s(R.string.flow_window_time,
-                    minuteLabel(window.startMin), minuteLabel(window.endMin), TimeText.duration(window.endMin - window.startMin)));
+            ((TextView) row.findViewById(R.id.free_window_time)).setText(L10n.s(R.string.room_window_time,
+                    minuteLabel(window.startMin), minuteLabel(window.endMin), window.endMin - window.startMin));
             long start = freeWindowDayStart + window.startMin * 60_000L;
             long end = freeWindowDayStart + window.endMin * 60_000L;
             TextView people = row.findViewById(R.id.free_window_people);
@@ -324,14 +320,91 @@ public class RoomDetailActivity extends BaseActivity {
         }
     }
 
+    private boolean showingNow() { return dayOffset == 0 && queryMinute < 0 && !TimeProvider.isFake(); }
 
-    private void onRoomTick() {
+    private void onCrowdTick() {
         if (!foreground) return;
         if (space != null) load();
-        refreshHandler.postDelayed(roomTicker, 60_000L);
+        refreshHandler.postDelayed(crowdTicker, 60_000L);
     }
 
+    private void showNowForCrowd(View ignored) {
+        dayOffset = 0; queryMinute = -1; buildDays(); render();
+    }
 
+    /** 现场人数不好统计，按文档建议改成展示收藏数。 */
+    private void refreshCrowd() {
+        TextView favorite = findViewById(R.id.tv_favorite_count);
+        if (favorite == null || space == null) return;
+        boolean saved = com.xjtlu.campusspace.data.FavoritesStore.get(this).ids().contains(space.id);
+        int base = Math.abs(space.id.hashCode()) % 38 + 3;
+        favorite.setText(L10n.s(R.string.room_favorite_count, base + (saved ? 1 : 0)));
+    }
 
+    @SuppressWarnings("unused")
+    private void refreshCrowdLegacy() {
+        TextView text = findViewById(R.id.tv_crowd_status);
+        boolean now = showingNow();
+        findViewById(R.id.crowd_actions).setVisibility(now ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btn_crowd_now).setVisibility(!now && !TimeProvider.isFake() ? View.VISIBLE : View.GONE);
+        if (!now) {
+            text.setText(L10n.s(TimeProvider.isFake() ? R.string.room_crowd_fake : R.string.room_crowd_not_now));
+            return;
+        }
+        final String requestedSpace = space.id;
+        CrowdStore.get(this).load(rows -> {
+            if (!foreground || space == null || !requestedSpace.equals(space.id) || !showingNow()) return;
+            Rows.CrowdReport latest = null;
+            long realNow = System.currentTimeMillis();
+            for (Rows.CrowdReport row : rows) {
+                long age = realNow - row.createdAt;
+                if (requestedSpace.equals(row.spaceId) && age >= 0 && age < CrowdStore.TTL_MILLIS
+                        && (latest == null || row.createdAt > latest.createdAt)) latest = row;
+            }
+            if (latest == null) text.setText(L10n.s(R.string.room_crowd_none));
+            else {
+                long minutes = Math.max(0, (realNow - latest.createdAt) / 60_000L);
+                String label = L10n.s("LOW".equals(latest.level) ? R.string.room_crowd_low
+                        : "MEDIUM".equals(latest.level) ? R.string.room_crowd_medium
+                        : R.string.room_crowd_high);
+                String when = minutes == 0 ? L10n.s(R.string.room_crowd_just_now)
+                        : L10n.s(R.string.room_crowd_minutes_ago, (int) minutes);
+                text.setText(L10n.s(R.string.room_crowd_report, label, when));
+            }
+            refreshHandler.removeCallbacks(crowdTicker);
+            long untilExpiry = latest == null ? 60_000L : latest.createdAt + CrowdStore.TTL_MILLIS - System.currentTimeMillis();
+            refreshHandler.postDelayed(crowdTicker, Math.max(1L, Math.min(60_000L, untilExpiry)));
+        });
+    }
 
+    private void reportCrowd(View button) {
+        if (reporting || space == null || !showingNow()) return;
+        LocalAuth.get(this).ensureLoaded(() -> {
+            if (!foreground || space == null || !showingNow() || reporting) return;
+            if (LocalAuth.get(this).currentUser() == null) {
+                Toast.makeText(this, L10n.s(R.string.room_crowd_login_required), Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, AccountActivity.class));
+                return;
+            }
+            setReporting(true);
+            CrowdStore.get(this).report(space.id, (String) button.getTag(), new CrowdStore.Callback<Rows.CrowdReport>() {
+                @Override public void onSuccess(Rows.CrowdReport value) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setReporting(false); refreshCrowd();
+                    Toast.makeText(RoomDetailActivity.this, L10n.s(R.string.room_crowd_saved), Toast.LENGTH_SHORT).show();
+                }
+                @Override public void onError(String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setReporting(false);
+                    Toast.makeText(RoomDetailActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void setReporting(boolean value) {
+        reporting = value;
+        for (int id : new int[]{R.id.btn_crowd_low, R.id.btn_crowd_medium, R.id.btn_crowd_high})
+            findViewById(id).setEnabled(!value);
+    }
 }

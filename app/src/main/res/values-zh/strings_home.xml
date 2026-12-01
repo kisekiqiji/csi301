@@ -109,8 +109,8 @@
     <string name="home_availability_unknown_room">连续课表空档未知</string>
     <string name="home_availability_unknown_public">连续可用时段未知</string>
     <string name="home_availability_duration_unknown">连续时长未知</string>
-    <string name="home_availability_window_room">空闲 %1$s · 至 %2$s</string>
-    <string name="home_availability_window_public">空闲 %1$s · 至 %2$s</string>
+    <string name="home_availability_window_room">空闲时间：%1$s—%2$s</string>
+    <string name="home_availability_window_public">空闲时间：%1$s—%2$s</string>
     <string name="home_next_day">次日 %1$s</string>
 
     <!-- 现场人数 -->
