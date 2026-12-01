@@ -19,12 +19,35 @@ import com.xjtlu.campusspace.ui.account.ProfileFragment;
 import com.xjtlu.campusspace.ui.booking.BookingFragment;
 import com.xjtlu.campusspace.ui.demo.DemoConsoleActivity;
 import com.xjtlu.campusspace.ui.facility.FacilityFragment;
+import com.xjtlu.campusspace.ui.home.BuildingSelectionActivity;
 import com.xjtlu.campusspace.ui.home.HomeFragment;
+
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 public class MainActivity extends BaseActivity {
     private BottomNavigationView nav;
     private TextView dataLabel, loadState;
     private Repo repo;
+    private boolean pickerShown;
+    private boolean coldStart;
+
+    /** 启动先让用户选「下一站去哪里学习」，选完带着楼栋回首页。 */
+    private final ActivityResultLauncher<Intent> buildingPicker = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), (ActivityResult result) -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Intent data = result.getData();
+                    String code = data.getStringExtra(BuildingSelectionActivity.EXTRA_BUILDING);
+                    if (code != null && repo != null) {
+                        repo.pendingBuilding = code;
+                        repo.pendingScopePublic = data.getBooleanExtra(
+                                BuildingSelectionActivity.EXTRA_PUBLIC_SCOPE, false);
+                    }
+                }
+                // 无论是否选了楼栋，都进首页（没选就是全部楼栋）
+                if (repo != null && repo.isLoaded()) nav.setSelectedItemId(R.id.tab_home);
+            });
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,6 +64,7 @@ public class MainActivity extends BaseActivity {
             return true;
         });
         loadState.setOnClickListener(v -> load());
+        coldStart = state == null;
         load();
     }
 
@@ -80,6 +104,11 @@ public class MainActivity extends BaseActivity {
             renderDataLabel();
             for (int n = 0; n < nav.getMenu().size(); n++) nav.getMenu().getItem(n).setEnabled(true);
             show(nav.getSelectedItemId());
+            // 冷启动时先展示「下一站，去哪里学习？」（旋转屏幕不重复弹）
+            if (coldStart && !pickerShown) {
+                pickerShown = true;
+                buildingPicker.launch(new Intent(this, BuildingSelectionActivity.class));
+            }
         });
     }
 

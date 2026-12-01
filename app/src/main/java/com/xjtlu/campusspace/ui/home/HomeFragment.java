@@ -419,10 +419,9 @@ public class HomeFragment extends Fragment {
     private void buildBuildings() {
         buildingChips.removeAllViews();
         addBuildingChip(null, L10n.s(R.string.home_all_buildings));
+        // 全部楼栋都放进来（横向可滚动），不再只显示 FB/CB/SA/LIB
         Set<String> quick = new LinkedHashSet<>();
-        for (String code : new String[]{"FB", "CB", "SA", "LIB"}) {
-            for (Building row : repo.buildings) if (code.equals(row.code)) quick.add(code);
-        }
+        for (Building row : repo.buildings) quick.add(row.code);
         if (building != null) quick.add(building);
         for (String code : quick) addBuildingChip(code, code);
     }
@@ -541,7 +540,9 @@ public class HomeFragment extends Fragment {
         if (repo == null || getView() == null || !repo.isLoaded()) return;
         if (repo.pendingBuilding != null) {
             building = repo.pendingBuilding; repo.pendingBuilding = null;
-            publicScope = true; filter = 0; floorCode = null; syncControls();
+            // 从「下一站，去哪里学习？」跳过来时，按用户在那里选的范围展示
+            publicScope = repo.pendingScopePublic;
+            filter = publicScope ? 0 : 1; durationBand = 0; floorCode = null; syncControls();
         }
         syncNoteScope();
         if (showNotes) return;

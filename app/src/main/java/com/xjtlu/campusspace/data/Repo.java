@@ -63,6 +63,8 @@ public final class Repo {
     private volatile String loadError;
     public final List<Building> buildings = new ArrayList<>();
     public String pendingBuilding;
+    /** 由选楼栋页带回来的范围：true=公共空间，false=教室。 */
+    public boolean pendingScopePublic;
 
     private static final class Catalog {
         final List<Building> buildings = new ArrayList<>();
