@@ -190,7 +190,6 @@ public class HomeFragment extends Fragment {
             @Override public void afterTextChanged(Editable editable) { }
         });
         search.setOnEditorActionListener(this::submitSearch);
-        view.findViewById(R.id.fab_note).setOnClickListener(this::publishNote);
         summary.setText(L10n.s(R.string.home_status_loading));
         renderPage();
         load();
@@ -346,7 +345,6 @@ public class HomeFragment extends Fragment {
         search.clearFocus(); header.removeCallbacks(delayedSearch); refresh(); return true;
     }
 
-    private void publishNote(View view) { SpaceUi.publish(requireContext(), null, null); }
 
     private void selectBuilding(View view) {
         String code = (String) view.getTag();
