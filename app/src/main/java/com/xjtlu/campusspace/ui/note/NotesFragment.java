@@ -18,6 +18,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.NoteAdapter;
 import com.xjtlu.campusspace.data.Repo;
@@ -43,6 +45,10 @@ public class NotesFragment extends Fragment {
     private TextView title, count, emptyText, buildingButton, floorButton;
     private EditText search;
     private int generation;
+    /** 0=全部，1=空间碎碎念，2=失物招领，3=设备报修（数据里存的就是中文类型） */
+    private int typeFilter;
+    private static final String[] NOTE_TYPES = {null, "空间碎碎念", "失物招领", "设备报修"};
+    private ChipGroup typeChips;
     private final Runnable delayedLoad = this::load;
 
     public static NotesFragment newInstance(@Nullable String building, boolean publicScope, @Nullable String floorCode) {
@@ -73,6 +79,7 @@ public class NotesFragment extends Fragment {
                 parentBuilding = saved == null ? building : initial.getString("parent_building");
                 parentFloor = saved == null ? floor : initial.getString("parent_floor");
                 publicScope = initial.getBoolean("public_scope"); scopeReceived = true;
+                typeFilter = initial.getInt("note_type", typeFilter);
             }
         }
     }
@@ -88,6 +95,8 @@ public class NotesFragment extends Fragment {
         empty = view.findViewById(R.id.notes_empty); emptyText = view.findViewById(R.id.notes_empty_text);
         buildingButton = view.findViewById(R.id.notes_building_filter); floorButton = view.findViewById(R.id.notes_floor_filter);
         search = view.findViewById(R.id.notes_search); search.setText(keyword);
+        typeChips = view.findViewById(R.id.chips_note_type);
+        buildTypeChips();
         RecyclerView list = view.findViewById(R.id.notes_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new NoteAdapter(true); list.setAdapter(adapter);
@@ -139,9 +148,14 @@ public class NotesFragment extends Fragment {
 
     private void showRows(int request, List<Note> rows) {
         if (!active(request)) return;
-        adapter.setItems(rows);
-        count.setText(L10n.s(R.string.note_count, rows.size()));
-        empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        List<Note> visible = new ArrayList<>();
+        for (Note note : rows) {
+            if (typeFilter > 0 && !NOTE_TYPES[typeFilter].equals(note.category)) continue;
+            visible.add(note);
+        }
+        adapter.setItems(visible);
+        count.setText(L10n.s(R.string.note_count, visible.size()));
+        empty.setVisibility(visible.isEmpty() ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.notes_retry).setVisibility(View.GONE);
         emptyText.setText(keyword.trim().isEmpty() ? L10n.s(R.string.note_empty)
                 : L10n.s(R.string.note_empty_search));
@@ -152,6 +166,26 @@ public class NotesFragment extends Fragment {
         count.setText(L10n.s(R.string.note_load_failed));
         empty.setVisibility(View.VISIBLE); emptyText.setText(message);
         root.findViewById(R.id.notes_retry).setVisibility(View.VISIBLE);
+    }
+
+    private void buildTypeChips() {
+        if (typeChips == null) return;
+        typeChips.removeAllViews();
+        int[] labels = {R.string.note_filter_all_types, R.string.note_category_chat,
+                R.string.note_category_lost, R.string.note_category_repair};
+        for (int i = 0; i < labels.length; i++) {
+            Chip chip = new Chip(requireContext());
+            chip.setText(L10n.s(labels[i]));
+            chip.setCheckable(true);
+            chip.setChecked(typeFilter == i);
+            final int index = i;
+            chip.setOnClickListener(v -> v.post(() -> {
+                typeFilter = index;
+                buildTypeChips();
+                load();
+            }));
+            typeChips.addView(chip);
+        }
     }
 
     private void updateScopeLabel() {
@@ -212,7 +246,8 @@ public class NotesFragment extends Fragment {
     @Override public void onSaveInstanceState(@NonNull Bundle saved) {
         saved.putString("building", building); saved.putString("floor", floor); saved.putString("keyword", keyword);
         saved.putString("parent_building", parentBuilding); saved.putString("parent_floor", parentFloor);
-        saved.putBoolean("public_scope", publicScope); super.onSaveInstanceState(saved);
+        saved.putBoolean("public_scope", publicScope); saved.putInt("note_type", typeFilter);
+        super.onSaveInstanceState(saved);
     }
     @Override public void onDestroyView() {
         generation++; if (root != null) root.removeCallbacks(delayedLoad);

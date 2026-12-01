@@ -82,4 +82,5 @@
     <string name="note_url_no_entry">暂无可用的预约入口</string>
     <string name="note_url_no_browser">手机上找不到可用的浏览器</string>
     <string name="note_url_open_failed">打开预约系统失败</string>
+    <string name="note_filter_all_types">全部类型</string>
 </resources>

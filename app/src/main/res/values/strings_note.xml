@@ -82,4 +82,5 @@
     <string name="note_url_no_entry">No booking entry available</string>
     <string name="note_url_no_browser">No browser available on this device</string>
     <string name="note_url_open_failed">Cannot open the booking system</string>
+    <string name="note_filter_all_types">All types</string>
 </resources>
