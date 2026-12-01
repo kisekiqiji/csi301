@@ -33,6 +33,7 @@ public class MainActivity extends BaseActivity {
     private Repo repo;
     private boolean pickerShown;
     private boolean coldStart;
+    private boolean pickerReturned;
 
     /** 启动先让用户选「下一站去哪里学习」，选完带着楼栋回首页。 */
     private final ActivityResultLauncher<Intent> buildingPicker = registerForActivityResult(
@@ -47,7 +48,13 @@ public class MainActivity extends BaseActivity {
                     }
                 }
                 // 无论是否选了楼栋，都进首页（没选就是全部楼栋）
-                if (repo != null && repo.isLoaded()) nav.setSelectedItemId(R.id.tab_home);
+                pickerReturned = true;
+                if (repo != null && repo.isLoaded()) {
+                    show(R.id.tab_home);
+                    nav.getMenu().findItem(R.id.tab_home).setChecked(true);
+                } else {
+                    load();
+                }
             });
 
     @Override protected void onCreate(Bundle state) {
@@ -66,6 +73,12 @@ public class MainActivity extends BaseActivity {
         });
         loadState.setOnClickListener(v -> load());
         coldStart = state == null;
+        if (coldStart) {
+            // 先把「下一站，去哪里学习」推到最前，数据在后台并行加载；
+            // 这样不会出现"首页骨架闪一下再跳转"的卡顿感
+            pickerShown = true;
+            buildingPicker.launch(new Intent(this, BuildingSelectionActivity.class));
+        }
         load();
     }
 
@@ -104,12 +117,8 @@ public class MainActivity extends BaseActivity {
             }
             renderDataLabel();
             for (int n = 0; n < nav.getMenu().size(); n++) nav.getMenu().getItem(n).setEnabled(true);
-            show(nav.getSelectedItemId());
-            // 冷启动时先展示「下一站，去哪里学习？」（旋转屏幕不重复弹）
-            if (coldStart && !pickerShown) {
-                pickerShown = true;
-                buildingPicker.launch(new Intent(this, BuildingSelectionActivity.class));
-            }
+            // 冷启动且选楼栋页还没返回时，先不渲染首页（等用户选完再显示，避免闪屏）
+            if (!coldStart || pickerReturned) show(nav.getSelectedItemId());
         });
     }
 
