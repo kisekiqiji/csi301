@@ -20,6 +20,7 @@ import com.xjtlu.campusspace.ui.booking.BookingFragment;
 import com.xjtlu.campusspace.ui.demo.DemoConsoleActivity;
 import com.xjtlu.campusspace.ui.facility.FacilityFragment;
 import com.xjtlu.campusspace.ui.home.BuildingSelectionActivity;
+import com.xjtlu.campusspace.ui.note.NotesFragment;
 import com.xjtlu.campusspace.ui.home.HomeFragment;
 
 import androidx.activity.result.ActivityResult;
@@ -114,10 +115,12 @@ public class MainActivity extends BaseActivity {
 
     private void show(int id) {
         String tag = id == R.id.tab_booking ? "booking" : id == R.id.tab_facility ? "facility"
+                : id == R.id.tab_notes ? "notes"
                 : id == R.id.tab_profile ? "profile" : "home";
         Fragment target = getSupportFragmentManager().findFragmentByTag(tag);
         if (target == null) target = "booking".equals(tag) ? new BookingFragment()
                 : "facility".equals(tag) ? new FacilityFragment()
+                : "notes".equals(tag) ? NotesFragment.newInstance(null, false, null)
                 : "profile".equals(tag) ? new ProfileFragment() : new HomeFragment();
         FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
         for (Fragment fragment : getSupportFragmentManager().getFragments()) {
@@ -144,7 +147,7 @@ public class MainActivity extends BaseActivity {
 
     public void selectTab(int index) {
         nav.setSelectedItemId(index == 0 ? R.id.tab_home : index == 1 ? R.id.tab_booking
-                : index == 3 ? R.id.tab_profile : R.id.tab_facility);
+                : index == 3 ? R.id.tab_notes : index == 4 ? R.id.tab_profile : R.id.tab_facility);
     }
 
     public void toast(@NonNull String message) { Toast.makeText(this, message, Toast.LENGTH_SHORT).show(); }

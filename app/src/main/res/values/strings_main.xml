@@ -10,4 +10,5 @@
     <string name="main_tab_booking">Bookable</string>
     <string name="main_tab_facility">Equipment</string>
     <string name="main_tab_profile">Profile</string>
+    <string name="main_tab_notes">Notes</string>
 </resources>

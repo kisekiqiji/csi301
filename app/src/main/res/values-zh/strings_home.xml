@@ -129,4 +129,6 @@
     <string name="home_reason_short">短空档 · 不足30分钟</string>
     <string name="home_reason_with_low_crowd">%1$s · 人少反馈优先</string>
     <string name="home_reason_with_spread">%1$s · 同等条件分散展示</string>
+    <string name="home_open_filters">筛选</string>
+    <string name="home_close_filters">收起筛选</string>
 </resources>

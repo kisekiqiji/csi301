@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/toggle_home_page"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="14dp"
-        android:layout_marginTop="6dp" app:singleSelection="true" app:selectionRequired="true">
+        android:layout_marginTop="6dp" android:visibility="gone" app:singleSelection="true" app:selectionRequired="true">
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_home_spaces" style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_tab_spaces"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_home_notes" style="?attr/materialButtonOutlinedStyle"

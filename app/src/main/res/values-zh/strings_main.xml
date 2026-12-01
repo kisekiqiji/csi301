@@ -10,4 +10,5 @@
     <string name="main_tab_booking">可预约</string>
     <string name="main_tab_facility">公共设备</string>
     <string name="main_tab_profile">我的</string>
+    <string name="main_tab_notes">空间纸条</string>
 </resources>

@@ -173,6 +173,13 @@ public class HomeFragment extends Fragment {
         tomorrowChip.setOnClickListener(this::selectTomorrow);
         durationChip.setOnClickListener(this::pickMinimumDuration);
         header.findViewById(R.id.btn_more_filters).setOnClickListener(this::toggleAdvancedFilters);
+        // 其余筛选（状态/连续空闲/搜索/排序）都收进这个面板，点「筛选」才展开
+        final View filterPanel = header.findViewById(R.id.filter_panel);
+        header.findViewById(R.id.btn_toggle_filters).setOnClickListener(v -> {
+            boolean open = filterPanel.getVisibility() != View.VISIBLE;
+            filterPanel.setVisibility(open ? View.VISIBLE : View.GONE);
+            ((TextView) v).setText(L10n.s(open ? R.string.home_close_filters : R.string.home_open_filters));
+        });
         header.findViewById(R.id.btn_shuffle_recommendations).setOnClickListener(this::shuffleRecommendations);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }

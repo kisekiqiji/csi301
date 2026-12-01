@@ -129,4 +129,6 @@
     <string name="home_reason_short">Short window · under 30 min</string>
     <string name="home_reason_with_low_crowd">%1$s · low-crowd reports first</string>
     <string name="home_reason_with_spread">%1$s · spread out among equal options</string>
+    <string name="home_open_filters">Filters</string>
+    <string name="home_close_filters">Hide filters</string>
 </resources>
