@@ -59,6 +59,7 @@ import com.xjtlu.campusspace.i18n.AppLanguage;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.note.NotesFragment;
+import com.xjtlu.campusspace.ui.widget.ScrollTopButton;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -161,6 +162,7 @@ public class HomeFragment extends Fragment {
         search = header.findViewById(R.id.et_room_search); search.setText(keyword);
         adapter = new SpaceAdapter(this::openSpace, this::toggleFavorite);
         list.setAdapter(new ConcatAdapter(new SingleViewAdapter(header), adapter));
+        ScrollTopButton.attach(list, view.findViewById(R.id.btn_scroll_top));
         pageToggle = view.findViewById(R.id.toggle_home_page);
         pageToggle.check(showNotes ? R.id.btn_home_notes : R.id.btn_home_spaces);
         pageToggle.addOnButtonCheckedListener(this::selectPage);

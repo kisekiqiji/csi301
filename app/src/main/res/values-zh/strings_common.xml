@@ -35,4 +35,5 @@
     <string name="common_duration_h">%1$d 小时</string>
     <string name="common_duration_hm">%1$d 小时 %2$d 分钟</string>
     <string name="common_duration_m">%1$d 分钟</string>
+    <string name="common_scroll_to_top">回到列表顶部</string>
 </resources>

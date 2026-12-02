@@ -28,6 +28,7 @@ import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
+import com.xjtlu.campusspace.ui.widget.ScrollTopButton;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -100,6 +101,7 @@ public class NotesFragment extends Fragment {
         RecyclerView list = view.findViewById(R.id.notes_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new NoteAdapter(true); list.setAdapter(adapter);
+        ScrollTopButton.attach(list, view.findViewById(R.id.btn_scroll_top));
         buildingButton.setOnClickListener(this::chooseBuilding);
         floorButton.setOnClickListener(this::chooseFloor);
         view.findViewById(R.id.notes_publish).setOnClickListener(this::publish);
