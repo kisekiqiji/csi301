@@ -14,8 +14,7 @@
     <!-- Date and time -->
     <string name="home_pick_date">Pick date</string>
     <string name="home_pick_time">Pick time</string>
-    <string name="home_chip_now">Now</string>
-    <string name="home_chip_tomorrow">Tomorrow 14:00</string>
+    <string name="home_time_use_now">Now</string>
     <string name="home_time_now">%1$s · now</string>
     <string name="home_date_pattern">EEE, MMM d</string>
 
@@ -53,6 +52,9 @@
     <string name="home_all_floors">All floors</string>
     <string name="home_floor_dialog_title">Filter by floor</string>
     <string name="home_floor_button_cd">Filter by floor, currently %1$s</string>
+    <string name="home_space_type">Space type</string>
+    <string name="home_all_space_types">All types</string>
+    <string name="home_space_type_selected_cd">Space type, currently %1$s</string>
     <string name="home_reset_filters">Reset filters</string>
 
     <!-- Recommendation modes -->

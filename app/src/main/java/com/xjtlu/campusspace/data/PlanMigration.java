@@ -23,6 +23,27 @@ public final class PlanMigration {
         }
     };
 
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE planned_activities ADD COLUMN course_type TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE planned_activities ADD COLUMN repeat_weeks INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE planned_activities ADD COLUMN repeat_until INTEGER NOT NULL DEFAULT 0");
+            installRecurrenceTriggers(db);
+        }
+    };
+
+    public static void installRecurrenceTriggers(SupportSQLiteDatabase db) {
+        String invalid = "NEW.course_type NOT IN ('','LECTURE','LAB','TUTORIAL','SEMINAR','OTHER')"
+                + " OR NEW.repeat_weeks NOT IN (0,1,2)"
+                + " OR (NEW.kind != 'CLASS' AND (NEW.course_type != '' OR NEW.repeat_weeks != 0))"
+                + " OR (NEW.repeat_until != 0 AND (NEW.repeat_weeks = 0 OR NEW.repeat_until <= NEW.starts_at))";
+        for (String operation : new String[]{"INSERT", "UPDATE"}) {
+            db.execSQL("CREATE TRIGGER IF NOT EXISTS guard_planned_activities_recurrence_"
+                    + operation.toLowerCase(Locale.ROOT) + " BEFORE " + operation + " ON planned_activities WHEN "
+                    + invalid + " BEGIN SELECT RAISE(ABORT, 'Invalid course recurrence'); END");
+        }
+    }
+
     public static void installTriggers(SupportSQLiteDatabase db) {
         String now = "(CAST(strftime('%s','now') AS INTEGER) * 1000 + CAST(substr(strftime('%f','now'),4,3) AS INTEGER))";
         String day = "date(NEW.starts_at / 1000,'unixepoch','+8 hours')";

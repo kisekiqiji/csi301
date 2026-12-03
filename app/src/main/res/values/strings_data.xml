@@ -102,4 +102,5 @@
     <string name="data_facility_soundproof">Soundproof</string>
     <string name="data_facility_power">Power socket</string>
     <string name="data_facility_reading_light">Reading light</string>
+    <string name="data_plan_repeat_unavailable">Choose a valid repeat pattern.</string>
 </resources>

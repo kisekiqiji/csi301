@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -233,5 +234,19 @@ public final class Rows {
         @ColumnInfo(name = "ends_at") public long endsAt;
         @ColumnInfo(name = "created_at") public long createdAt;
         @ColumnInfo(name = "updated_at") public long updatedAt;
+        @ColumnInfo(name = "course_type", defaultValue = "''") @NonNull public String courseType = "";
+        @ColumnInfo(name = "repeat_weeks", defaultValue = "0") public int repeatWeeks;
+        // Exclusive midnight following the final included date. Zero means no end date.
+        @ColumnInfo(name = "repeat_until", defaultValue = "0") public long repeatUntil;
+        @Ignore public long seriesStartsAt;
+
+        public PlannedActivity copy() {
+            PlannedActivity copy = new PlannedActivity();
+            copy.id = id; copy.ownerId = ownerId; copy.spaceId = spaceId; copy.kind = kind;
+            copy.title = title; copy.locationText = locationText; copy.startsAt = startsAt; copy.endsAt = endsAt;
+            copy.createdAt = createdAt; copy.updatedAt = updatedAt; copy.courseType = courseType;
+            copy.repeatWeeks = repeatWeeks; copy.repeatUntil = repeatUntil; copy.seriesStartsAt = seriesStartsAt;
+            return copy;
+        }
     }
 }

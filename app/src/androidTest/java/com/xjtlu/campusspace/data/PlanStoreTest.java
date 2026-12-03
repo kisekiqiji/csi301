@@ -47,6 +47,7 @@ public class PlanStoreTest {
                     @Override public void onCreate(@NonNull SupportSQLiteDatabase sql) {
                         SchemaV2.installTriggers(sql); AuthMigration.installTriggers(sql);
                         CrowdMigration.installTriggers(sql); PlanMigration.installTriggers(sql);
+                        PlanMigration.installRecurrenceTriggers(sql);
                     }
                 }).build();
         Rows.Building b = new Rows.Building(); b.id = "FB"; b.code = "FB";
@@ -117,6 +118,37 @@ public class PlanStoreTest {
         assertNotNull("Binding a room without valid official coverage must fail", this.<Rows.PlannedActivity>call(cb -> store.save(draft("", "ROOM", "STUDY", 13 * 60, 14 * 60), cb)).error);
     }
 
+    @Test public void fortnightlyCourseUsesItsFirstWeekAndChecksFutureConflicts() throws Exception {
+        activate("alice");
+        long secondWeek = ClassroomSearch.dayStart(day, 7);
+        long thirdWeek = ClassroomSearch.dayStart(day, 14);
+        long fifthWeek = ClassroomSearch.dayStart(day, 28);
+        Rows.PlannedActivity lab = draft("", "ROOM", "CLASS", 540, 660);
+        lab.courseType = "LAB";
+        lab.repeatWeeks = 2;
+        lab.repeatUntil = ClassroomSearch.dayStart(thirdWeek, 1);
+        Outcome<Rows.PlannedActivity> saved = call(cb -> store.save(lab, cb));
+        assertNull(saved.error);
+
+        assertTrue(this.<List<Rows.PlannedActivity>>call(cb -> store.loadMine(secondWeek,
+                ClassroomSearch.dayStart(secondWeek, 1), cb)).value.isEmpty());
+        List<Rows.PlannedActivity> third = this.<List<Rows.PlannedActivity>>call(cb -> store.loadMine(thirdWeek,
+                ClassroomSearch.dayStart(thirdWeek, 1), cb)).value;
+        assertEquals(1, third.size());
+        assertEquals("LAB", third.get(0).courseType);
+        assertEquals(lab.startsAt, third.get(0).seriesStartsAt);
+        assertEquals(thirdWeek + 540 * 60_000L, third.get(0).startsAt);
+        assertTrue(this.<List<Rows.PlannedActivity>>call(cb -> store.loadMine(fifthWeek,
+                ClassroomSearch.dayStart(fifthWeek, 1), cb)).value.isEmpty());
+
+        Rows.PlannedActivity study = draft("", null, "STUDY", 600, 690);
+        study.startsAt += thirdWeek - day;
+        study.endsAt += thirdWeek - day;
+        assertNotNull(this.<Rows.PlannedActivity>call(cb -> store.save(study, cb)).error);
+        assertNull(this.<Void>call(cb -> store.delete(saved.value.id, cb)).error);
+        assertNull(this.<Rows.PlannedActivity>call(cb -> store.save(study, cb)).error);
+    }
+
     @Test public void sqliteEnforcesIntervalsIdentityRegisteredOwnersAndClassroomTypes() {
         db.dao().insertPlan(raw("first", "alice", "ROOM", "STUDY", 9 * 60, 10 * 60));
         expectFailure(() -> db.dao().insertPlan(raw("overlap", "alice", null, "CLASS", 9 * 60 + 30, 11 * 60)));
@@ -180,8 +212,8 @@ public class PlanStoreTest {
             old.setVersion(4);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
-                .addMigrations(PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).build();
-        assertEquals(1, db.dao().countNotes()); // Opens the actual Room v5 schema validator.
+                .addMigrations(PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, PlanMigration.MIGRATION_6_7).build();
+        assertEquals(1, db.dao().countNotes()); // Opens the actual Room schema validator.
         assertEquals("原正文", db.dao().notes().get(0).body); assertEquals("notes/original.jpg", db.dao().noteImages().get(0).objectKey);
         assertEquals("原昵称", db.dao().userById("alice").displayName);
         assertEquals("LOW", db.dao().crowdReportOf("alice", "ROOM").level);

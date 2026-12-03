@@ -43,7 +43,8 @@ public interface AppDao {
     List<Rows.Note> latestNotes(int limit);
     @Query("SELECT * FROM notes WHERE space_id = :spaceId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfSpace(String spaceId);
     @Query("SELECT * FROM notes WHERE equipment_id = :equipmentId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfEquipment(String equipmentId);
-    @Query("SELECT * FROM notes WHERE author_id = :authorId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfAuthor(String authorId);
+    @Query("SELECT * FROM notes WHERE author_id = :authorId AND status = 'VISIBLE' ORDER BY created_at DESC, id LIMIT :limit")
+    List<Rows.Note> notesOfAuthor(String authorId, int limit);
     @Query("SELECT COUNT(*) FROM notes WHERE author_id = :authorId AND status = 'VISIBLE'") int countNotesOfAuthor(String authorId);
     @Query("SELECT n.* FROM notes n JOIN spaces s ON s.id = n.space_id "
             + "JOIN floors f ON f.id = s.floor_id JOIN buildings b ON b.id = f.building_id "
@@ -62,13 +63,13 @@ public interface AppDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertCrowdReport(Rows.CrowdReport row);
     @Update(onConflict = OnConflictStrategy.ABORT) int updateCrowdReport(Rows.CrowdReport row);
 
-    @Query("SELECT * FROM planned_activities WHERE owner_id = :ownerId AND starts_at < :until AND ends_at > :from ORDER BY starts_at, ends_at, id")
+    @Query("SELECT * FROM planned_activities WHERE owner_id = :ownerId AND starts_at < :until "
+            + "AND ((repeat_weeks = 0 AND ends_at > :from) OR (repeat_weeks > 0 AND (repeat_until = 0 OR repeat_until > :from))) "
+            + "ORDER BY starts_at, ends_at, id")
     List<Rows.PlannedActivity> plansOfOwner(String ownerId, long from, long until);
     @Query("SELECT * FROM planned_activities WHERE kind = 'STUDY' AND space_id IS NOT NULL AND starts_at < :until AND ends_at > :from ORDER BY starts_at, id")
     List<Rows.PlannedActivity> studyPlans(long from, long until);
     @Nullable @Query("SELECT * FROM planned_activities WHERE id = :id LIMIT 1") Rows.PlannedActivity planById(String id);
-    @Query("SELECT COUNT(*) FROM planned_activities WHERE owner_id = :ownerId AND id != :exceptId AND starts_at < :until AND ends_at > :from")
-    int conflictingPlans(String ownerId, String exceptId, long from, long until);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertPlan(Rows.PlannedActivity row);
     @Update(onConflict = OnConflictStrategy.ABORT) int updatePlan(Rows.PlannedActivity row);
     @Query("DELETE FROM planned_activities WHERE id = :id AND owner_id = :ownerId") int deletePlan(String id, String ownerId);

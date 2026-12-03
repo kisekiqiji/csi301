@@ -19,14 +19,17 @@ public final class FavoritesStore {
     private static volatile FavoritesStore instance;
     private final SharedPreferences prefs;
 
-    private FavoritesStore(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    FavoritesStore(SharedPreferences prefs) {
+        this.prefs = prefs;
     }
 
     public static FavoritesStore get(Context context) {
         if (instance == null) {
             synchronized (FavoritesStore.class) {
-                if (instance == null) instance = new FavoritesStore(context);
+                if (instance == null) {
+                    SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                    instance = new FavoritesStore(prefs);
+                }
             }
         }
         return instance;

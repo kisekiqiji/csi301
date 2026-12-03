@@ -8,11 +8,13 @@ import android.os.Handler;
 import android.os.Looper;
 import com.xjtlu.campusspace.core.ClassroomSearch;
 import com.xjtlu.campusspace.core.PlanningIntervals;
+import com.xjtlu.campusspace.core.PlanRecurrence;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.UUID;
@@ -67,7 +69,11 @@ public final class PlanStore {
                     validateQuery(from, until);
                     requireOwner(owner);
                     List<Rows.PlannedActivity> ready = new ArrayList<>();
-                    for (Rows.PlannedActivity row : db.dao().plansOfOwner(owner, from, until)) ready.add(copy(row));
+                    for (Rows.PlannedActivity row : db.dao().plansOfOwner(owner, from, until)) {
+                        ready.addAll(PlanRecurrence.occurrences(row, from, until));
+                    }
+                    ready.sort(Comparator.comparingLong((Rows.PlannedActivity row) -> row.startsAt)
+                            .thenComparingLong(row -> row.endsAt).thenComparing(row -> row.id));
                     successForOwner(callback, owner, ready);
                 } catch (IllegalArgumentException invalid) { fail(callback, invalid.getMessage()); }
                 catch (RuntimeException unavailable) { fail(callback, L10n.s(R.string.data_plan_read_failed)); }
@@ -95,7 +101,7 @@ public final class PlanStore {
 
     /** Captures editable fields now; author and audit times are always assigned by the store. */
     public void save(Rows.PlannedActivity draft, Callback<Rows.PlannedActivity> callback) {
-        final Rows.PlannedActivity captured = draft == null ? null : copy(draft);
+        final Rows.PlannedActivity captured = draft == null ? null : draft.copy();
         final String actorAtCall = currentOwnerId();
         auth.ensureLoaded(() -> {
             Rows.User requested = auth.currentUser();
@@ -117,8 +123,12 @@ public final class PlanStore {
                 Rows.PlannedActivity original = blank(row.id) ? null : db.dao().planById(row.id);
                 if (!blank(row.id) && (original == null || !owner.equals(original.ownerId)))
                     throw new IllegalArgumentException(L10n.s(R.string.data_plan_not_owner));
-                if (db.dao().conflictingPlans(owner, row.id, row.startsAt, row.endsAt) > 0)
-                    throw new IllegalArgumentException(L10n.s(R.string.data_plan_conflict));
+                long until = row.repeatWeeks == 0 ? row.endsAt
+                        : row.repeatUntil == 0 ? Long.MAX_VALUE : row.repeatUntil;
+                for (Rows.PlannedActivity existing : db.dao().plansOfOwner(owner, row.startsAt, until)) {
+                    if (!existing.id.equals(row.id) && PlanRecurrence.overlaps(row, existing))
+                        throw new IllegalArgumentException(L10n.s(R.string.data_plan_conflict));
+                }
                 if ("STUDY".equals(row.kind) && row.spaceId != null) validateStudyRoom(row);
                 else if (row.spaceId != null && db.dao().spaceById(row.spaceId) == null)
                     throw new IllegalArgumentException(L10n.s(R.string.data_plan_room_unavailable));
@@ -129,7 +139,7 @@ public final class PlanStore {
                 if (original == null) { row.id = "PLAN-" + UUID.randomUUID(); db.dao().insertPlan(row); }
                 else if (db.dao().updatePlan(row) != 1) throw new IllegalStateException("Plan no longer exists");
                 requireOwner(owner);
-                return copy(row);
+                return row.copy();
             });
             successForOwner(callback, owner, saved);
         } catch (IllegalArgumentException invalid) { fail(callback, invalid.getMessage()); }
@@ -160,7 +170,7 @@ public final class PlanStore {
 
     private Rows.PlannedActivity validatedDraft(Rows.PlannedActivity draft) {
         if (draft == null) throw new IllegalArgumentException(L10n.s(R.string.data_plan_content_required));
-        Rows.PlannedActivity row = copy(draft);
+        Rows.PlannedActivity row = draft.copy();
         row.id = value(row.id).trim(); row.title = value(row.title).trim();
         row.locationText = value(row.locationText).trim(); row.spaceId = blank(row.spaceId) ? null : row.spaceId.trim();
         if (!"CLASS".equals(row.kind) && !"STUDY".equals(row.kind)) throw new IllegalArgumentException(L10n.s(R.string.data_plan_kind_invalid));
@@ -168,7 +178,21 @@ public final class PlanStore {
         if (row.locationText.length() > 200) throw new IllegalArgumentException(L10n.s(R.string.data_plan_location_rule));
         if (row.startsAt <= 0 || row.endsAt <= row.startsAt) throw new IllegalArgumentException(L10n.s(R.string.data_plan_end_before_start));
         if (row.endsAt > ClassroomSearch.dayStart(row.startsAt, 1)) throw new IllegalArgumentException(L10n.s(R.string.data_plan_cross_day));
-        if ("STUDY".equals(row.kind) && row.spaceId == null) row.locationText = "待选教室";
+        if ("STUDY".equals(row.kind)) {
+            row.courseType = ""; row.repeatWeeks = 0; row.repeatUntil = 0;
+            if (row.spaceId == null) row.locationText = "待选教室";
+        } else {
+            row.courseType = value(row.courseType);
+            if (!row.courseType.isEmpty() && !PlanRecurrence.COURSE_TYPES.contains(row.courseType))
+                throw new IllegalArgumentException(L10n.s(R.string.data_plan_kind_invalid));
+            if (row.repeatWeeks < 0 || row.repeatWeeks > 2)
+                throw new IllegalArgumentException(L10n.s(R.string.data_plan_repeat_unavailable));
+            if (row.repeatWeeks == 0) row.repeatUntil = 0;
+            if (row.repeatUntil != 0 && (row.repeatUntil <= row.startsAt
+                    || row.repeatUntil != ClassroomSearch.dayStart(row.repeatUntil, 0)))
+                throw new IllegalArgumentException(L10n.s(R.string.planner_error_repeat_end));
+        }
+        row.seriesStartsAt = 0;
         return row;
     }
 
@@ -226,12 +250,5 @@ public final class PlanStore {
     }
     private static boolean blank(String text) { return text == null || text.trim().isEmpty(); }
     private static String value(String text) { return text == null ? "" : text; }
-    private static Rows.PlannedActivity copy(Rows.PlannedActivity row) {
-        Rows.PlannedActivity copy = new Rows.PlannedActivity();
-        copy.id = row.id; copy.ownerId = row.ownerId; copy.spaceId = row.spaceId; copy.kind = row.kind;
-        copy.title = row.title; copy.locationText = row.locationText; copy.startsAt = row.startsAt;
-        copy.endsAt = row.endsAt; copy.createdAt = row.createdAt; copy.updatedAt = row.updatedAt;
-        return copy;
-    }
     void closeForTests() { io.shutdownNow(); }
 }

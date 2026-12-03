@@ -128,7 +128,7 @@ public class LocalAuthTest {
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
                 .addMigrations(AuthMigration.MIGRATION_2_3, CrowdMigration.MIGRATION_3_4,
-                        PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).build();
+                        PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, PlanMigration.MIGRATION_6_7).build();
         assertEquals(1, db.dao().countNotes()); // Opens the real Room schema validator.
         Rows.User user = db.dao().userById("legacy");
         assertEquals("原作者", user.displayName); assertNull(user.username); assertNull(user.passwordHash);

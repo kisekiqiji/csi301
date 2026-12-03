@@ -22,12 +22,12 @@ import com.google.android.material.chip.ChipGroup;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.BookableVM;
 import com.xjtlu.campusspace.adapter.NoteAdapter;
+import com.xjtlu.campusspace.core.BookingSchedule;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.FavoritesStore;
-import com.xjtlu.campusspace.data.entity.BookableSlot;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Note;
@@ -184,7 +184,9 @@ public class BookingDetailActivity extends BaseActivity {
         }
     }
     private void render() {
-        meta.setText(L10n.s(R.string.booking_detail_meta, group.label, TimeProvider.dayLabel(dayOffset), repo.dataLabel()));
+        Space space = repo.spaceOf(spaceId);
+        String location = space != null && space.hasCapacityRange() ? SpaceUi.subtitle(space) : group.label;
+        meta.setText(L10n.s(R.string.booking_detail_meta, location, TimeProvider.dayLabel(dayOffset)));
         boolean isSeats = BookableVM.MODE_SEATS.equals(group.displayMode);
         seatsGrid.setVisibility(isSeats ? View.VISIBLE : View.GONE);
         slotsContainer.setVisibility(isSeats ? View.GONE : View.VISIBLE);
@@ -199,13 +201,26 @@ public class BookingDetailActivity extends BaseActivity {
     private void renderBookingTimeline() {
         slotsContainer.removeAllViews();
         if (resource == null) { message(L10n.s(R.string.booking_no_resource)); return; }
-        List<BookableSlot> slots = repo.slotsOf(resource.id, dayOffset);
-        if (slots.isEmpty()) { message(L10n.s(R.string.booking_no_slots_day)); return; }
-        message(L10n.s(R.string.booking_slot_timeline_title));
+        BookingSchedule schedule = BookingSchedule.of(repo.slotsOf(resource.id, dayOffset));
+        showTimelineHours();
+        showLongest(schedule);
         TimelineView timeline = new TimelineView(this);
-        timeline.setBookingSlots(slots);
+        timeline.setBookingSchedule(schedule);
         addTimeline(timeline);
         message(L10n.s(R.string.booking_slot_timeline_legend));
+    }
+
+    private void showTimelineHours() {
+        message(L10n.s(R.string.booking_slot_timeline_header, TimeText.hhmm(BookingSchedule.OPEN_MINUTE),
+                TimeText.hhmm(BookingSchedule.CLOSE_MINUTE)));
+    }
+
+    private void showLongest(BookingSchedule schedule) {
+        BookingSchedule.Range longest = schedule.longestFreeAfter(BookingSchedule.OPEN_MINUTE);
+        if (schedule.ranges.isEmpty()) message(L10n.s(R.string.booking_no_slots_day));
+        else if (longest == null) message(L10n.s(R.string.booking_no_free_slots_day));
+        else message(L10n.s(R.string.booking_longest_free, TimeText.hhmm(longest.startMin),
+                TimeText.hhmm(longest.endMin), TimeText.duration(longest.duration())));
     }
     private void renderTimeline() {
         slotsContainer.removeAllViews();
@@ -228,6 +243,9 @@ public class BookingDetailActivity extends BaseActivity {
         } else message(L10n.s(R.string.booking_lecture_count, TimeProvider.dayLabel(dayOffset), lectures.size()));
         TimelineView timeline = new TimelineView(this);
         timeline.setLectures(lectures);
+        timeline.setBookingHours();
+        showTimelineHours();
+        showLongest(BookingSchedule.fromTimetable(lectures));
         addTimeline(timeline);
         message(L10n.s(R.string.booking_timeline_legend));
     }

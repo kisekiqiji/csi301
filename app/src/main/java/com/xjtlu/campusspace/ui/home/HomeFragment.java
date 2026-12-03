@@ -1,7 +1,6 @@
 package com.xjtlu.campusspace.ui.home;
 
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,7 +15,6 @@ import android.content.Context;
 import android.widget.EditText;
 import android.widget.DatePicker;
 import android.widget.RadioGroup;
-import android.widget.TimePicker;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -59,6 +57,7 @@ import com.xjtlu.campusspace.ui.MainActivity;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.note.NotesFragment;
 import com.xjtlu.campusspace.ui.widget.ScrollTopButton;
+import com.xjtlu.campusspace.ui.widget.TimeWheelDialog;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -87,9 +86,9 @@ public class HomeFragment extends Fragment {
     private AppBarLayout header;
     private View filtersHeader;
     private TextView summary, empty;
-    private MaterialButton dateButton, timeButton, floorButton;
+    private MaterialButton dateButton, timeButton, floorButton, spaceTypeButton;
     private ChipGroup buildingChips, filterChips, advancedChips, recommendationChips;
-    private Chip nowChip, tomorrowChip, durationChip;
+    private Chip durationChip;
     private RadioGroup scopeTabs;
     private MaterialButtonToggleGroup pageToggle;
     private EditText search;
@@ -105,6 +104,7 @@ public class HomeFragment extends Fragment {
     private boolean studyPlansReady, studyPlansLoading, studyPlansFailed;
     private int studyPlanGeneration;
     private int minimumCapacity, queryMinute, minimumFreeMinutes;
+    private int publicType;
     private int durationBand;
     private long selectedDate;
     private List<String> floorOptions = new ArrayList<>();
@@ -125,6 +125,7 @@ public class HomeFragment extends Fragment {
         if (state != null) {
             building = state.getString("building"); publicScope = state.getBoolean("public_scope");
             floorCode = state.getString("floor"); keyword = state.getString("keyword", "");
+            publicType = state.getInt("public_type");
             if ("LIB".equalsIgnoreCase(building)) {
                 building = null;
                 floorCode = null;
@@ -164,7 +165,7 @@ public class HomeFragment extends Fragment {
         recommendationChips = filtersHeader.findViewById(R.id.chips_recommendation);
         dateButton = header.findViewById(R.id.btn_query_date); timeButton = header.findViewById(R.id.btn_query_time);
         floorButton = header.findViewById(R.id.btn_query_floor);
-        nowChip = header.findViewById(R.id.chip_query_now); tomorrowChip = header.findViewById(R.id.chip_query_tomorrow);
+        spaceTypeButton = header.findViewById(R.id.btn_query_space_type);
         durationChip = filtersHeader.findViewById(R.id.chip_minimum_free);
         search = header.findViewById(R.id.et_room_search); search.setText(keyword);
         adapter = new SpaceAdapter(this::openSpace, this::toggleFavorite);
@@ -179,8 +180,7 @@ public class HomeFragment extends Fragment {
         header.findViewById(R.id.btn_select_building).setOnClickListener(v -> openBuildingDirectory());
         dateButton.setOnClickListener(this::pickDate); timeButton.setOnClickListener(this::pickTime);
         floorButton.setOnClickListener(this::pickFloor);
-        nowChip.setOnClickListener(this::selectNow);
-        tomorrowChip.setOnClickListener(this::selectTomorrow);
+        spaceTypeButton.setOnClickListener(this::pickSpaceType);
         durationChip.setOnClickListener(this::pickMinimumDuration);
         filtersHeader.findViewById(R.id.btn_more_filters).setOnClickListener(this::toggleAdvancedFilters);
         final View filterPanel = filtersHeader.findViewById(R.id.filter_panel);
@@ -339,15 +339,6 @@ public class HomeFragment extends Fragment {
         floorCode = null; syncControls(); refresh();
     }
 
-    private void selectNow(View view) {
-        queryNow = true; syncControls(); refresh();
-    }
-
-    private void selectTomorrow(View view) {
-        queryNow = false; selectedDate = ClassroomSearch.dayStart(TimeProvider.now(), 1); queryMinute = 840;
-        syncControls(); refresh();
-    }
-
     private boolean submitSearch(TextView view, int action, KeyEvent event) {
         if (action != EditorInfo.IME_ACTION_SEARCH) return false;
         InputMethodManager keyboard = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -414,18 +405,18 @@ public class HomeFragment extends Fragment {
     }
     private void resetConditions(View view) {
         minimumCapacity = minimumFreeMinutes = 0; whiteboard = projector = preferLowCrowd = false;
-        floorCode = null; syncFloorButton(); buildAdvanced(); refresh();
+        floorCode = null; publicType = 0;
+        syncFloorButton(); syncSpaceTypeButton(); buildAdvanced(); refresh();
     }
 
     private void syncControls() {
         if (header == null) return;
         binding = true;
         scopeTabs.check(publicScope ? R.id.btn_scope_public : R.id.btn_scope_room);
-        nowChip.setChecked(queryNow);
-        tomorrowChip.setChecked(!queryNow && selectedOffset() == 1 && queryMinute == 840);
         dateButton.setText(dateButtonText());
         timeButton.setText(timeButtonText());
         syncFloorButton();
+        syncSpaceTypeButton();
         buildBuildings(); buildFilters(); buildAdvanced(); buildRecommendations(); syncNoteScope();
         binding = false;
     }
@@ -518,13 +509,17 @@ public class HomeFragment extends Fragment {
     }
 
     private void pickTime(View view) {
-        int minute = selectedMinute();
-        new TimePickerDialog(requireContext(), this::selectTime, minute / 60, minute % 60, true).show();
+        TimeWheelDialog.builder(requireContext(), R.string.home_pick_time, selectedMinute(), this::selectTime)
+                .setNeutralButton(R.string.home_time_use_now, (ignored, button) -> {
+                    queryNow = true;
+                    syncControls();
+                    refresh();
+                }).show();
     }
 
-    private void selectTime(TimePicker picker, int hour, int min) {
+    private void selectTime(int minute) {
         if (queryNow) selectedDate = ClassroomSearch.dayStart(TimeProvider.now(), 0);
-        queryMinute = hour * 60 + min; queryNow = false; syncControls(); refresh();
+        queryMinute = minute; queryNow = false; syncControls(); refresh();
     }
 
     private void pickFloor(View view) {
@@ -558,6 +553,34 @@ public class HomeFragment extends Fragment {
         floorButton.setContentDescription(L10n.s(R.string.home_floor_button_cd, label));
     }
 
+    private void pickSpaceType(View view) {
+        Set<Integer> types = new LinkedHashSet<>();
+        types.add(0);
+        for (Space space : repo.publicSpacesOf(building)) types.add(SpaceUi.typeLabelRes(space));
+        List<Integer> options = new ArrayList<>(types);
+        String[] labels = new String[options.size()];
+        for (int i = 0; i < options.size(); i++) {
+            labels[i] = L10n.s(options.get(i) == 0 ? R.string.home_all_space_types : options.get(i));
+        }
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.home_space_type)
+                .setSingleChoiceItems(labels, Math.max(0, options.indexOf(publicType)), (dialog, which) -> {
+                    publicType = options.get(which);
+                    dialog.dismiss();
+                    syncSpaceTypeButton();
+                    refresh();
+                    ((RecyclerView) requireView().findViewById(R.id.rv_spaces)).scrollToPosition(0);
+                })
+                .setNegativeButton(R.string.home_cancel, null).show();
+    }
+
+    private void syncSpaceTypeButton() {
+        spaceTypeButton.setVisibility(publicScope ? View.VISIBLE : View.GONE);
+        String label = L10n.s(publicType == 0 ? R.string.home_space_type : publicType);
+        spaceTypeButton.setText(L10n.s(R.string.home_suffix_closed, label));
+        spaceTypeButton.setContentDescription(publicType == 0 ? label
+                : L10n.s(R.string.home_space_type_selected_cd, label));
+    }
+
     private void refresh() {
         if (repo == null || getView() == null || !repo.isLoaded()) return;
         syncNoteScope();
@@ -569,6 +592,14 @@ public class HomeFragment extends Fragment {
         // Facility codes are data values matched by ClassroomSearch, so they stay in Chinese.
         if (whiteboard) filters.facilities.add("白板"); if (projector) filters.facilities.add("投影");
         List<Space> spaces = publicScope ? repo.publicSpacesOf(building) : repo.spacesOf(building);
+        if (publicScope && publicType != 0) {
+            if (spaces.stream().anyMatch(space -> SpaceUi.typeLabelRes(space) == publicType)) {
+                spaces.removeIf(space -> SpaceUi.typeLabelRes(space) != publicType);
+            } else {
+                publicType = 0;
+                syncSpaceTypeButton();
+            }
+        }
         final int day = selectedOffset(), minute = selectedMinute();
         final long dayStart = ClassroomSearch.dayStart(TimeProvider.now(), day);
         ensureStudyPlans(dayStart);
@@ -814,6 +845,7 @@ public class HomeFragment extends Fragment {
         super.onSaveInstanceState(state);
         state.putString("building", building); state.putBoolean("public_scope", publicScope);
         state.putString("floor", floorCode); state.putString("keyword", keyword);
+        state.putInt("public_type", publicType);
         state.putInt("capacity", minimumCapacity); state.putBoolean("whiteboard", whiteboard); state.putBoolean("projector", projector);
         state.putBoolean("query_now", queryNow); state.putLong("query_date", selectedDate); state.putInt("query_minute", queryMinute);
         state.putBoolean("show_notes", showNotes); state.putInt("minimum_free_minutes", minimumFreeMinutes);

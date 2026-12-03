@@ -1,9 +1,10 @@
 package com.xjtlu.campusspace.ui.planner;
 
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.DialogInterface;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,8 +25,11 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.ClassroomSearch;
+import com.xjtlu.campusspace.core.PlanRecurrence;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.data.LocalAuth;
@@ -37,6 +41,7 @@ import com.xjtlu.campusspace.i18n.AppLanguage;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.account.AccountActivity;
+import com.xjtlu.campusspace.ui.widget.TimeWheelDialog;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -45,6 +50,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.function.IntConsumer;
 
 /** A local-account daily planner. Plans express intentions, never classroom reservations. */
 public class PlannerActivity extends BaseActivity {
@@ -52,6 +58,11 @@ public class PlannerActivity extends BaseActivity {
     public static final String EXTRA_STARTS_AT = "planner_starts_at";
     public static final String EXTRA_ENDS_AT = "planner_ends_at";
     private static final TimeZone CAMPUS_ZONE = TimeZone.getTimeZone("Asia/Shanghai");
+    private static final int[][] COURSE_PERIODS = {{540, 660}, {660, 780}, {840, 960}, {960, 1080}, {1080, 1200}};
+    private static final int[] COURSE_TYPE_LABELS = {R.string.planner_type_lecture, R.string.planner_type_lab,
+            R.string.planner_type_tutorial, R.string.planner_type_seminar, R.string.planner_type_other};
+    private static final int[] REPEAT_LABELS = {R.string.planner_repeat_once, R.string.planner_repeat_weekly,
+            R.string.planner_repeat_fortnightly};
     private LocalAuth auth;
     private PlanStore store;
     private Repo repo;
@@ -74,9 +85,9 @@ public class PlannerActivity extends BaseActivity {
 
     public static final class Outcome {
         final boolean success;
-        final String message, ownerId;
-        Outcome(boolean success, String message, String ownerId) {
-            this.success = success; this.message = message; this.ownerId = ownerId;
+        final String message, ownerId, savedSpaceId;
+        Outcome(boolean success, String message, String ownerId, String savedSpaceId) {
+            this.success = success; this.message = message; this.ownerId = ownerId; this.savedSpaceId = savedSpaceId;
         }
     }
 
@@ -84,22 +95,22 @@ public class PlannerActivity extends BaseActivity {
     public static class PlannerState extends ViewModel {
         final MutableLiveData<Outcome> completion = new MutableLiveData<>();
         Rows.PlannedActivity draft;
-        long selectedDay, draftDay;
+        long selectedDay, draftDay, originalSeriesDay, resultDay;
         int startMinute, endMinute;
         String editorOwnerId;
-        boolean editorOpen, prefillConsumed, initialized, busy;
+        boolean editorOpen, prefillConsumed, initialized, busy, customTime, manualLocation;
 
         void save(PlanStore store) {
             if (busy || draft == null) return;
             busy = true;
             String owner = editorOwnerId;
-            store.save(copy(draft), new PlanStore.Callback<Rows.PlannedActivity>() {
+            store.save(draft.copy(), new PlanStore.Callback<Rows.PlannedActivity>() {
                 @Override public void onSuccess(Rows.PlannedActivity value) {
                     busy = false; editorOpen = false; draft = null;
-                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_saved), owner));
+                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_saved), owner, value.spaceId));
                 }
                 @Override public void onError(String message) {
-                    busy = false; completion.setValue(new Outcome(false, message, owner));
+                    busy = false; completion.setValue(new Outcome(false, message, owner, null));
                 }
             });
         }
@@ -111,10 +122,10 @@ public class PlannerActivity extends BaseActivity {
             store.delete(draft.id, new PlanStore.Callback<Void>() {
                 @Override public void onSuccess(Void value) {
                     busy = false; editorOpen = false; draft = null;
-                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_cancelled), owner));
+                    completion.setValue(new Outcome(true, L10n.s(R.string.planner_cancelled), owner, null));
                 }
                 @Override public void onError(String message) {
-                    busy = false; completion.setValue(new Outcome(false, message, owner));
+                    busy = false; completion.setValue(new Outcome(false, message, owner, null));
                 }
             });
         }
@@ -265,6 +276,9 @@ public class PlannerActivity extends BaseActivity {
         state.draft = new Rows.PlannedActivity(); state.draft.kind = "STUDY";
         state.draft.title = L10n.s(R.string.planner_default_study_title);
         state.draftDay = state.selectedDay;
+        state.originalSeriesDay = 0;
+        state.customTime = false;
+        state.manualLocation = false;
         int now = minuteOfDay(TimeProvider.now());
         state.startMinute = state.selectedDay == dayStart(TimeProvider.now()) ? Math.min(1430, ((now + 4) / 5) * 5) : 9 * 60;
         state.endMinute = Math.min(1440, state.startMinute + 60);
@@ -274,9 +288,13 @@ public class PlannerActivity extends BaseActivity {
     private void editPlan(Rows.PlannedActivity plan) {
         Rows.User user = auth.currentUser();
         if (user == null || state.busy) return;
-        state.draft = copy(plan); state.draftDay = dayStart(plan.startsAt);
+        state.draft = plan.copy();
+        state.draftDay = dayStart(plan.seriesStartsAt == 0 ? plan.startsAt : plan.seriesStartsAt);
+        state.originalSeriesDay = plan.repeatWeeks == 0 ? 0 : state.draftDay;
         state.startMinute = minuteOfDay(plan.startsAt);
-        state.endMinute = plan.endsAt == nextDay(state.draftDay) ? 1440 : minuteOfDay(plan.endsAt);
+        state.endMinute = plan.endsAt == nextDay(dayStart(plan.startsAt)) ? 1440 : minuteOfDay(plan.endsAt);
+        state.customTime = !isPresetPeriod();
+        state.manualLocation = isCourseDraft() && plan.spaceId == null && !plan.locationText.isEmpty();
         state.editorOwnerId = user.id; state.editorOpen = true; showEditor();
     }
 
@@ -296,8 +314,14 @@ public class PlannerActivity extends BaseActivity {
         editorView.findViewById(R.id.plan_editor_start).setOnClickListener(this::chooseStart);
         editorView.findViewById(R.id.plan_editor_end).setOnClickListener(this::chooseEnd);
         editorView.findViewById(R.id.plan_editor_space).setOnClickListener(this::chooseSpace);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setTitle(L10n.s(isNewDraft() ? R.string.planner_add_title : R.string.planner_edit_title))
+        editorView.findViewById(R.id.plan_editor_course_type).setOnClickListener(this::chooseCourseType);
+        editorView.findViewById(R.id.plan_editor_preset).setOnClickListener(this::choosePeriod);
+        editorView.findViewById(R.id.plan_editor_repeat).setOnClickListener(this::chooseRepeat);
+        editorView.findViewById(R.id.plan_editor_repeat_end).setOnClickListener(this::chooseRepeatEnd);
+        int title = isNewDraft() ? R.string.planner_add_title : state.originalSeriesDay != 0
+                ? R.string.planner_edit_series : R.string.planner_edit_title;
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(this)
+                .setTitle(L10n.s(title))
                 .setView(editorView).setPositiveButton(L10n.s(R.string.planner_save), null)
                 .setNegativeButton(L10n.s(R.string.planner_cancel), this::cancelEditor);
         if (!isNewDraft()) builder.setNeutralButton(L10n.s(R.string.planner_delete), null);
@@ -310,69 +334,192 @@ public class PlannerActivity extends BaseActivity {
     }
 
     private boolean isNewDraft() { return state.draft.id == null || state.draft.id.isEmpty(); }
+    private boolean isCourseDraft() { return "CLASS".equals(state.draft.kind); }
     private void selectKind(MaterialButtonToggleGroup group, int id, boolean checked) {
         if (!checked || state.draft == null) return;
         captureDraft(); state.draft.kind = id == R.id.plan_editor_class ? "CLASS" : "STUDY";
         String defaultTitle = L10n.s(R.string.planner_default_study_title);
-        if ("CLASS".equals(state.draft.kind) && defaultTitle.equals(titleInput.getText().toString().trim())) titleInput.setText("");
+        if (isCourseDraft() && state.draft.courseType.isEmpty()) {
+            state.draft.courseType = PlanRecurrence.COURSE_TYPES.get(0);
+            if (isNewDraft()) {
+                state.draft.repeatWeeks = 1;
+                setPeriod(0);
+            } else state.customTime = !isPresetPeriod();
+        }
+        if (isCourseDraft() && defaultTitle.equals(titleInput.getText().toString().trim())) titleInput.setText("");
         if ("STUDY".equals(state.draft.kind) && titleInput.getText().toString().trim().isEmpty()) titleInput.setText(defaultTitle);
         bindEditor();
     }
 
     private void bindEditor() {
         if (editorView == null || state.draft == null) return;
-        ((TextView)editorView.findViewById(R.id.plan_editor_date)).setText(L10n.s(R.string.planner_date_dropdown,
-                dateText(state.draftDay, "yyyy年M月d日 E", "MMM d, yyyy, EEE")));
+        boolean course = isCourseDraft();
+        boolean repeating = course && state.draft.repeatWeeks > 0;
+        TextInputLayout title = editorView.findViewById(R.id.plan_editor_title_wrap);
+        title.setHint(L10n.s(course ? R.string.planner_course_name : R.string.planner_study_name));
+        editorDropdown(R.id.plan_editor_date, L10n.s(repeating ? R.string.planner_first_class : R.string.planner_dated,
+                dateText(state.draftDay, "M月d日 E", "MMM d, EEE")));
+        editorView.findViewById(R.id.plan_editor_course_type).setVisibility(course ? View.VISIBLE : View.GONE);
+        editorDropdown(R.id.plan_editor_course_type, L10n.s(R.string.planner_course_type_field,
+                courseTypeLabel(state.draft.courseType)));
+        editorView.findViewById(R.id.plan_editor_preset).setVisibility(course ? View.VISIBLE : View.GONE);
+        String hours = timeRange(state.startMinute, state.endMinute);
+        editorDropdown(R.id.plan_editor_preset, state.customTime
+                ? L10n.s(R.string.planner_custom_period_value, hours) : hours);
+        editorView.findViewById(R.id.plan_editor_custom_times).setVisibility(!course || state.customTime ? View.VISIBLE : View.GONE);
         ((TextView)editorView.findViewById(R.id.plan_editor_start)).setText(
                 L10n.s(R.string.planner_start_time, TimeText.hhmm(state.startMinute)));
         ((TextView)editorView.findViewById(R.id.plan_editor_end)).setText(
                 L10n.s(R.string.planner_end_time, endLabel(state.endMinute)));
         Space space = state.draft.spaceId == null ? null : repo.spaceOf(state.draft.spaceId);
-        String spaceLabel = space != null ? space.name
-                : "CLASS".equals(state.draft.kind) ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room);
-        ((TextView)editorView.findViewById(R.id.plan_editor_space)).setText(
-                L10n.s(R.string.planner_space_dropdown, spaceLabel));
-        editorView.findViewById(R.id.plan_editor_location_wrap).setVisibility("CLASS".equals(state.draft.kind) && space == null ? View.VISIBLE : View.GONE);
+        ((TextView) editorView.findViewById(R.id.plan_editor_space_label)).setText(
+                L10n.s(course ? R.string.planner_course_location : R.string.planner_study_location));
+        String spaceLabel = space != null ? SpaceUi.locationSummary(space.name, space.floorCode, "")
+                : state.draft.spaceId != null ? state.draft.spaceId
+                : course ? L10n.s(state.manualLocation ? R.string.planner_manual_location : R.string.planner_choose_room)
+                : L10n.s(R.string.planner_pending_room);
+        editorDropdown(R.id.plan_editor_space, spaceLabel);
+        editorView.findViewById(R.id.plan_editor_location_wrap).setVisibility(
+                course && state.draft.spaceId == null && state.manualLocation ? View.VISIBLE : View.GONE);
+        editorView.findViewById(R.id.plan_editor_recurrence).setVisibility(course ? View.VISIBLE : View.GONE);
+        editorDropdown(R.id.plan_editor_repeat, L10n.s(REPEAT_LABELS[state.draft.repeatWeeks]));
+        editorView.findViewById(R.id.plan_editor_repeat_end).setVisibility(repeating ? View.VISIBLE : View.GONE);
+        editorDropdown(R.id.plan_editor_repeat_end, state.draft.repeatUntil == 0
+                ? L10n.s(R.string.planner_repeat_unlimited)
+                : L10n.s(R.string.planner_repeat_end_value,
+                        dateText(state.draft.repeatUntil - 1, "yyyy年M月d日", "MMM d, yyyy")));
         setEditorBusy();
     }
 
+    private void editorDropdown(int id, String label) {
+        ((TextView) editorView.findViewById(id)).setText(L10n.s(R.string.planner_date_dropdown, label));
+    }
+
     private void chooseEditorDate(View ignored) {
+        if (!isCourseDraft()) {
+            showEditorCalendar();
+            return;
+        }
         Calendar calendar = calendar(state.draftDay);
-        new DatePickerDialog(this, (picker, year, month, day) -> {
+        int offset = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        calendar.add(Calendar.DAY_OF_MONTH, -offset);
+        long[] dates = new long[7];
+        String[] options = new String[dates.length + 1];
+        for (int i = 0; i < dates.length; i++) {
+            dates[i] = calendar.getTimeInMillis();
+            options[i] = dateText(dates[i], "EEEE · M月d日", "EEEE · MMM d");
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        options[dates.length] = L10n.s(R.string.planner_other_date);
+        showChoice(R.string.planner_choose_weekday, options, offset, which -> {
+            if (which == dates.length) showEditorCalendar();
+            else { state.draftDay = dates[which]; bindEditor(); }
+        });
+    }
+
+    private void showEditorCalendar() {
+        showCalendar(state.draftDay, (picker, year, month, day) -> {
             state.draftDay = dateOf(year, month, day); bindEditor();
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+        }).show();
+    }
+
+    private DatePickerDialog showCalendar(long date, DatePickerDialog.OnDateSetListener listener) {
+        Calendar day = calendar(date);
+        return new DatePickerDialog(this, listener, day.get(Calendar.YEAR), day.get(Calendar.MONTH),
+                day.get(Calendar.DAY_OF_MONTH));
+    }
+
+    private void chooseCourseType(View ignored) {
+        showChoice(R.string.planner_choose_type, labels(COURSE_TYPE_LABELS),
+                PlanRecurrence.COURSE_TYPES.indexOf(state.draft.courseType), which -> {
+                    state.draft.courseType = PlanRecurrence.COURSE_TYPES.get(which);
+                    bindEditor();
+                });
+    }
+
+    private void chooseRepeat(View ignored) {
+        showChoice(R.string.planner_repeat, labels(REPEAT_LABELS), state.draft.repeatWeeks, which -> {
+            state.draft.repeatWeeks = which;
+            bindEditor();
+        });
+    }
+
+    private void chooseRepeatEnd(View ignored) {
+        long initial = state.draft.repeatUntil == 0 ? state.draftDay : state.draft.repeatUntil - 1;
+        DatePickerDialog dialog = showCalendar(initial, (picker, year, month, day) -> {
+            state.draft.repeatUntil = nextDay(dateOf(year, month, day));
+            bindEditor();
+        });
+        dialog.setTitle(L10n.s(R.string.planner_repeat_end));
+        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, L10n.s(R.string.planner_repeat_unlimited), (ignoredDialog, which) -> {
+            state.draft.repeatUntil = 0;
+            bindEditor();
+        });
+        dialog.show();
+    }
+
+    private int selectedPeriod() {
+        for (int i = 0; i < COURSE_PERIODS.length; i++) {
+            if (state.startMinute == COURSE_PERIODS[i][0] && state.endMinute == COURSE_PERIODS[i][1]) return i;
+        }
+        return -1;
+    }
+
+    private boolean isPresetPeriod() { return selectedPeriod() >= 0; }
+
+    private void setPeriod(int period) {
+        state.startMinute = COURSE_PERIODS[period][0];
+        state.endMinute = COURSE_PERIODS[period][1];
+        state.customTime = false;
+    }
+
+    private void choosePeriod(View ignored) {
+        String[] options = new String[COURSE_PERIODS.length + 1];
+        for (int i = 0; i < COURSE_PERIODS.length; i++) {
+            options[i] = timeRange(COURSE_PERIODS[i][0], COURSE_PERIODS[i][1]);
+        }
+        options[COURSE_PERIODS.length] = L10n.s(R.string.planner_custom_period);
+        showChoice(R.string.planner_choose_period, options,
+                state.customTime ? COURSE_PERIODS.length : selectedPeriod(), which -> {
+                    if (which == COURSE_PERIODS.length) state.customTime = true;
+                    else setPeriod(which);
+                    bindEditor();
+                });
+    }
+
+    private void showChoice(int title, String[] labels, int selected, IntConsumer onChoice) {
+        new MaterialAlertDialogBuilder(this).setTitle(title)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    dialog.dismiss(); onChoice.accept(which);
+                })
+                .setNegativeButton(R.string.planner_cancel, null).show();
     }
     private void chooseStart(View ignored) {
-        new TimePickerDialog(this, (picker, hour, minute) -> {
-            state.startMinute = hour * 60 + minute; bindEditor();
-        }, state.startMinute / 60, state.startMinute % 60, true).show();
+        TimeWheelDialog.builder(this, R.string.planner_choose_start_time, state.startMinute, selected -> {
+            state.startMinute = selected;
+            bindEditor();
+        }).show();
     }
+
     private void chooseEnd(View ignored) {
-        int end = state.endMinute % 1440;
-        new TimePickerDialog(this, (picker, hour, minute) -> {
-            int selected = hour * 60 + minute;
-            state.endMinute = selected == 0 ? 1440 : selected; bindEditor();
-        }, end / 60, end % 60, true).show();
+        TimeWheelDialog.builder(this, R.string.planner_choose_end_time, state.endMinute % 1440, selected -> {
+            state.endMinute = selected == 0 ? 1440 : selected;
+            bindEditor();
+        }).show();
     }
 
     private void chooseSpace(View ignored) {
-        if (!repo.isLoaded()) {
-            Toast.makeText(this, L10n.s(R.string.planner_catalog_unavailable), Toast.LENGTH_SHORT).show(); return;
-        }
-        List<Space> rooms = new ArrayList<>(); List<String> labels = new ArrayList<>();
-        labels.add("CLASS".equals(state.draft.kind)
-                ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room));
-        int selected = 0;
-        for (Space space : repo.allSpaces()) if (isClassroom(space)) {
-            rooms.add(space);
-            labels.add(L10n.s(R.string.planner_room_option, space.name, space.building, space.floorCode));
-            if (space.id.equals(state.draft.spaceId)) selected = rooms.size();
-        }
-        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.planner_choose_room))
-                .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
-                    state.draft.spaceId = which == 0 ? null : rooms.get(which - 1).id;
-                    dialog.dismiss(); bindEditor();
-                }).setNegativeButton(L10n.s(R.string.planner_cancel), null).show();
+        boolean course = isCourseDraft();
+        new PlannerRoomPicker(this, repo.allSpaces(), state.editorOwnerId).show(course, space -> {
+            state.draft.spaceId = space.id;
+            state.manualLocation = false;
+            locationInput.setText("");
+            bindEditor();
+        }, () -> {
+            state.draft.spaceId = null;
+            state.manualLocation = course;
+            bindEditor();
+        });
     }
 
     private void captureDraft() {
@@ -391,13 +538,23 @@ public class PlannerActivity extends BaseActivity {
         captureDraft();
         if (state.draft.title.isEmpty()) { showEditorError(L10n.s(R.string.planner_error_title_required)); return; }
         if (state.endMinute <= state.startMinute) { showEditorError(L10n.s(R.string.planner_error_end_before_start)); return; }
+        if (isCourseDraft() && state.draft.repeatWeeks > 0 && state.draft.repeatUntil != 0
+                && state.draft.repeatUntil <= state.draftDay) {
+            showEditorError(L10n.s(R.string.planner_error_repeat_end));
+            return;
+        }
+        state.resultDay = state.originalSeriesDay != 0 && state.originalSeriesDay == state.draftDay
+                && isCourseDraft() && state.draft.repeatWeeks > 0 ? state.selectedDay : state.draftDay;
         editorError.setVisibility(View.GONE); state.save(store); setEditorBusy();
     }
 
     private void confirmDelete(View ignored) {
         if (state.busy) return;
-        new AlertDialog.Builder(this).setTitle(L10n.s(R.string.planner_delete_title))
-                .setPositiveButton(L10n.s(R.string.planner_delete), (dialog, which) -> { state.delete(store); setEditorBusy(); })
+        new MaterialAlertDialogBuilder(this).setTitle(state.originalSeriesDay != 0
+                        ? R.string.planner_delete_series_title : R.string.planner_delete_title)
+                .setPositiveButton(L10n.s(R.string.planner_delete), (dialog, which) -> {
+                    state.resultDay = state.selectedDay; state.delete(store); setEditorBusy();
+                })
                 .setNegativeButton(L10n.s(R.string.planner_keep), null).show();
     }
 
@@ -410,7 +567,9 @@ public class PlannerActivity extends BaseActivity {
         editor.getButton(AlertDialog.BUTTON_POSITIVE).setText(enabled
                 ? L10n.s(R.string.planner_save) : L10n.s(R.string.planner_saving));
         for (int id : new int[]{R.id.plan_editor_class, R.id.plan_editor_study, R.id.plan_editor_title,
-                R.id.plan_editor_location, R.id.plan_editor_date, R.id.plan_editor_start, R.id.plan_editor_end, R.id.plan_editor_space})
+                R.id.plan_editor_location, R.id.plan_editor_date, R.id.plan_editor_start, R.id.plan_editor_end,
+                R.id.plan_editor_space, R.id.plan_editor_course_type, R.id.plan_editor_preset,
+                R.id.plan_editor_repeat, R.id.plan_editor_repeat_end})
             editorView.findViewById(id).setEnabled(enabled);
     }
 
@@ -420,7 +579,8 @@ public class PlannerActivity extends BaseActivity {
         Rows.User current = auth.currentUser();
         if (current == null || !current.id.equals(outcome.ownerId)) { closeEditor(true); refresh(); return; }
         if (outcome.success) {
-            state.selectedDay = state.draftDay; closeEditor(false);
+            PlannerRoomPicker.remember(this, outcome.ownerId, outcome.savedSpaceId);
+            state.selectedDay = state.resultDay; closeEditor(false);
             Toast.makeText(this, outcome.message, Toast.LENGTH_SHORT).show(); refresh();
         } else { showEditorError(outcome.message); setEditorBusy(); }
     }
@@ -428,6 +588,8 @@ public class PlannerActivity extends BaseActivity {
     private void showEditorError(String message) {
         if (editorError != null && editor != null) {
             editorError.setText(message == null ? L10n.s(R.string.planner_error_save) : message); editorError.setVisibility(View.VISIBLE);
+            TextView error = editorError;
+            error.post(() -> error.requestRectangleOnScreen(new Rect(0, 0, error.getWidth(), error.getHeight())));
         } else Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
     private void cancelEditor(android.content.DialogInterface ignored) { if (!state.busy) closeEditor(true); }
@@ -453,8 +615,10 @@ public class PlannerActivity extends BaseActivity {
             Rows.PlannedActivity plan = items.get(position);
             holder.time.setText(L10n.s(R.string.planner_time_range, format(plan.startsAt, "HH:mm"),
                     plan.endsAt == nextDay(dayStart(plan.startsAt)) ? "24:00" : format(plan.endsAt, "HH:mm")));
-            holder.kind.setText("STUDY".equals(plan.kind)
-                    ? L10n.s(R.string.planner_kind_study_plan) : L10n.s(R.string.planner_kind_class_plan));
+            String kind = "STUDY".equals(plan.kind) ? L10n.s(R.string.planner_kind_study_plan)
+                    : plan.courseType.isEmpty() ? L10n.s(R.string.planner_kind_class_plan) : courseTypeLabel(plan.courseType);
+            holder.kind.setText(plan.repeatWeeks == 0 ? kind
+                    : L10n.s(R.string.planner_kind_with_repeat, kind, L10n.s(REPEAT_LABELS[plan.repeatWeeks])));
             holder.kind.setTextColor("STUDY".equals(plan.kind) ? 0xFF00856A : 0xFF3268B8);
             holder.title.setText(plan.title);
             Space space = plan.spaceId == null ? null : repo.spaceOf(plan.spaceId);
@@ -487,6 +651,9 @@ public class PlannerActivity extends BaseActivity {
             Rows.PlannedActivity draft = state.draft;
             out.putString("draft_id", draft.id); out.putString("draft_space", draft.spaceId);
             out.putString("draft_kind", draft.kind); out.putString("draft_title", draft.title); out.putString("draft_location", draft.locationText);
+            out.putString("draft_course_type", draft.courseType); out.putInt("draft_repeat_weeks", draft.repeatWeeks);
+            out.putLong("draft_repeat_until", draft.repeatUntil); out.putLong("draft_series_day", state.originalSeriesDay);
+            out.putBoolean("draft_custom_time", state.customTime); out.putBoolean("draft_manual_location", state.manualLocation);
             out.putLong("draft_day", state.draftDay); out.putInt("draft_start", state.startMinute); out.putInt("draft_end", state.endMinute);
         }
         super.onSaveInstanceState(out);
@@ -499,6 +666,10 @@ public class PlannerActivity extends BaseActivity {
         state.draft.spaceId = saved.getString("draft_space"); state.draft.kind = saved.getString("draft_kind", "STUDY");
         state.draft.title = saved.getString("draft_title", L10n.s(R.string.planner_default_study_title));
         state.draft.locationText = saved.getString("draft_location", "");
+        state.draft.courseType = saved.getString("draft_course_type", "");
+        state.draft.repeatWeeks = saved.getInt("draft_repeat_weeks"); state.draft.repeatUntil = saved.getLong("draft_repeat_until");
+        state.originalSeriesDay = saved.getLong("draft_series_day");
+        state.customTime = saved.getBoolean("draft_custom_time"); state.manualLocation = saved.getBoolean("draft_manual_location");
         state.draftDay = saved.getLong("draft_day", state.selectedDay); state.startMinute = saved.getInt("draft_start", 540); state.endMinute = saved.getInt("draft_end", 600);
     }
     @Override protected void onDestroy() {
@@ -527,9 +698,18 @@ public class PlannerActivity extends BaseActivity {
         return formatter.format(new Date(timestamp));
     }
     private static String endLabel(int minute) { return minute == 1440 ? "24:00" : TimeText.hhmm(minute); }
-    private static Rows.PlannedActivity copy(Rows.PlannedActivity source) {
-        Rows.PlannedActivity copy = new Rows.PlannedActivity(); copy.id = source.id; copy.ownerId = source.ownerId;
-        copy.spaceId = source.spaceId; copy.kind = source.kind; copy.title = source.title; copy.locationText = source.locationText;
-        copy.startsAt = source.startsAt; copy.endsAt = source.endsAt; copy.createdAt = source.createdAt; copy.updatedAt = source.updatedAt; return copy;
+    private static String timeRange(int start, int end) {
+        return L10n.s(R.string.planner_time_range, TimeText.hhmm(start), endLabel(end));
+    }
+
+    private static String courseTypeLabel(String type) {
+        int index = PlanRecurrence.COURSE_TYPES.indexOf(type);
+        return L10n.s(index < 0 ? R.string.planner_choose_type : COURSE_TYPE_LABELS[index]);
+    }
+
+    private static String[] labels(int[] resources) {
+        String[] result = new String[resources.length];
+        for (int i = 0; i < resources.length; i++) result[i] = L10n.s(resources[i]);
+        return result;
     }
 }

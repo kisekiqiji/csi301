@@ -36,16 +36,14 @@
     <string name="planner_end">End</string>
     <string name="planner_start_time">Start %1$s</string>
     <string name="planner_end_time">End %1$s</string>
-    <string name="planner_editor_note">Each plan is for one specific date; choosing 00:00 as the end time means 24:00 that same day.</string>
+    <string name="planner_choose_start_time">Choose start time</string>
+    <string name="planner_choose_end_time">Choose end time</string>
     <string name="planner_time_range">%1$s—%2$s</string>
 
     <string name="planner_pending_room">Pending classroom</string>
-    <string name="planner_other_location">Other / typed location</string>
     <string name="planner_space_dropdown">%1$s ▾</string>
-    <string name="planner_room_option">%1$s · %2$s · %3$s</string>
     <string name="planner_location_with_space">%1$s · %2$s</string>
     <string name="planner_choose_room">Choose a specific classroom</string>
-    <string name="planner_catalog_unavailable">The space catalogue is unavailable right now. You can save it as pending or type the class location.</string>
 
 
     <string name="planner_add_title">Add plan</string>
@@ -66,4 +64,38 @@
     <string name="planner_location_missing">No location entered</string>
     <string name="planner_view_classroom">View classroom</string>
     <string name="planner_item_tip">Tap to edit or cancel the plan</string>
+    <string name="planner_course_name">Course name (e.g. CSI301)</string>
+    <string name="planner_study_name">Self-study title</string>
+    <string name="planner_time_heading">Time</string>
+    <string name="planner_first_class">First class · %1$s</string>
+    <string name="planner_dated">Date · %1$s</string>
+    <string name="planner_choose_weekday">Choose a weekday</string>
+    <string name="planner_other_date">Choose another date</string>
+    <string name="planner_choose_type">Choose course type</string>
+    <string name="planner_course_type_field">Course type · %1$s</string>
+    <string name="planner_type_lecture">Lecture</string>
+    <string name="planner_type_lab">Lab</string>
+    <string name="planner_type_tutorial">Tutorial</string>
+    <string name="planner_type_seminar">Seminar</string>
+    <string name="planner_type_other">Other</string>
+    <string name="planner_choose_period">Choose a class time</string>
+    <string name="planner_custom_period">Custom time</string>
+    <string name="planner_custom_period_value">Custom · %1$s</string>
+    <string name="planner_course_location">Class location</string>
+    <string name="planner_study_location">Self-study location</string>
+    <string name="planner_manual_location">Enter location manually</string>
+    <string name="planner_room_search">Search by room number</string>
+    <string name="planner_room_empty">No matching classrooms</string>
+    <string name="planner_room_recent">Recently used · %1$s</string>
+    <string name="planner_repeat">Repeat</string>
+    <string name="planner_repeat_once">Once</string>
+    <string name="planner_repeat_weekly">Weekly</string>
+    <string name="planner_repeat_fortnightly">Every two weeks</string>
+    <string name="planner_repeat_end">End date</string>
+    <string name="planner_repeat_end_value">End date · %1$s</string>
+    <string name="planner_repeat_unlimited">No end date</string>
+    <string name="planner_error_repeat_end">The end date must be on or after the first class.</string>
+    <string name="planner_kind_with_repeat">%1$s · %2$s</string>
+    <string name="planner_edit_series">Edit course series</string>
+    <string name="planner_delete_series_title">Cancel this entire course series?</string>
 </resources>

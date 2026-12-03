@@ -118,7 +118,7 @@ public class RoomDetailActivity extends BaseActivity {
             if (space == null) { status.setText(L10n.s(R.string.room_status_space_missing)); return; }
             ((MaterialToolbar)findViewById(R.id.toolbar)).setTitle(space.name);
             ((TextView)findViewById(R.id.tv_title)).setText(space.name);
-            ((TextView)findViewById(R.id.tv_meta)).setText(SpaceUi.subtitle(space) + "\n" + repo.dataLabel());
+            ((TextView)findViewById(R.id.tv_meta)).setText(SpaceUi.subtitle(space));
             ChipGroup facilities = findViewById(R.id.chips_fac);
             facilities.removeAllViews();
             for (String label : space.facilityList()) {

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Category tabs and zone filter -->
-    <string name="booking_category_all">All</string>
+    <string name="booking_category_all">All zones</string>
+    <string name="booking_zone_dropdown" translatable="false">▾</string>
     <string name="booking_category_discussion_room">Discussion room</string>
     <string name="booking_category_quiet_pod">Quiet pod</string>
     <string name="booking_category_discussion_area">Discussion area</string>
@@ -15,7 +16,6 @@
     <string name="booking_now_empty">No %1$s is available right now. See all resources below.</string>
     <string name="booking_now_free_until">Free now · until %1$s</string>
     <string name="booking_now_seats">Seats free now · %1$d/%2$d</string>
-    <string name="booking_now_slots">Bookable now · %1$d slots left</string>
     <string name="booking_empty">No resources in this zone yet.</string>
     <string name="booking_library_subtitle">Library · %1$d seats</string>
     <string name="booking_group_with_space">%1$s · %2$s</string>
@@ -28,15 +28,15 @@
     <string name="booking_timetable_soon">Class soon</string>
     <string name="booking_timetable_in_class">In class</string>
     <string name="booking_timetable_unknown">Timetable status unknown</string>
-    <string name="booking_slots_unknown">View booking timeline</string>
     <string name="booking_slots_none">No booking slots offered today</string>
-    <string name="booking_slots_stat">%1$d/%2$d time slots free</string>
+    <string name="booking_no_remaining_slots">No bookable time left today</string>
+    <string name="booking_longest_remaining">Longest remaining today %1$s–%2$s</string>
 
     <!-- Booking detail -->
     <string name="booking_detail_loading">Loading resource data…</string>
     <string name="booking_detail_load_failed">Cannot load resource data. Tap to retry.\n%1$s</string>
     <string name="booking_detail_group_missing">This booking group no longer exists. Go back and pick another.</string>
-    <string name="booking_detail_meta">%1$s · %2$s\n%3$s</string>
+    <string name="booking_detail_meta">%1$s · %2$s</string>
     <string name="booking_reserve">Go and make a reservation</string>
     <string name="booking_reserve_unconfigured">Booking link not configured yet</string>
     <string name="booking_favorite">Favorite</string>
@@ -49,6 +49,9 @@
     <string name="booking_slot_free">Free</string>
     <string name="booking_slot_booked">Booked</string>
     <string name="booking_slot_timeline_title">Booking timeline</string>
+    <string name="booking_slot_timeline_header">Booking timeline · %1$s–%2$s</string>
+    <string name="booking_longest_free">Longest free window %1$s–%2$s (%3$s)</string>
+    <string name="booking_no_free_slots_day">No bookable time on this day</string>
     <string name="booking_slot_timeline_legend">Green Free · Blue Booked · Gray No slot</string>
     <string name="booking_slot_legend">Green = available · Yellow-green = partly free · Yellow = reserved · Gray = unavailable · Blue-gray = unknown</string>
     <string name="booking_room_plans">View classroom free windows and self-study plans</string>

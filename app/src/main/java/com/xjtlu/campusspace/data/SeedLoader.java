@@ -64,16 +64,18 @@ public final class SeedLoader {
         final Set<String> documentedClassroomBuildings;
         final Set<String> documentedClassroomIds;
         final Map<String, Space.TableSeating> tableSeating;
+        final Map<String, Integer> minimumOccupancy;
 
         SeededCatalog(JSONArray buildings, Set<String> printerIds, Set<String> bookingResourceIds,
                       Set<String> documentedClassroomBuildings, Set<String> documentedClassroomIds,
-                      Map<String, Space.TableSeating> tableSeating) {
+                      Map<String, Space.TableSeating> tableSeating, Map<String, Integer> minimumOccupancy) {
             this.buildings = buildings;
             this.printerIds = printerIds;
             this.bookingResourceIds = bookingResourceIds;
             this.documentedClassroomBuildings = documentedClassroomBuildings;
             this.documentedClassroomIds = documentedClassroomIds;
             this.tableSeating = tableSeating;
+            this.minimumOccupancy = minimumOccupancy;
         }
     }
 
@@ -122,7 +124,7 @@ public final class SeedLoader {
                 } catch (Exception e) { throw new IllegalStateException("初始化校园数据失败", e); }
             });
             return new SeededCatalog(catalog, printers.keySet(), bookings.resources.keySet(),
-                    documentedBuildings, documentedClassrooms.keySet(), tableSeating);
+                    documentedBuildings, documentedClassrooms.keySet(), tableSeating, bookings.minimumOccupancy);
         } catch (Exception e) { throw new IllegalStateException("读取本地演示数据失败", e); }
     }
 
@@ -196,6 +198,7 @@ public final class SeedLoader {
         final Map<String, Rows.Space> spaces = new LinkedHashMap<>();
         final Map<String, Rows.BookingGroup> groups = new LinkedHashMap<>();
         final Map<String, Rows.BookingResource> resources = new LinkedHashMap<>();
+        final Map<String, Integer> minimumOccupancy = new LinkedHashMap<>();
 
         void add(List<JSONObject> items, String category, String spaceType) throws Exception {
             for (JSONObject item : items) {
@@ -203,6 +206,8 @@ public final class SeedLoader {
                 Rows.Space row = space(id, item.getString("building"), item.getInt("floor"),
                         item.getString("name"), spaceType, floors);
                 row.capacity = item.getInt("capacity");
+                int minimum = item.optInt("minimumOccupancy");
+                if (minimum > 0 && minimum < row.capacity) minimumOccupancy.put(id, minimum);
                 row.showInPublicList = true;
                 spaces.put(id, row);
                 Rows.BookingGroup zone = group(groups, category, item.getString("zone"), "SLOTS");
@@ -376,7 +381,21 @@ public final class SeedLoader {
 
     private static void refreshDemoIfNeeded(AppDatabase db, JSONObject seed) throws Exception {
         long now = TimeProvider.now();
+        String bookingPrefix = "DEMO-BOOKING-V" + seed.getJSONObject("meta").getInt("bookingScheduleVersion") + "-";
         List<Rows.SyncRun> existingRuns = db.dao().syncRuns();
+        Set<String> outdatedBookingGroups = new LinkedHashSet<>();
+        for (Rows.SyncRun run : existingRuns) {
+            if (BOOKING.equals(run.sourceId) && "SLOTS".equals(run.dataKind) && !run.id.startsWith(bookingPrefix)) {
+                outdatedBookingGroups.add(run.scopeKey);
+            }
+        }
+        if (!outdatedBookingGroups.isEmpty()) {
+            List<String> groupIds = new ArrayList<>(outdatedBookingGroups);
+            db.dao().deleteDemoSlotsForGroups(groupIds);
+            db.dao().deleteDemoSlotRunsForGroups(groupIds);
+            existingRuns.removeIf(run -> BOOKING.equals(run.sourceId) && "SLOTS".equals(run.dataKind)
+                    && outdatedBookingGroups.contains(run.scopeKey));
+        }
         Map<String, List<JSONObject>> lectures = new HashMap<>(), slots = new HashMap<>();
         Set<String> seedRooms = new HashSet<>(); for (JSONObject r : items(seed, "rooms")) seedRooms.add(r.getString("id"));
         for (JSONObject t : items(seed, "lectures")) lectures.computeIfAbsent(t.getString("roomId"), x -> new ArrayList<>()).add(t);
@@ -401,7 +420,9 @@ public final class SeedLoader {
         List<Rows.BookingResource> resources = db.dao().bookingResources();
         for (Rows.BookingGroup group : db.dao().bookingGroups()) {
             if (!"SLOTS".equals(group.displayMode) || fresh(existingRuns, BOOKING, "SLOTS", group.id, now, -1, 3)) continue;
-            SnapshotImporter.Snapshot s = new SnapshotImporter.Snapshot(run(BOOKING, "SLOTS", group.id, now));
+            Rows.SyncRun bookingRun = run(BOOKING, "SLOTS", group.id, now);
+            bookingRun.id = bookingPrefix + UUID.randomUUID();
+            SnapshotImporter.Snapshot s = new SnapshotImporter.Snapshot(bookingRun);
             for (Rows.BookingResource r : resources) {
                 if (!group.id.equals(r.groupId) || !BOOKING.equals(r.sourceId)) continue;
                 for (JSONObject t : slots.getOrDefault(r.id, Collections.emptyList())) {

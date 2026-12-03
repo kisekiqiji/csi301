@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.StringRes;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.core.TimeProvider;
@@ -28,25 +29,28 @@ public final class SpaceUi {
     private SpaceUi() {}
 
     public static String typeLabel(Space s) {
-        if (s.isDiscussionArea()) return L10n.s(R.string.common_type_discussion_area);
+        return L10n.s(typeLabelRes(s));
+    }
+
+    @StringRes public static int typeLabelRes(Space s) {
+        if (s.isDiscussionArea()) return R.string.common_type_discussion_area;
         switch (s.type == null ? "" : s.type) {
             case "CLASSROOM":
-                if ("STANDARD_CLASSROOM".equals(s.size)) return L10n.s(R.string.common_type_standard_classroom);
-                if ("LECTURE_THEATRE".equals(s.size)) return L10n.s(R.string.common_type_lecture_theatre);
-                if ("LARGE_LECTURE_THEATRE".equals(s.size)) return L10n.s(R.string.common_type_large_lecture_theatre);
-                if ("FLEXIBLE_TEACHING".equals(s.size)) return L10n.s(R.string.common_type_flexible_teaching);
-                if ("COMPUTER_LAB".equals(s.size)) return L10n.s(R.string.common_type_computer_lab);
-                if ("MEETING_ROOM".equals(s.size)) return L10n.s(R.string.common_type_meeting_room);
-                if ("TRAINING_ROOM".equals(s.size)) return L10n.s(R.string.common_type_training_room);
-                return "LARGE".equals(s.size) ? L10n.s(R.string.common_type_classroom_large)
-                        : L10n.s(R.string.common_type_classroom);
-            case "DISCUSSION_ROOM": return L10n.s(R.string.common_type_discussion_room);
-            case "QUIET_POD": return L10n.s(R.string.common_type_quiet_pod);
-            case Space.TYPE_BOOKABLE_DISCUSSION_AREA: return L10n.s(R.string.common_type_discussion_area);
-            case "PUBLIC_REST": return L10n.s(R.string.common_type_public_rest);
-            case Space.TYPE_OPEN_SEATING: case "OPEN_SEAT_AREA": return L10n.s(R.string.common_type_open_seating);
-            case "LIBRARY_AREA": return L10n.s(R.string.common_type_library_area);
-            default: return L10n.s(R.string.common_type_public_space);
+                if ("STANDARD_CLASSROOM".equals(s.size)) return R.string.common_type_standard_classroom;
+                if ("LECTURE_THEATRE".equals(s.size)) return R.string.common_type_lecture_theatre;
+                if ("LARGE_LECTURE_THEATRE".equals(s.size)) return R.string.common_type_large_lecture_theatre;
+                if ("FLEXIBLE_TEACHING".equals(s.size)) return R.string.common_type_flexible_teaching;
+                if ("COMPUTER_LAB".equals(s.size)) return R.string.common_type_computer_lab;
+                if ("MEETING_ROOM".equals(s.size)) return R.string.common_type_meeting_room;
+                if ("TRAINING_ROOM".equals(s.size)) return R.string.common_type_training_room;
+                return "LARGE".equals(s.size) ? R.string.common_type_classroom_large : R.string.common_type_classroom;
+            case "DISCUSSION_ROOM": return R.string.common_type_discussion_room;
+            case "QUIET_POD": return R.string.common_type_quiet_pod;
+            case Space.TYPE_BOOKABLE_DISCUSSION_AREA: return R.string.common_type_discussion_area;
+            case "PUBLIC_REST": return R.string.common_type_public_rest;
+            case Space.TYPE_OPEN_SEATING: case "OPEN_SEAT_AREA": return R.string.common_type_open_seating;
+            case "LIBRARY_AREA": return R.string.common_type_library_area;
+            default: return R.string.common_type_public_space;
         }
     }
 
@@ -57,9 +61,16 @@ public final class SpaceUi {
         }
         String floor = s.floorCode == null || s.floorCode.isEmpty() ? s.floor + "F" : s.floorCode;
         String type = typeLabel(s);
+        if (s.hasCapacityRange()) {
+            return L10n.s(R.string.common_space_subtitle, s.building, floor, type) + " · " + capacityRange(s);
+        }
         return s.capacity > 0
                 ? L10n.s(R.string.common_space_subtitle_capacity, s.building, floor, type, s.capacity)
                 : L10n.s(R.string.common_space_subtitle, s.building, floor, type);
+    }
+
+    public static String capacityRange(Space space) {
+        return L10n.s(R.string.common_capacity_range, space.minimumOccupancy, space.capacity);
     }
 
     public static StatusCalculator.State state(Repo repo, Space s) {

@@ -1,39 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="false">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-        android:paddingHorizontal="20dp" android:paddingTop="6dp" android:paddingBottom="10dp">
-        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/plan_editor_kind"
-            android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
-            <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_class"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_kind_class" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_study"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_kind_study" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/plan_editor_kind"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_class"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/planner_kind_class" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_study"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/planner_kind_study" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
-        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/planner_title_hint">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/plan_editor_title"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:maxLength="80" android:inputType="textCapSentences" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/plan_editor_title_wrap"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/planner_title_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/plan_editor_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:maxLength="80"
+                android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_date"
-            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/planner_choose_date" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_start"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/planner_start" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_end"
-                style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="@string/planner_end" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/plan_editor_course_type"
+            style="@style/Widget.CampusSpace.PlannerField"
+            android:text="@string/planner_choose_type"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Widget.CampusSpace.PlannerLabel"
+            android:text="@string/planner_time_heading" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/plan_editor_date"
+            style="@style/Widget.CampusSpace.PlannerField"
+            android:text="@string/planner_choose_date" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/plan_editor_preset"
+            style="@style/Widget.CampusSpace.PlannerField"
+            android:text="@string/planner_choose_period"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/plan_editor_custom_times"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_start"
+                style="@style/Widget.CampusSpace.PlannerField"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/planner_start" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_end"
+                style="@style/Widget.CampusSpace.PlannerField"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/planner_end" />
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/planner_editor_note"
-            android:textColor="@color/text_secondary" android:textSize="11sp" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/plan_editor_space"
-            style="?attr/materialButtonOutlinedStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/planner_pending_room" />
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/plan_editor_location_wrap"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/planner_location_hint">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/plan_editor_location"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:maxLength="120" />
+
+        <TextView
+            android:id="@+id/plan_editor_space_label"
+            style="@style/Widget.CampusSpace.PlannerLabel"
+            android:text="@string/planner_study_location" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/plan_editor_space"
+            style="@style/Widget.CampusSpace.PlannerField"
+            android:text="@string/planner_pending_room" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/plan_editor_location_wrap"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:hint="@string/planner_location_hint"
+            android:visibility="gone">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/plan_editor_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLength="120"
+                android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
-        <TextView android:id="@+id/plan_editor_error" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textColor="#B42318" android:textSize="13sp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+
+        <LinearLayout
+            android:id="@+id/plan_editor_recurrence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Widget.CampusSpace.PlannerLabel"
+                android:text="@string/planner_repeat" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_repeat"
+                style="@style/Widget.CampusSpace.PlannerField"
+                android:text="@string/planner_repeat_weekly" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/plan_editor_repeat_end"
+                style="@style/Widget.CampusSpace.PlannerField"
+                android:text="@string/planner_repeat_unlimited" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/plan_editor_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#B42318"
+            android:textSize="13sp"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="polite" />
     </LinearLayout>
 </ScrollView>

@@ -5,13 +5,11 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,12 +17,10 @@ import com.google.android.material.tabs.TabLayout;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.BookableAdapter;
 import com.xjtlu.campusspace.adapter.BookableVM;
-import com.xjtlu.campusspace.core.StatusCalculator;
+import com.xjtlu.campusspace.core.BookingSchedule;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.data.Repo;
-import com.xjtlu.campusspace.data.entity.BookableSlot;
-import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
@@ -45,7 +41,8 @@ public class BookingFragment extends Fragment {
     private String groupId;
     private final List<Rows.BookingGroup> groups = new ArrayList<>();
     private TabLayout tabs;
-    private Spinner spinner;
+    private View zoneRow, zoneArrow;
+    private TextView zoneValue;
     private RecyclerView rv;
     private TextView empty;
     private LinearLayout nowContainer;
@@ -60,7 +57,9 @@ public class BookingFragment extends Fragment {
 
     @Override public void onViewCreated(@NonNull View v, @Nullable Bundle state) {
         repo = Repo.get(requireContext());
-        spinner = v.findViewById(R.id.spinner_zone);
+        zoneRow = v.findViewById(R.id.booking_zone_row);
+        zoneValue = v.findViewById(R.id.booking_zone_value);
+        zoneArrow = v.findViewById(R.id.booking_zone_arrow);
         empty = v.findViewById(R.id.tv_empty);
         nowContainer = v.findViewById(R.id.container_now);
         nowEmpty = v.findViewById(R.id.tv_now_empty);
@@ -83,13 +82,6 @@ public class BookingFragment extends Fragment {
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}
-        });
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View child, int position, long id) {
-                groupId = position > 0 && position <= groups.size() ? groups.get(position - 1).id : null;
-                refresh();
-            }
-            @Override public void onNothingSelected(AdapterView<?> p) {}
         });
         buildGroups();
         repo.ensureLoaded(() -> {
@@ -119,16 +111,50 @@ public class BookingFragment extends Fragment {
             groupId = null;
         }
         groups.clear(); groups.addAll(repo.bookingGroups(CATEGORIES[category]));
-        List<String> labels = new ArrayList<>(); labels.add(L10n.s(R.string.booking_category_all));
-        int selected = 0;
-        for (Rows.BookingGroup group : groups) {
-            labels.add(group.label);
-            if (group.id.equals(groupId)) selected = labels.size() - 1;
-        }
-        ArrayAdapter<String> choices = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, labels);
-        choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(choices); spinner.setSelection(selected);
+        updateZoneSelector();
         refresh();
+    }
+
+    private void updateZoneSelector() {
+        String label = L10n.s(R.string.booking_category_all);
+        boolean selected = false;
+        for (Rows.BookingGroup group : groups) {
+            if (group.id.equals(groupId)) {
+                label = group.label;
+                selected = true;
+                break;
+            }
+        }
+        if (!selected) groupId = null;
+        if (groups.size() == 1) label = groups.get(0).label;
+        zoneValue.setText(label);
+        zoneRow.setVisibility(groups.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean canSelect = groups.size() > 1;
+        zoneArrow.setVisibility(canSelect ? View.VISIBLE : View.GONE);
+        zoneRow.setOnClickListener(canSelect ? this::pickZone : null);
+        zoneRow.setClickable(canSelect);
+        zoneRow.setFocusable(canSelect);
+    }
+
+    private void pickZone(View view) {
+        List<Rows.BookingGroup> options = new ArrayList<>(groups);
+        String[] labels = new String[options.size() + 1];
+        labels[0] = L10n.s(R.string.booking_category_all);
+        int checked = 0;
+        for (int i = 0; i < options.size(); i++) {
+            Rows.BookingGroup group = options.get(i);
+            labels[i + 1] = group.label;
+            if (group.id.equals(groupId)) checked = i + 1;
+        }
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.booking_zone)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    groupId = which == 0 ? null : options.get(which - 1).id;
+                    dialog.dismiss();
+                    updateZoneSelector();
+                    refresh();
+                    rv.scrollToPosition(0);
+                })
+                .setNegativeButton(R.string.home_cancel, null).show();
     }
 
     private void open(BookableVM vm) {
@@ -146,6 +172,7 @@ public class BookingFragment extends Fragment {
     private void refresh() {
         if (repo == null || getView() == null || !repo.isLoaded()) return;
         List<BookableVM> items = new ArrayList<>();
+        int nowMin = TimeProvider.minuteOfDay();
         for (Rows.BookingGroup group : groups) {
             if (groupId != null && !groupId.equals(group.id)) continue;
             List<Rows.BookingResource> resources = repo.bookingResources(group.id);
@@ -173,45 +200,34 @@ public class BookingFragment extends Fragment {
             }
             for (Rows.BookingResource resource : resources) {
                 Space space = repo.spaceOf(resource.spaceId);
+                BookingSchedule schedule = BookableVM.MODE_TIMELINE.equals(group.displayMode) && space != null
+                        ? BookingSchedule.fromTimetable(repo.lecturesOn(resource.spaceId, 0))
+                        : BookingSchedule.of(repo.slotsOf(resource.id, 0));
+                BookingSchedule.Range longest = schedule.longestFreeAfter(nowMin);
                 String stat;
-                int statusColor = 0xFF7D8592;
-                boolean freeNow = false;
-                int freeUnits = 0, totalUnits = 0, freeUntilMin = -1;
-                if (BookableVM.MODE_TIMELINE.equals(group.displayMode)) {
-                    int nowMin = TimeProvider.minuteOfDay();
-                    List<Lecture> lectures = repo.lecturesOn(resource.spaceId, 0);
-                    StatusCalculator.State status = space == null ? StatusCalculator.State.UNKNOWN
-                            : StatusCalculator.of(lectures, nowMin);
-                    stat = status == StatusCalculator.State.FREE ? L10n.s(R.string.booking_timetable_free)
-                            : status == StatusCalculator.State.SOON ? L10n.s(R.string.booking_timetable_soon)
-                            : status == StatusCalculator.State.IN_CLASS ? L10n.s(R.string.booking_timetable_in_class)
-                            : L10n.s(R.string.booking_timetable_unknown);
-                    statusColor = status == StatusCalculator.State.FREE ? 0xFF0E9F6E
-                            : status == StatusCalculator.State.UNKNOWN ? 0xFF7D8592 : 0xFFE5A000;
-                    freeNow = status == StatusCalculator.State.FREE;
-                    if (freeNow) {
-                        Lecture next = StatusCalculator.nextLecture(lectures, nowMin);
-                        freeUntilMin = next == null ? 22 * 60 : Math.min(22 * 60, next.startMin);
-                        freeUnits = Math.max(0, freeUntilMin - nowMin);
-                    }
+                int statusColor;
+                if (longest != null) {
+                    stat = L10n.s(R.string.booking_longest_remaining, TimeText.hhmm(longest.startMin),
+                            TimeText.hhmm(longest.endMin));
+                    statusColor = 0xFF0E9F6E;
+                } else if (schedule.ranges.isEmpty()) {
+                    stat = L10n.s(R.string.booking_slots_none);
+                    statusColor = 0xFF7D8592;
                 } else {
-                    int[] st = repo.slotStats(resource.id, 0);
-                    stat = st[0] < 0 ? L10n.s(R.string.booking_slots_unknown)
-                            : st[1] == 0 ? L10n.s(R.string.booking_slots_none)
-                            : L10n.s(R.string.booking_slots_stat, st[0], st[1]);
-                    if (st[0] >= 0 && st[1] > 0) statusColor = color(st[0], st[1]);
-                    int[] now = nowSlotStats(resource.id, TimeProvider.minuteOfDay());
-                    freeNow = now[0] > 0;
-                    freeUnits = now[1];
-                    totalUnits = now[2];
+                    stat = L10n.s(R.string.booking_no_remaining_slots);
+                    statusColor = 0xFFE05252;
                 }
                 BookableVM vm = new BookableVM(resource.id, resource.label,
                         space == null ? group.label
                                 : L10n.s(R.string.booking_group_with_space, group.label, SpaceUi.subtitle(space)),
                         L10n.s(LABEL_IDS[category]), stat, statusColor, repo.bookingUrlForResource(resource.id), group.displayMode);
                 vm.groupId = group.id; vm.spaceId = resource.spaceId;
-                vm.freeNow = freeNow; vm.freeUnits = freeUnits;
-                vm.totalUnits = totalUnits; vm.freeUntilMin = freeUntilMin;
+                BookingSchedule.Range current = schedule.freeAt(nowMin);
+                if (current != null) {
+                    vm.freeNow = true;
+                    vm.freeUnits = current.duration();
+                    vm.freeUntilMin = current.endMin;
+                }
                 items.add(vm);
             }
         }
@@ -220,19 +236,6 @@ public class BookingFragment extends Fragment {
         rv.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         empty.setText(L10n.s(R.string.booking_empty));
-    }
-
-    private int[] nowSlotStats(String resourceId, int nowMin) {
-        boolean freeNow = false;
-        int free = 0, total = 0;
-        for (BookableSlot slot : repo.slotsOf(resourceId, 0)) {
-            if (slot.endMin <= nowMin) continue;
-            total++;
-            if (!BookableSlot.FREE.equals(slot.status)) continue;
-            free++;
-            if (slot.startMin <= nowMin && nowMin < slot.endMin) freeNow = true;
-        }
-        return new int[]{freeNow ? 1 : 0, free, total};
     }
 
     private void renderNow(List<BookableVM> items) {
@@ -259,11 +262,9 @@ public class BookingFragment extends Fragment {
     }
 
     private String nowStatText(BookableVM vm) {
-        if (BookableVM.MODE_TIMELINE.equals(vm.mode) && vm.freeUntilMin >= 0)
-            return L10n.s(R.string.booking_now_free_until, TimeText.hhmm(vm.freeUntilMin));
         if (BookableVM.MODE_SEATS.equals(vm.mode))
             return L10n.s(R.string.booking_now_seats, vm.freeUnits, vm.totalUnits);
-        return L10n.s(R.string.booking_now_slots, vm.freeUnits);
+        return L10n.s(R.string.booking_now_free_until, TimeText.hhmm(vm.freeUntilMin));
     }
 
     private int color(int free, int total) {

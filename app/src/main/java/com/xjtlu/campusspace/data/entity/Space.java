@@ -25,12 +25,17 @@ public class Space {
     public String kind = "";
     public String subType = SUB_CLASSROOM;
     public int capacity;
+    public int minimumOccupancy;
     public TableSeating tableSeating;
     /** 逗号分隔，如 "多媒体,投影,空调,白板" */
     public String facilities = "";
 
     public boolean isDiscussionArea() {
         return SUB_DISCUSSION_AREA.equals(subType) || SUB_DISCUSSION_AREA.equals(type);
+    }
+
+    public boolean hasCapacityRange() {
+        return minimumOccupancy > 0 && minimumOccupancy < capacity;
     }
 
     public String[] facilityList() {

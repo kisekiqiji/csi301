@@ -113,8 +113,10 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
             name = SpaceUi.locationSummary(s.building, "", s.locationHint);
         }
         h.name.setText(showType ? L10n.s(R.string.home_room_name_with_type, name, SpaceUi.typeLabel(s)) : name);
-        bindHint(h.sub, tableArea ? SpaceUi.subtitle(s)
-                : room && s.capacity > 0 ? L10n.s(R.string.home_room_capacity, s.capacity) : null);
+        String capacity = room && s.capacity > 0 ? L10n.s(R.string.home_room_capacity, s.capacity) : null;
+        if (tableArea) capacity = SpaceUi.subtitle(s);
+        else if (s.hasCapacityRange()) capacity = SpaceUi.capacityRange(s);
+        bindHint(h.sub, capacity);
         bindHint(h.crowd, null);
         bindHint(h.recommendation, null);
         bindHint(h.plan, null);

@@ -36,16 +36,14 @@
     <string name="planner_end">结束</string>
     <string name="planner_start_time">开始 %1$s</string>
     <string name="planner_end_time">结束 %1$s</string>
-    <string name="planner_editor_note">每次安排一个具体日期；结束选择 00:00 表示当天 24:00。</string>
+    <string name="planner_choose_start_time">选择开始时间</string>
+    <string name="planner_choose_end_time">选择结束时间</string>
     <string name="planner_time_range">%1$s—%2$s</string>
 
     <string name="planner_pending_room">待选教室</string>
-    <string name="planner_other_location">其他 / 手填地点</string>
     <string name="planner_space_dropdown">%1$s ▾</string>
-    <string name="planner_room_option">%1$s · %2$s · %3$s</string>
     <string name="planner_location_with_space">%1$s · %2$s</string>
     <string name="planner_choose_room">选择具体教室</string>
-    <string name="planner_catalog_unavailable">空间目录暂不可用，可先保存为待定或手填上课地点</string>
 
 
     <string name="planner_add_title">添加安排</string>
@@ -66,4 +64,38 @@
     <string name="planner_location_missing">地点未填写</string>
     <string name="planner_view_classroom">查看教室</string>
     <string name="planner_item_tip">点击编辑 / 取消安排</string>
+    <string name="planner_course_name">课程名称（如 CSI301）</string>
+    <string name="planner_study_name">自习安排名称</string>
+    <string name="planner_time_heading">时间</string>
+    <string name="planner_first_class">首次上课 · %1$s</string>
+    <string name="planner_dated">日期 · %1$s</string>
+    <string name="planner_choose_weekday">选择星期几</string>
+    <string name="planner_other_date">选择其他日期</string>
+    <string name="planner_choose_type">选择类型</string>
+    <string name="planner_course_type_field">课程类型 · %1$s</string>
+    <string name="planner_type_lecture">Lecture（讲授课）</string>
+    <string name="planner_type_lab">Lab（实验课）</string>
+    <string name="planner_type_tutorial">Tutorial（辅导课）</string>
+    <string name="planner_type_seminar">Seminar（研讨课）</string>
+    <string name="planner_type_other">其他</string>
+    <string name="planner_choose_period">选择上课时段</string>
+    <string name="planner_custom_period">自定义时间</string>
+    <string name="planner_custom_period_value">自定义 · %1$s</string>
+    <string name="planner_course_location">上课地点</string>
+    <string name="planner_study_location">自习地点</string>
+    <string name="planner_manual_location">手动输入地点</string>
+    <string name="planner_room_search">搜索教室编号，如 CB416</string>
+    <string name="planner_room_empty">没有匹配的教室</string>
+    <string name="planner_room_recent">最近使用 · %1$s</string>
+    <string name="planner_repeat">重复</string>
+    <string name="planner_repeat_once">仅本次</string>
+    <string name="planner_repeat_weekly">每周</string>
+    <string name="planner_repeat_fortnightly">每两周</string>
+    <string name="planner_repeat_end">结束日期</string>
+    <string name="planner_repeat_end_value">结束日期 · %1$s</string>
+    <string name="planner_repeat_unlimited">不设结束日期</string>
+    <string name="planner_error_repeat_end">结束日期不能早于首次上课日期。</string>
+    <string name="planner_kind_with_repeat">%1$s · %2$s</string>
+    <string name="planner_edit_series">编辑整组课程</string>
+    <string name="planner_delete_series_title">取消整组课程？</string>
 </resources>

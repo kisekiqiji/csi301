@@ -18,7 +18,7 @@
     <string name="profile_favorites">我的收藏</string>
     <string name="profile_favorites_count">我的收藏 · %1$d</string>
     <string name="profile_demo">演示控制台</string>
-    <string name="profile_rules">查看使用规则</string>
+    <string name="profile_rules">使用规则</string>
 
     <string name="profile_status_loading">正在读取账号…</string>
     <string name="profile_status_reading_notes">正在读取我的纸条…</string>
@@ -27,6 +27,8 @@
     <string name="profile_status_no_notes">你还没有发布纸条。可以从具体空间或设备页面发布。</string>
 
     <string name="profile_notes_title">我的纸条</string>
+    <string name="profile_notes_show_all">查看全部（%1$d 条）</string>
+    <string name="profile_notes_collapse">收起</string>
     <string name="profile_username">账号名：%1$s</string>
     <string name="profile_created">注册时间：%1$s</string>
     <string name="profile_created_unknown">未记录</string>

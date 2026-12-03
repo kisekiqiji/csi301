@@ -34,17 +34,23 @@ import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 /** Current-account queries stay behind Repo; no credential columns are read by the UI. */
 public class ProfileFragment extends Fragment {
+    private static final int NOTE_PREVIEW_LIMIT = 3;
     private LocalAuth auth;
     private Repo repo;
     private ProfileState state;
     private NoteAdapter notes;
-    private TextView status, count;
+    private TextView status, count, notesToggle;
     private AlertDialog nameDialog;
     private int generation;
+    private int notesGeneration;
+    private int notesTotal;
+    private String notesAuthor;
+    private boolean notesExpanded;
 
     private final ActivityResultLauncher<Intent> account = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> refresh());
@@ -88,6 +94,8 @@ public class ProfileFragment extends Fragment {
         state = new ViewModelProvider(this).get(ProfileState.class);
         status = view.findViewById(R.id.profile_status);
         count = view.findViewById(R.id.profile_note_count);
+        notesToggle = view.findViewById(R.id.profile_notes_toggle);
+        notesToggle.setOnClickListener(v -> toggleNotes());
         RecyclerView list = view.findViewById(R.id.profile_notes);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         notes = new NoteAdapter(true); list.setAdapter(notes);
@@ -183,22 +191,50 @@ public class ProfileFragment extends Fragment {
                     count.setText(R.string.profile_note_count_unavailable);
                     status.setOnClickListener(v -> refresh()); return;
                 }
-                repo.myNotes(rows -> {
+                loadNotes(request, user.id);
+                repo.noteCountForCurrentUser(total -> {
                     if (!sameUser(request, user.id)) return;
-                    notes.setItems(rows);
-                    if (rows.isEmpty()) status.setText(R.string.profile_status_no_notes);
-                    status.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                    notesTotal = total;
+                    count.setText(L10n.s(R.string.profile_note_count, total));
+                    updateNotesToggle();
                 });
-                repo.noteCountForCurrentUser(total ->
-                        { if (sameUser(request, user.id)) count.setText(L10n.s(R.string.profile_note_count, total)); });
             });
         });
+    }
+
+    private void toggleNotes() {
+        String author = notesAuthor;
+        if (author == null || !sameUser(generation, author) || !repo.isLoaded()) return;
+        notesExpanded = !notesExpanded;
+        updateNotesToggle();
+        loadNotes(generation, author);
+    }
+
+    private void loadNotes(int request, String author) {
+        int listRequest = ++notesGeneration;
+        repo.myNotes(notesExpanded ? Integer.MAX_VALUE : NOTE_PREVIEW_LIMIT, rows -> {
+            if (!sameUser(request, author) || listRequest != notesGeneration) return;
+            notes.setItems(rows);
+            if (rows.isEmpty()) status.setText(R.string.profile_status_no_notes);
+            status.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void updateNotesToggle() {
+        notesToggle.setVisibility(notesTotal > NOTE_PREVIEW_LIMIT ? View.VISIBLE : View.GONE);
+        notesToggle.setText(notesExpanded ? L10n.s(R.string.profile_notes_collapse)
+                : L10n.s(R.string.profile_notes_show_all, notesTotal));
     }
 
     private void bindUser(@Nullable Rows.User user) {
         View view = getView();
         if (view == null) return;
         boolean signedIn = user != null;
+        String author = signedIn ? user.id : null;
+        if (!Objects.equals(notesAuthor, author)) notesExpanded = false;
+        notesAuthor = author;
+        notesTotal = 0;
+        updateNotesToggle();
         view.findViewById(R.id.profile_guest).setVisibility(signedIn ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.profile_account).setVisibility(signedIn ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.profile_notes_title).setVisibility(signedIn ? View.VISIBLE : View.GONE);

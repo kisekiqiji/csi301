@@ -232,6 +232,7 @@ public final class Repo {
             space.name = DataText.of(row.name);
             space.locationHint = DataText.of(row.locationHint);
             space.capacity = row.capacity;
+            space.minimumOccupancy = seed.minimumOccupancy.getOrDefault(space.id, 0);
             space.size = row.size;
             space.subType = row.subType;
             space.showInPublicList = row.showInPublicList;
@@ -724,12 +725,19 @@ public final class Repo {
 
     /** Account-specific reads always derive the author from the current local session. */
     public void myNotes(Callback<List<Note>> callback) {
+        myNotes(Integer.MAX_VALUE, callback);
+    }
+
+    public void myNotes(int limit, Callback<List<Note>> callback) {
         LocalAuth.get(app).ensureLoaded(() -> io.execute(() -> {
             List<Note> result = new ArrayList<>();
             String authorId = null;
             try {
                 Rows.User author = LocalAuth.get(app).authenticatedUserForWrite();
-                if (author != null) { authorId = author.id; result = mapNotes(db.dao().notesOfAuthor(author.id)); }
+                if (author != null) {
+                    authorId = author.id;
+                    result = mapNotes(db.dao().notesOfAuthor(author.id, Math.max(0, limit)));
+                }
             } catch (RuntimeException e) { Log.e("CampusSpace", "Cannot load account notes", e); }
             List<Note> ready = result;
             String requestedAuthor = authorId;

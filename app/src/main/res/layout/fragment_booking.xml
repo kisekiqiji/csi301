@@ -32,26 +32,49 @@
     </FrameLayout>
 
     <LinearLayout
+        android:id="@+id/booking_zone_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_booking_segments"
+        android:foreground="?attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="48dp"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp"
-        android:paddingVertical="6dp">
+        android:paddingVertical="8dp"
+        android:screenReaderFocusable="true"
+        android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/booking_zone"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
-        <Spinner
-            android:id="@+id/spinner_zone"
+        <TextView
+            android:id="@+id/booking_zone_value"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/booking_zone_arrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:layout_weight="1" />
+            android:importantForAccessibility="no"
+            android:text="@string/booking_zone_dropdown"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView

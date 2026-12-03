@@ -27,6 +27,8 @@
     <string name="profile_status_no_notes">You have not published any notes yet. You can publish from a space or equipment page.</string>
 
     <string name="profile_notes_title">My notes</string>
+    <string name="profile_notes_show_all">View all (%1$d)</string>
+    <string name="profile_notes_collapse">Show fewer</string>
     <string name="profile_username">Account name: %1$s</string>
     <string name="profile_created">Registered: %1$s</string>
     <string name="profile_created_unknown">not recorded</string>

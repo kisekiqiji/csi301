@@ -1,7 +1,6 @@
 package com.xjtlu.campusspace.ui.demo;
 
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
@@ -17,6 +16,7 @@ import com.xjtlu.campusspace.core.DemoClock;
 import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.i18n.AppLanguage;
 import com.xjtlu.campusspace.i18n.L10n;
+import com.xjtlu.campusspace.ui.widget.TimeWheelDialog;
 
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -154,11 +154,12 @@ public class DemoConsoleActivity extends BaseActivity {
 
     private void pickTime() {
         if (busy) return;
-        new TimePickerDialog(this, (picker, hour, minute) -> {
-            custom.set(Calendar.HOUR_OF_DAY, hour);
-            custom.set(Calendar.MINUTE, minute);
+        int minute = custom.get(Calendar.HOUR_OF_DAY) * 60 + custom.get(Calendar.MINUTE);
+        TimeWheelDialog.builder(this, R.string.demo_pick_time, minute, selected -> {
+            custom.set(Calendar.HOUR_OF_DAY, selected / 60);
+            custom.set(Calendar.MINUTE, selected % 60);
             updateCustomLabels();
-        }, custom.get(Calendar.HOUR_OF_DAY), custom.get(Calendar.MINUTE), true).show();
+        }).show();
     }
 
     private void resetCustomTo(long timestamp) {
