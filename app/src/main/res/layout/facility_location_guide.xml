@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/facility_location_guide_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#E7E9EF"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/facility_location_guide"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/facility_guide_artwork"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:layout_marginTop="8dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/Widget.CampusSpace.FacilityLocationStep">
+
+                <TextView
+                    style="@style/Widget.CampusSpace.FacilityLocationLabel"
+                    android:text="@string/facility_building" />
+
+                <TextView
+                    android:id="@+id/facility_guide_building"
+                    style="@style/Widget.CampusSpace.FacilityLocationValue"
+                    tools:text="FB" />
+            </LinearLayout>
+
+            <TextView style="@style/Widget.CampusSpace.FacilityLocationArrow" />
+
+            <LinearLayout style="@style/Widget.CampusSpace.FacilityLocationStep">
+
+                <TextView
+                    style="@style/Widget.CampusSpace.FacilityLocationLabel"
+                    android:text="@string/facility_location_floor" />
+
+                <TextView
+                    android:id="@+id/facility_guide_floor"
+                    style="@style/Widget.CampusSpace.FacilityLocationValue"
+                    tools:text="1F" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/facility_guide_point_arrow"
+                style="@style/Widget.CampusSpace.FacilityLocationArrow" />
+
+            <LinearLayout
+                android:id="@+id/facility_guide_point_step"
+                style="@style/Widget.CampusSpace.FacilityLocationStep"
+                android:layout_weight="1.8">
+
+                <TextView
+                    style="@style/Widget.CampusSpace.FacilityLocationLabel"
+                    android:text="@string/facility_location_point" />
+
+                <TextView
+                    android:id="@+id/facility_guide_point"
+                    style="@style/Widget.CampusSpace.FacilityLocationValue"
+                    tools:text="走廊尽头" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

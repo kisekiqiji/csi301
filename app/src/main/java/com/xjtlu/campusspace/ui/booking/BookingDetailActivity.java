@@ -3,7 +3,6 @@ package com.xjtlu.campusspace.ui.booking;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.GridLayout;
@@ -32,11 +31,11 @@ import com.xjtlu.campusspace.data.entity.BookableSlot;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.LibrarySeat;
 import com.xjtlu.campusspace.data.entity.Note;
+import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.home.RoomDetailActivity;
-import com.xjtlu.campusspace.ui.widget.Pills;
 import com.xjtlu.campusspace.ui.widget.TimelineView;
 import com.xjtlu.campusspace.util.UrlOpener;
 import java.util.List;
@@ -109,6 +108,19 @@ public class BookingDetailActivity extends BaseActivity {
                 if (!resources.isEmpty()) resource = resources.get(0);
             }
             spaceId = resource == null ? null : resource.spaceId;
+            Space space = repo.spaceOf(spaceId);
+            if (SpaceUi.usesLocationDetail(space)) {
+                SpaceUi.open(this, space);
+                finish();
+                return;
+            }
+            View guide = findViewById(R.id.facility_location_guide_card);
+            if (space != null && Space.TYPE_BOOKABLE_DISCUSSION_AREA.equals(space.type)) {
+                SpaceUi.bindLocationGuide(guide, space.building, space.floorCode, SpaceUi.locationPoint(space), true);
+                guide.setVisibility(View.VISIBLE);
+            } else {
+                guide.setVisibility(View.GONE);
+            }
             updateFavoriteIcon();
             String title = BookableVM.MODE_SEATS.equals(group.displayMode) ? group.label
                     : resource == null ? group.label : resource.label;
@@ -179,42 +191,31 @@ public class BookingDetailActivity extends BaseActivity {
         findViewById(R.id.tv_legend).setVisibility(isSeats ? View.VISIBLE : View.GONE);
         if (isSeats) renderSeats();
         else if (BookableVM.MODE_TIMELINE.equals(group.displayMode)) renderTimeline();
-        else renderSlots();
+        else renderBookingTimeline();
         if (spaceId != null) repo.notesOf(Note.T_SPACE, spaceId, rows -> {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
         });
     }
-    private void renderSlots() {
+    private void renderBookingTimeline() {
         slotsContainer.removeAllViews();
         if (resource == null) { message(L10n.s(R.string.booking_no_resource)); return; }
         List<BookableSlot> slots = repo.slotsOf(resource.id, dayOffset);
-        if (!repo.hasBookingSnapshot(resource.id, dayOffset)) {
-            message(L10n.s(R.string.booking_no_snapshot)); return;
-        }
         if (slots.isEmpty()) { message(L10n.s(R.string.booking_no_slots_day)); return; }
-        for (BookableSlot slot : slots) {
-            View row = LayoutInflater.from(this).inflate(R.layout.item_slot, slotsContainer, false);
-            ((TextView)row.findViewById(R.id.tv_time)).setText(TimeText.range(slot.startMin, slot.endMin));
-            TextView state = row.findViewById(R.id.tv_status);
-            String label;
-            int color;
-            if (BookableSlot.FREE.equals(slot.status)) { label = L10n.s(R.string.booking_slot_free); color = 0xFF0E9F6E; }
-            else if (BookableSlot.BOOKED.equals(slot.status)) { label = L10n.s(R.string.booking_slot_booked); color = 0xFF9E9E9E; }
-            else { label = L10n.s(R.string.booking_status_unknown); color = 0xFF7D8592; }
-            state.setText(label); Pills.apply(state, color); slotsContainer.addView(row);
-        }
+        message(L10n.s(R.string.booking_slot_timeline_title));
+        TimelineView timeline = new TimelineView(this);
+        timeline.setBookingSlots(slots);
+        addTimeline(timeline);
+        message(L10n.s(R.string.booking_slot_timeline_legend));
     }
     private void renderTimeline() {
         slotsContainer.removeAllViews();
-        if (spaceId == null) { message(L10n.s(R.string.booking_no_space_link)); return; }
+        if (spaceId == null || repo.spaceOf(spaceId) == null) { message(L10n.s(R.string.booking_no_space_link)); return; }
         com.google.android.material.button.MaterialButton plans = new com.google.android.material.button.MaterialButton(this);
         plans.setText(L10n.s(R.string.booking_room_plans));
         plans.setOnClickListener(this::openRoomPlans);
         slotsContainer.addView(plans);
-        boolean known = spaceId != null && repo.hasSchedule(spaceId, dayOffset);
         List<Lecture> lectures = repo.lecturesOn(spaceId, dayOffset);
-        if (!known) message(L10n.s(R.string.booking_timetable_day_unknown));
-        else if (dayOffset == 0 || queryMinute >= 0) {
+        if (dayOffset == 0 || queryMinute >= 0) {
             int minute = queryMinute >= 0 && queryMinute < 1440 ? queryMinute : TimeProvider.minuteOfDay();
             StatusCalculator.State state = StatusCalculator.of(lectures, minute);
             if (queryMinute >= 0) message(L10n.s(R.string.booking_query_time,
@@ -222,13 +223,20 @@ public class BookingDetailActivity extends BaseActivity {
             message(state == StatusCalculator.State.IN_CLASS ? L10n.s(R.string.booking_timetable_msg_in_class)
                     : state == StatusCalculator.State.SOON ? L10n.s(R.string.booking_timetable_msg_soon)
                     : L10n.s(R.string.booking_timetable_msg_free));
+        } else if (lectures.isEmpty()) {
+            message(L10n.s(R.string.room_status_all_day_free, TimeProvider.dayLabel(dayOffset)));
         } else message(L10n.s(R.string.booking_lecture_count, TimeProvider.dayLabel(dayOffset), lectures.size()));
-        HorizontalScrollView scroll = new HorizontalScrollView(this);
         TimelineView timeline = new TimelineView(this);
-        timeline.setLectures(lectures); timeline.setDataKnown(known); timeline.setShowNowLine(dayOffset == 0);
+        timeline.setLectures(lectures);
+        addTimeline(timeline);
+        message(L10n.s(R.string.booking_timeline_legend));
+    }
+
+    private void addTimeline(TimelineView timeline) {
+        timeline.setShowNowLine(dayOffset == 0);
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.addView(timeline, new HorizontalScrollView.LayoutParams(dp(780), dp(60)));
         slotsContainer.addView(scroll);
-        message(L10n.s(R.string.booking_timeline_legend));
     }
 
     private void openRoomPlans(View ignored) {

@@ -18,12 +18,14 @@ import com.google.android.material.chip.Chip;
 
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.TimeText;
+import com.xjtlu.campusspace.data.entity.Facility;
 import com.xjtlu.campusspace.data.entity.Note;
 import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.Repo;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
+import com.xjtlu.campusspace.ui.facility.FacilityDetailActivity;
 import com.xjtlu.campusspace.ui.home.RoomDetailActivity;
 import com.xjtlu.campusspace.ui.booking.BookingDetailActivity;
 import com.xjtlu.campusspace.ui.widget.Pills;
@@ -86,7 +88,8 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         Note n = items.get(position);
 
         Activity activity = activityOf(h.itemView.getContext());
-        boolean current = activity != null && isCurrentLocation(activity, n.spaceId);
+        boolean current = activity != null && isCurrentLocation(activity, n);
+        boolean locationAlreadyShown = current && activity instanceof FacilityDetailActivity;
         boolean clickable = n.locationAvailable && (onLocationClick != null || !current);
         String location = n.locationLabel == null || n.locationLabel.isEmpty()
                 ? L10n.s(R.string.note_location_missing_label) : n.locationLabel;
@@ -98,8 +101,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         h.location.setOnClickListener(clickable ? view -> openLocation(view.getContext(), n) : null);
         h.location.setClickable(clickable);
         h.location.setFocusable(clickable);
+        h.location.setVisibility(locationAlreadyShown ? View.GONE : View.VISIBLE);
         h.locationDetail.setText(n.locationSubtitle);
-        h.locationDetail.setVisibility(n.locationSubtitle == null || n.locationSubtitle.isEmpty() ? View.GONE : View.VISIBLE);
+        h.locationDetail.setVisibility(locationAlreadyShown || n.locationSubtitle == null
+                || n.locationSubtitle.isEmpty() ? View.GONE : View.VISIBLE);
 
         int color;
         if (Note.C_LOST.equals(n.category)) {
@@ -165,7 +170,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         }
         if (onLocationClick != null) { onLocationClick.onLocationClick(note); return; }
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        if (!isCurrentLocation(activity, space.id)) SpaceUi.open(activity, space);
+        if (isCurrentLocation(activity, note)) return;
+        Facility equipment = repo.facilityOf(note.equipmentId);
+        if (equipment != null && space.id.equals(equipment.spaceId)) SpaceUi.openEquipment(activity, equipment.id);
+        else SpaceUi.open(activity, space);
     }
 
     private static Activity activityOf(Context context) {
@@ -178,7 +186,15 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         return null;
     }
 
-    private static boolean isCurrentLocation(Activity activity, String spaceId) {
+    private static boolean isCurrentLocation(Activity activity, Note note) {
+        if (activity instanceof FacilityDetailActivity) {
+            if (note.equipmentId != null) return note.equipmentId.equals(
+                    activity.getIntent().getStringExtra(FacilityDetailActivity.EXTRA_EQUIPMENT_ID));
+            return note.spaceId != null && note.spaceId.equals(
+                    activity.getIntent().getStringExtra(FacilityDetailActivity.EXTRA_SPACE_ID));
+        }
+        if (note.equipmentId != null && Repo.get(activity).facilityOf(note.equipmentId) != null) return false;
+        String spaceId = note.spaceId;
         if (spaceId == null || spaceId.isEmpty()) return false;
         if (activity instanceof RoomDetailActivity)
             return spaceId.equals(activity.getIntent().getStringExtra(RoomDetailActivity.EXTRA_SPACE_ID));

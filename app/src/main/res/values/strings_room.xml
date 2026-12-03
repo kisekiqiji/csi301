@@ -9,62 +9,54 @@
     <string name="room_favorite_added">Added to favorites: %1$s</string>
     <string name="room_favorite_removed">Removed from favorites: %1$s</string>
 
-    <string name="room_status_no_schedule">%1$s · No valid timetable; status unknown</string>
+    <string name="room_status_no_schedule">%1$s · No availability information</string>
     <string name="room_status_state_in_class">In class</string>
     <string name="room_status_state_soon">Free now, class starts within 30 min</string>
     <string name="room_status_state_free">Free now</string>
     <string name="room_status_selected">%1$s %2$s · %3$s · %4$d classes today</string>
-    <string name="room_status_lessons">%1$s · %2$d classes · timetable only</string>
+    <string name="room_status_lessons">%1$s · %2$d classes</string>
+    <string name="room_status_all_day_free">%1$s · Free all day</string>
     <string name="room_status_in_class">In class until %1$s (%2$d min left)</string>
     <string name="room_status_soon">Class starts soon</string>
     <string name="room_status_free">Free window now</string>
     <string name="room_status_next">%1$s · %2$s %3$s</string>
-    <string name="room_status_rest_free">No classes left today · Check on-site usage</string>
+    <string name="room_status_rest_free">No classes left today</string>
 
     <string name="room_crowd_title">People on site</string>
     <string name="room_favorite_count">%1$d people saved this room</string>
     <string name="room_crowd_status_unknown">People on site unknown</string>
-    <string name="room_crowd_source">A free timetable window does not mean the room is empty. Report after you arrive; reports stay on this device for 30 minutes and are not synced across devices.</string>
     <string name="room_crowd_low">Few</string>
     <string name="room_crowd_medium">Moderate</string>
     <string name="room_crowd_high">Crowded</string>
     <string name="room_crowd_switch_now">Switch to now to view or report</string>
     <string name="room_crowd_fake">Real on-site reports are hidden while demo time is active</string>
     <string name="room_crowd_not_now">People on site unknown for the selected time; current reports cannot predict future crowds</string>
-    <string name="room_crowd_none">People on site unknown · No report on this device in the last 30 minutes</string>
-    <string name="room_crowd_report">Report on this device: %1$s · %2$s</string>
+    <string name="room_crowd_none">No on-site reports yet</string>
+    <string name="room_crowd_report">%1$s · %2$s</string>
     <string name="room_crowd_just_now">just now</string>
     <string name="room_crowd_minutes_ago">%1$d min ago</string>
-    <string name="room_crowd_login_required">Sign in to a local account to report how many people are on site</string>
-    <string name="room_crowd_saved">Report saved on this device; it expires after 30 minutes</string>
+    <string name="room_crowd_login_required">Sign in to report how busy this space is</string>
+    <string name="room_crowd_saved">Report submitted</string>
 
     <string name="room_legend">Gray = free window · Blue = in class · Hatched = unknown · Red line = now</string>
 
-    <string name="room_free_windows_title">Free windows · self-study plans</string>
-    <string name="room_free_windows_desc">Free windows are listed against the 08:00–24:00 timetable. The people count covers only self-study plans on this device that overlap the window; it does not mean those people will be there at the same time, and it is not synced across devices.</string>
+    <string name="room_free_windows_title">Free windows</string>
     <string name="room_free_windows_loading">Reading free windows…</string>
-    <string name="room_free_windows_no_schedule">No complete valid timetable for this day, so free windows cannot be confirmed; planned people unknown.</string>
+    <string name="room_free_windows_no_schedule">No availability information</string>
     <string name="room_free_windows_none">%1$s · No confirmed free window after the selected time.</string>
-    <string name="room_free_windows_plans_failed">%1$s · Free windows are listed, but plans on this device failed to load; people unknown.</string>
-    <string name="room_free_windows_plans_loading">%1$s · Reading self-study plans on this device for these free windows…</string>
     <string name="room_free_windows_summary">%1$s · From %2$s, %3$d timetable free windows</string>
     <string name="room_free_windows_summary_history">%1$s · From %2$s, %3$d timetable free windows (past time slots are view only)</string>
     <string name="room_free_windows_show_more">Show other free windows</string>
     <string name="room_free_windows_collapse">Collapse other free windows</string>
     <string name="room_free_windows_more">Show the other %1$d free windows</string>
-    <string name="room_free_windows_retry">Reload plans on this device</string>
     <string name="room_date_pattern">EEE, MMM d</string>
 
     <string name="room_window_time">%1$s–%2$s · %3$d min</string>
-    <string name="room_window_people_unknown">Plans on this device: unknown</string>
-    <string name="room_window_people_loading">Plans on this device: reading…</string>
-    <string name="room_window_people_none">No self-study plan on this device</string>
-    <string name="room_window_people_count">Plans on this device: %1$d people (overlapping this window)</string>
-    <string name="room_window_plan">Plan self-study here</string>
+    <string name="room_window_plan">Add to timetable</string>
     <string name="room_window_ended">Time slot ended</string>
     <string name="room_window_ended_toast">This free window has ended. Please choose again.</string>
 
-    <string name="room_notes_title">Notes in this space</string>
+    <string name="room_notes_title">Space notes</string>
     <string name="room_note_hint">Say something…</string>
     <string name="room_note_publish">Publish</string>
 </resources>

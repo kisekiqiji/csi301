@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="FacilityCategoryCard" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">128dp</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">18dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#283527</item>
+        <item name="android:textSize">16sp</item>
+        <item name="backgroundTint">#FFFEFA</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">12dp</item>
+        <item name="iconSize">32dp</item>
+        <item name="iconTint">#3F513A</item>
+        <item name="strokeColor">#D9DED4</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.CampusSpace.FacilityLocationStep" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">62dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:background">@drawable/bg_facility_location_step</item>
+    </style>
+    <style name="Widget.CampusSpace.FacilityLocationLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Widget.CampusSpace.FacilityLocationValue" parent="Widget.CampusSpace.FacilityLocationLabel">
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Widget.CampusSpace.FacilityLocationArrow" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">5dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:text">→</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>

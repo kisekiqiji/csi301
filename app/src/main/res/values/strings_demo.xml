@@ -26,7 +26,6 @@
     <string name="demo_apply">Apply and rebuild demo data</string>
     <string name="demo_restore_real">Restore real time</string>
     <string name="demo_rebuild_only">Rebuild demo snapshots only</string>
-    <string name="demo_message_default">Demo mode only affects this device and its local demo data; it never accesses the network.</string>
 
     <string name="demo_busy_apply">Switching demo time and rebuilding snapshots…</string>
     <string name="demo_busy_restore">Restoring real time and rebuilding snapshots…</string>

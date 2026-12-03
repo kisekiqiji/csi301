@@ -8,7 +8,7 @@
     <!-- 范围与楼栋 -->
     <string name="home_scope_room">教室</string>
     <string name="home_scope_public">公共空间</string>
-    <string name="home_select_building">选择楼栋 ↗</string>
+    <string name="home_select_building">选择楼栋</string>
     <string name="home_all_buildings">全部楼栋</string>
 
     <!-- 日期与时间 -->
@@ -35,7 +35,7 @@
     <string name="home_cancel">取消</string>
 
     <!-- 搜索与筛选 -->
-    <string name="home_search_hint">搜索教室名称或楼栋码，例如 FB</string>
+    <string name="home_search_hint">搜索教室或楼栋</string>
     <string name="home_filter_all_status">全部</string>
     <string name="home_filter_short">2 小时内</string>
     <string name="home_filter_long">较长空闲</string>
@@ -46,6 +46,8 @@
     <string name="home_suffix_closed">%1$s ▾</string>
     <string name="home_prefer_low_crowd">优先人少反馈</string>
     <string name="home_capacity_option">%1$d人+</string>
+    <string name="home_room_capacity">可容纳 %1$d 人</string>
+    <string name="home_room_name_with_type">%1$s（%2$s）</string>
     <string name="home_facility_whiteboard">白板</string>
     <string name="home_facility_projector">投影</string>
     <string name="home_all_floors">全部楼层</string>
@@ -77,11 +79,11 @@
     <string name="home_empty_no_spaces_public">此楼栋暂无公共空间数据。\n可从「选择楼栋」切换，或试试全部楼栋。</string>
     <string name="home_empty_no_match_room">没有符合名称、容量、设施或楼层条件的教室。\n试试清除搜索词或重置条件。</string>
     <string name="home_empty_no_match_public">没有符合名称、容量、设施或楼层条件的公共空间。\n试试清除搜索词或重置条件。</string>
-    <string name="home_empty_unknown">所选日期或时刻暂无有效状态，无法确认空闲。\n将连续空闲设为「不限」并切换「全部状态」可查看空间，也可以改选其他日期。</string>
+    <string name="home_empty_unknown">暂无所选时段的可用信息。</string>
     <string name="home_empty_soon_conflict">「即将上课」表示30分钟内有课，无法同时连续空闲%1$s。\n请切换「该时刻空闲」，或缩短连续空闲时长。</string>
     <string name="home_empty_cross_day">所选时段跨过当天，暂时无法确认完整空档。\n请提前开始、缩短时长，或将连续空闲设为「不限」。</string>
     <string name="home_empty_minimum">当前条件下没有可确认连续空闲至少%1$s的空间。\n中途有课、预约占用或时长未知均已排除；可缩短时长或调整开始时间。</string>
-    <string name="home_empty_none_room">所选时刻没有符合筛选条件的教室。\n试试其他时间或切换全部状态。</string>
+    <string name="home_empty_none_room">没有符合当前筛选条件的教室。</string>
     <string name="home_empty_none_public">所选时刻没有符合筛选条件的公共空间。\n试试其他时间或切换全部状态。</string>
 
     <!-- 条目与收藏 -->

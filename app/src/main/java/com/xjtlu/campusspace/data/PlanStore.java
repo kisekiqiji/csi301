@@ -182,15 +182,14 @@ public final class PlanStore {
         long dayStart = ClassroomSearch.dayStart(row.startsAt, 0), nextDay = ClassroomSearch.dayStart(row.startsAt, 1);
         if (ClassroomSearch.dayStart(TimeProvider.now(), day) != dayStart)
             throw new IllegalArgumentException(L10n.s(R.string.data_plan_date_changed));
-        if (!repo.hasSchedule(row.spaceId, day)) throw new IllegalArgumentException(L10n.s(R.string.data_plan_no_schedule));
         int startMinute = minute(row.startsAt), endMinute = row.endsAt == nextDay ? 1440 : minute(row.endsAt);
         // Exact milliseconds matter too: do not allow a rounded minute to mask an overlap.
         if (row.startsAt != dayStart + startMinute * 60_000L || row.endsAt != dayStart + endMinute * 60_000L)
             throw new IllegalArgumentException(L10n.s(R.string.data_plan_minute_precision));
-        if (!PlanningIntervals.isStudyWindowFree(repo.lecturesOn(row.spaceId, day), startMinute, endMinute, true))
+        if (!PlanningIntervals.isStudyWindowFree(repo.lecturesOn(row.spaceId, day), startMinute, endMinute))
             throw new IllegalArgumentException(L10n.s(R.string.data_plan_room_busy));
-        if (ClassroomSearch.dayStart(TimeProvider.now(), day) != dayStart || !repo.hasSchedule(row.spaceId, day))
-            throw new IllegalArgumentException(L10n.s(R.string.data_plan_validity_changed));
+        if (ClassroomSearch.dayStart(TimeProvider.now(), day) != dayStart)
+            throw new IllegalArgumentException(L10n.s(R.string.data_plan_date_changed));
         Space display = repo.spaceOf(row.spaceId);
         row.locationText = display == null ? stored.name : display.name;
     }

@@ -42,11 +42,12 @@ public class ClassroomSearchTest {
 
     @Test public void chosenMinuteUsesHalfOpenLectureTimesAndCoverage() {
         Lecture lecture = new Lecture(); lecture.startMin = 840; lecture.endMin = 900;
-        assertEquals(StatusCalculator.State.SOON, ClassroomSearch.stateAt(Collections.singletonList(lecture), 810, true));
-        assertEquals(StatusCalculator.State.IN_CLASS, ClassroomSearch.stateAt(Collections.singletonList(lecture), 840, true));
-        assertEquals(StatusCalculator.State.FREE, ClassroomSearch.stateAt(Collections.singletonList(lecture), 900, true));
-        assertEquals(StatusCalculator.State.UNKNOWN, ClassroomSearch.stateAt(Collections.emptyList(), 840, false));
-        assertEquals(StatusCalculator.State.UNKNOWN, ClassroomSearch.stateAt(Collections.emptyList(), 1440, true));
+        assertEquals(StatusCalculator.State.SOON, ClassroomSearch.stateAt(Collections.singletonList(lecture), 810));
+        assertEquals(StatusCalculator.State.IN_CLASS, ClassroomSearch.stateAt(Collections.singletonList(lecture), 840));
+        assertEquals(StatusCalculator.State.FREE, ClassroomSearch.stateAt(Collections.singletonList(lecture), 900));
+        assertEquals(StatusCalculator.State.FREE, ClassroomSearch.stateAt(Collections.emptyList(), 840));
+        assertEquals(StatusCalculator.State.FREE, ClassroomSearch.stateAt(null, 840));
+        assertEquals(StatusCalculator.State.UNKNOWN, ClassroomSearch.stateAt(Collections.emptyList(), 1440));
     }
 
     @Test public void selectedDateSurvivesMidnightAndYearBoundaryInCampusTimezone() {
@@ -66,8 +67,8 @@ public class ClassroomSearchTest {
         ClassroomSearch.Filters filters = new ClassroomSearch.Filters();
         filters.status = ClassroomSearch.StatusFilter.FREE;
         assertEquals(1, ClassroomSearch.search(Collections.singletonList(room), filters,
-                ignored -> ClassroomSearch.stateAt(Collections.singletonList(lecture), 840, true)).matches.size());
+                ignored -> ClassroomSearch.stateAt(Collections.singletonList(lecture), 840)).matches.size());
         assertEquals(0, ClassroomSearch.search(Collections.singletonList(room), filters,
-                ignored -> ClassroomSearch.stateAt(Collections.singletonList(lecture), 855, true)).matches.size());
+                ignored -> ClassroomSearch.stateAt(Collections.singletonList(lecture), 855)).matches.size());
     }
 }

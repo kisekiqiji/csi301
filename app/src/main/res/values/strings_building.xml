@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="building_title">Choose a building</string>
-    <string name="building_headline">Where to study next?</string>
-    <string name="building_subtitle">Find a building by campus, then pick one to explore.</string>
 
     <string name="building_scope_rooms">Classrooms</string>
     <string name="building_scope_public">Public spaces</string>
-    <string name="building_all">All buildings · cross-building search</string>
+    <string name="building_all">All buildings</string>
 
     <string name="building_status_loading">Reading the building directory…</string>
     <string name="building_status_failed">Could not load the building directory. Tap to retry.</string>
-    <string name="building_status_count">%1$d buildings · counts reflect loaded data; buildings without data remain selectable</string>
+    <string name="building_status_count">%1$d buildings</string>
 
     <string name="building_campus_other">Other buildings</string>
 
     <string name="building_counts">%1$d classrooms · %2$d public spaces</string>
-    <string name="building_hint_select">Tap to view  →</string>
-    <string name="building_hint_empty_rooms">No classroom data yet · Selectable</string>
-    <string name="building_hint_empty_public">No public space data yet · Selectable</string>
-    <string name="building_content_description">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="building_hint_empty_rooms">No classroom data yet</string>
+    <string name="building_hint_empty_public">No public space data yet</string>
+    <string name="building_content_description">%1$s, %2$s, %3$s</string>
 </resources>

@@ -13,11 +13,10 @@
     <string name="data_note_anonymous">Anonymous student</string>
     <string name="data_note_location_missing">Location record missing</string>
     <string name="data_note_location_unknown">Cannot confirm the original space</string>
-    <string name="data_note_equipment_prefix">Equipment: %1$s</string>
     <string name="data_note_equipment_missing_suffix"> · equipment record missing</string>
 
     <string name="data_note_save_failed">Could not save the note. Please try again.</string>
-    <string name="data_note_sign_in_required">Sign in to the local account before publishing a note</string>
+    <string name="data_note_sign_in_required">Sign in to publish notes</string>
     <string name="data_note_content_required">Enter the note content</string>
     <string name="data_note_too_long">A note can be at most 2000 characters</string>
     <string name="data_note_category_invalid">Choose a valid note category</string>
@@ -52,7 +51,7 @@
     <string name="data_plan_session_changed">Your session changed. Please try again.</string>
     <string name="data_plan_read_failed">Could not read the timetable. Please try again.</string>
     <string name="data_plan_count_failed">Could not read the self-study headcount. Please try again.</string>
-    <string name="data_plan_sign_in_plan">Sign in to plan your time</string>
+    <string name="data_plan_sign_in_plan">Sign in to add a plan</string>
     <string name="data_plan_not_owner">You can only change your own plans</string>
     <string name="data_plan_conflict">This overlaps an existing class or self-study plan. Please adjust the time.</string>
     <string name="data_plan_room_unavailable">That classroom is no longer available. Please choose another.</string>
@@ -70,10 +69,8 @@
     <string name="data_plan_study_space_required">Choose a valid classroom for the self-study plan, or keep it as a pending classroom</string>
     <string name="data_plan_timetable_unavailable">The timetable is unavailable right now; you can still save it with a pending classroom</string>
     <string name="data_plan_date_changed">The queried date changed. Please save the plan again.</string>
-    <string name="data_plan_no_schedule">No valid timetable for that date; you can still save it with a pending classroom</string>
     <string name="data_plan_minute_precision">Plan times must be exact to the minute</string>
-    <string name="data_plan_room_busy">The classroom has a class during that time. Pick another time or room.</string>
-    <string name="data_plan_validity_changed">The date or timetable validity changed. Please save the plan again.</string>
+    <string name="data_plan_room_busy">This time slot has a class. Choose another time.</string>
     <string name="data_plan_range_invalid">Pick a valid date and time range</string>
 
     <!-- Display names for Chinese values stored in seed data and the database (the stored values are never rewritten). -->

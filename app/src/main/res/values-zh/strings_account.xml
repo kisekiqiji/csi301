@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_title">本机账号</string>
+    <string name="account_title">账号</string>
     <string name="account_intro">浏览无需登录，登录后可规划时间表、发布纸条、反馈现场人数。</string>
-    <string name="account_intro_sub">账号仅用于当前设备，不是学校统一认证。请使用专用密码。</string>
 
     <string name="account_mode_login">登录</string>
     <string name="account_mode_register">注册</string>
@@ -13,14 +12,13 @@
     <string name="account_display_helper">1–24 字，用于纸条展示</string>
     <string name="account_password_hint">密码</string>
     <string name="account_password_helper_register">8–64 位，空格也属于密码内容</string>
-    <string name="account_password_helper_login">请输入本机账号密码</string>
     <string name="account_confirm_hint">再次输入密码</string>
     <string name="account_accept_rules">我已阅读并同意使用规则</string>
     <string name="account_view_rules">查看使用规则</string>
 
     <string name="account_submit_login">登录</string>
     <string name="account_submit_register">同意规则并注册</string>
-    <string name="account_submit_loading">正在读取本机账号…</string>
+    <string name="account_submit_loading">正在读取账号…</string>
     <string name="account_submit_working">正在处理…</string>
 
     <string name="account_error_username">请输入 3–24 位字母、数字或下划线</string>
@@ -33,5 +31,5 @@
 
     <string name="account_rules_title">使用规则</string>
     <string name="account_rules_accept">我已阅读</string>
-    <string name="account_rules_body">1. 文明留言\n纸条应与所选空间有关。请尊重他人，不发布辱骂、骚扰、广告或无关内容。\n\n2. 如实描述设备问题\n报修纸条请写清设备、位置、发现时间和具体问题。这里的纸条是同学间的提醒，不会自动提交学校维修工单；需要维修时请联系学校相应服务。\n\n3. 保护个人隐私\n不要公开自己或他人的证件号码、联系方式、账号密码等信息。失物照片请遮挡敏感内容，发布他人照片前应取得同意。\n\n4. 以官方信息和现场情况为准\n课表与预约状态仅供参考；实际预约需进入学校官方系统。纸条不能作为已预约或已报修的凭证。现场人数请到场后如实反馈，仅存本机、30分钟有效，不代表全校实时人数。\n\n5. 本机账号范围\n这里的账号仅保存在当前设备，不是西浦统一身份认证，不验证学籍，也不会同步到其他设备。请设置专用密码，不要填写学校账号密码。个人时间表仅本人可查看，教室人数只统计本机账号的重叠自习计划，不展示他人计划内容，也不代表实时到场或教室预约。清除应用数据或卸载应用可能删除本机账号、纸条与时间表。</string>
+    <string name="account_rules_body">1. 文明留言\n纸条应与所选空间有关。请尊重他人，不发布辱骂、骚扰、广告或无关内容。\n\n2. 如实描述设备问题\n报修纸条请写清设备、位置、发现时间和具体问题。这里的纸条是同学间的提醒，不会自动提交学校维修工单；需要维修时请联系学校相应服务。\n\n3. 保护个人隐私\n不要公开自己或他人的证件号码、联系方式、账号密码等信息。失物照片请遮挡敏感内容，发布他人照片前应取得同意。\n\n4. 预约与现场反馈\n预约请使用学校官方系统。纸条不能作为预约或报修凭证。现场人数请到场后如实反馈。\n\n5. 账号安全\n请设置专用密码，不要填写学校账号密码。</string>
 </resources>

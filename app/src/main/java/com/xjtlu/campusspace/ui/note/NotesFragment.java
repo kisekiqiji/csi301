@@ -77,6 +77,10 @@ public class NotesFragment extends Fragment {
             keyword = initial.getString("keyword", "");
             if (!scopeReceived) {
                 building = initial.getString("building"); floor = initial.getString("floor");
+                if ("LIB".equalsIgnoreCase(building)) {
+                    building = null;
+                    floor = null;
+                }
                 parentBuilding = saved == null ? building : initial.getString("parent_building");
                 parentFloor = saved == null ? floor : initial.getString("parent_floor");
                 publicScope = initial.getBoolean("public_scope"); scopeReceived = true;

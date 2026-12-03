@@ -4,26 +4,36 @@
     <string name="facility_type_printer">打印机</string>
     <string name="facility_type_rest">公共休息处</string>
     <string name="facility_type_open_seating">开放座位区</string>
+    <string name="facility_public_tables_name">公共桌椅区</string>
+    <string name="facility_public_tables_summary">%1$s · %2$d 张桌 · 每桌 %3$d 座</string>
+    <string name="facility_table_numbers">桌号</string>
+    <string name="facility_seats_per_table">每桌 %1$d 座</string>
+    <string name="facility_table_number">Table %1$d</string>
 
-    <string name="facility_count_one">%1$s %2$s · %3$s %4$d 处</string>
-    <string name="facility_count_many">%1$s %2$s · %3$s %4$d 处</string>
-    <string name="facility_no_floor_data">暂无楼层数据</string>
+    <string name="facility_building">楼栋</string>
+    <string name="facility_empty">暂无地点记录</string>
+    <string name="facility_no_floor_data">楼层待补充</string>
 
-    <string name="facility_notes_title">设备纸条（报修 / 提醒）</string>
-    <string name="facility_view_space">查看空间详情 ></string>
-    <string name="facility_notes_repair_link">纸条 / 报修 ></string>
+    <string name="facility_notes_title">相关纸条</string>
+    <string name="facility_view_space">查看空间详情</string>
+    <string name="facility_view_details">查看详情</string>
+    <string name="facility_details_title">设备详情</string>
+    <string name="facility_space_details_title">空间详情</string>
+    <string name="facility_space_loading">正在读取空间…</string>
+    <string name="facility_space_unavailable">暂无空间信息</string>
+    <string name="facility_direction_se">东南</string>
+    <string name="facility_direction_ne">东北</string>
+    <string name="facility_direction_nw">西北</string>
+    <string name="facility_direction_sw">西南</string>
+    <string name="facility_point_with_direction">%1$s（%2$s）</string>
+    <string name="facility_loading">正在读取设备…</string>
+    <string name="facility_unavailable">暂无设备信息</string>
+    <string name="facility_location_guide">位置示意</string>
+    <string name="facility_location_floor">楼层</string>
+    <string name="facility_location_point">点位</string>
+    <string name="facility_location_unspecified">未标注</string>
 
-    <string name="facility_note_view">查看设备纸条</string>
-    <string name="facility_note_publish">发布设备纸条</string>
-    <string name="facility_open_space">查看所在空间</string>
-    <string name="facility_cancel">取消</string>
-
-    <string name="facility_notes_dialog_title">设备纸条</string>
+    <string name="facility_equipment_notes">设备纸条</string>
     <string name="facility_notes_empty">这里还没有纸条</string>
     <string name="facility_publish_note">发布纸条</string>
-    <string name="facility_close">关闭</string>
-
-    <string name="facility_category_repair">设备报修</string>
-    <string name="facility_category_lost">失物招领</string>
-    <string name="facility_category_chat">空间碎碎念</string>
 </resources>

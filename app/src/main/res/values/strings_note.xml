@@ -50,7 +50,7 @@
     <string name="note_publish_failed">Publish failed: %1$s</string>
     <string name="note_try_again">Please try again</string>
     <string name="note_remove_all_images">Remove all images</string>
-    <string name="note_sign_in_required">Sign in to a local account to publish notes</string>
+    <string name="note_sign_in_required">Sign in to publish notes</string>
     <string name="note_space_load_failed_back">Cannot load space data. Go back and retry.</string>
     <string name="note_original_location_gone">The original location no longer exists. Choose a space again.</string>
     <string name="note_equipment_invalid">Invalid equipment location. Choose again.</string>
@@ -61,7 +61,7 @@
     <string name="note_no_spaces">No spaces available on this floor</string>
     <string name="note_location_none"># Choose a specific space</string>
     <string name="note_location_label">#%1$s</string>
-    <string name="note_location_label_equipment">#%1$s · %2$s %3$s</string>
+    <string name="note_location_label_equipment">#%1$s · %2$s</string>
     <string name="note_images_selected">%1$d selected · tap the image to replace it, tap here to remove</string>
 
     <!-- Note row -->

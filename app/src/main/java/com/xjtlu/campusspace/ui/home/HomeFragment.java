@@ -1,9 +1,7 @@
 package com.xjtlu.campusspace.ui.home;
 
-import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.Intent;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.Editable;
@@ -17,12 +15,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.widget.EditText;
 import android.widget.DatePicker;
+import android.widget.RadioGroup;
 import android.widget.TimePicker;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -32,12 +28,14 @@ import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.SpaceAdapter;
+import com.xjtlu.campusspace.adapter.SingleViewAdapter;
 import com.xjtlu.campusspace.core.ClassroomSearch;
 import com.xjtlu.campusspace.core.StudyRecommendation;
 import com.xjtlu.campusspace.core.PlanningIntervals;
@@ -57,12 +55,14 @@ import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.AppLanguage;
 import com.xjtlu.campusspace.i18n.L10n;
+import com.xjtlu.campusspace.ui.MainActivity;
 import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.note.NotesFragment;
 import com.xjtlu.campusspace.ui.widget.ScrollTopButton;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.HashMap;
@@ -84,12 +84,14 @@ public class HomeFragment extends Fragment {
             R.string.home_free_90, R.string.home_free_120, R.string.home_free_180};
     private Repo repo;
     private SpaceAdapter adapter;
-    private View header;
+    private AppBarLayout header;
+    private View filtersHeader;
     private TextView summary, empty;
     private MaterialButton dateButton, timeButton;
     private ChipGroup buildingChips, filterChips, advancedChips, recommendationChips;
     private Chip nowChip, tomorrowChip, durationChip;
-    private MaterialButtonToggleGroup toggle, pageToggle;
+    private RadioGroup scopeTabs;
+    private MaterialButtonToggleGroup pageToggle;
     private EditText search;
     private String building, floorCode, keyword = "";
     private boolean publicScope, whiteboard, projector, queryNow = true, binding;
@@ -102,7 +104,7 @@ public class HomeFragment extends Fragment {
     private long studyPlansDay = Long.MIN_VALUE;
     private boolean studyPlansReady, studyPlansLoading, studyPlansFailed;
     private int studyPlanGeneration;
-    private int filter = 1, minimumCapacity, queryMinute, minimumFreeMinutes;
+    private int minimumCapacity, queryMinute, minimumFreeMinutes;
     private int durationBand;
     private long selectedDate;
     private List<String> floorOptions = new ArrayList<>();
@@ -110,8 +112,6 @@ public class HomeFragment extends Fragment {
     private final Runnable minuteTicker = this::tick;
     private final Runnable plansChanged = this::refresh;
 
-    private final ActivityResultLauncher<Intent> buildingPicker = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::onBuildingSelected);
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -125,8 +125,12 @@ public class HomeFragment extends Fragment {
         if (state != null) {
             building = state.getString("building"); publicScope = state.getBoolean("public_scope");
             floorCode = state.getString("floor"); keyword = state.getString("keyword", "");
+            if ("LIB".equalsIgnoreCase(building)) {
+                building = null;
+                floorCode = null;
+            }
             whiteboard = state.getBoolean("whiteboard"); projector = state.getBoolean("projector");
-            filter = state.getInt("filter", 1); minimumCapacity = state.getInt("capacity");
+            minimumCapacity = state.getInt("capacity");
             queryNow = state.getBoolean("query_now", true); queryMinute = state.getInt("query_minute");
             selectedDate = state.getLong("query_date", ClassroomSearch.dayStart(TimeProvider.now(), 0));
             showNotes = state.getBoolean("show_notes");
@@ -148,41 +152,43 @@ public class HomeFragment extends Fragment {
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         repo = Repo.get(requireContext());
         RecyclerView list = view.findViewById(R.id.rv_spaces);
-        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
+        list.setLayoutManager(layoutManager);
         list.setItemAnimator(null);
-        header = getLayoutInflater().inflate(R.layout.home_search_header, list, false);
-        summary = header.findViewById(R.id.tv_summary); empty = header.findViewById(R.id.tv_search_empty);
+        header = view.findViewById(R.id.home_app_bar);
+        filtersHeader = getLayoutInflater().inflate(R.layout.home_filter_header, list, false);
+        summary = filtersHeader.findViewById(R.id.tv_summary); empty = filtersHeader.findViewById(R.id.tv_search_empty);
         buildingChips = header.findViewById(R.id.chips_building);
-        filterChips = header.findViewById(R.id.chips_filter);
-        advancedChips = header.findViewById(R.id.chips_advanced_filter);
-        recommendationChips = header.findViewById(R.id.chips_recommendation);
+        filterChips = filtersHeader.findViewById(R.id.chips_filter);
+        advancedChips = filtersHeader.findViewById(R.id.chips_advanced_filter);
+        recommendationChips = filtersHeader.findViewById(R.id.chips_recommendation);
         dateButton = header.findViewById(R.id.btn_query_date); timeButton = header.findViewById(R.id.btn_query_time);
         nowChip = header.findViewById(R.id.chip_query_now); tomorrowChip = header.findViewById(R.id.chip_query_tomorrow);
-        durationChip = header.findViewById(R.id.chip_minimum_free);
+        durationChip = filtersHeader.findViewById(R.id.chip_minimum_free);
         search = header.findViewById(R.id.et_room_search); search.setText(keyword);
         adapter = new SpaceAdapter(this::openSpace, this::toggleFavorite);
-        list.setAdapter(new ConcatAdapter(new SingleViewAdapter(header), adapter));
-        ScrollTopButton.attach(list, view.findViewById(R.id.btn_scroll_top));
+        list.setAdapter(new ConcatAdapter(new SingleViewAdapter(filtersHeader), adapter));
+        ScrollTopButton.attach(list, view.findViewById(R.id.btn_scroll_top), header);
         pageToggle = view.findViewById(R.id.toggle_home_page);
         pageToggle.check(showNotes ? R.id.btn_home_notes : R.id.btn_home_spaces);
         pageToggle.addOnButtonCheckedListener(this::selectPage);
-        toggle = header.findViewById(R.id.toggle_scope);
+        scopeTabs = header.findViewById(R.id.toggle_scope);
         syncControls();
-        toggle.addOnButtonCheckedListener(this::selectScope);
-        header.findViewById(R.id.btn_select_building).setOnClickListener(this::openBuildingPicker);
+        scopeTabs.setOnCheckedChangeListener(this::selectScope);
+        header.findViewById(R.id.btn_select_building).setOnClickListener(v -> openBuildingDirectory());
         dateButton.setOnClickListener(this::pickDate); timeButton.setOnClickListener(this::pickTime);
         nowChip.setOnClickListener(this::selectNow);
         tomorrowChip.setOnClickListener(this::selectTomorrow);
         durationChip.setOnClickListener(this::pickMinimumDuration);
-        header.findViewById(R.id.btn_more_filters).setOnClickListener(this::toggleAdvancedFilters);
-        // 其余筛选（状态/连续空闲/搜索/排序）都收进这个面板，点「筛选」才展开
-        final View filterPanel = header.findViewById(R.id.filter_panel);
+        filtersHeader.findViewById(R.id.btn_more_filters).setOnClickListener(this::toggleAdvancedFilters);
+        final View filterPanel = filtersHeader.findViewById(R.id.filter_panel);
         header.findViewById(R.id.btn_toggle_filters).setOnClickListener(v -> {
             boolean open = filterPanel.getVisibility() != View.VISIBLE;
             filterPanel.setVisibility(open ? View.VISIBLE : View.GONE);
             ((TextView) v).setText(L10n.s(open ? R.string.home_close_filters : R.string.home_open_filters));
+            if (open) layoutManager.scrollToPositionWithOffset(0, 0);
         });
-        header.findViewById(R.id.btn_shuffle_recommendations).setOnClickListener(this::shuffleRecommendations);
+        filtersHeader.findViewById(R.id.btn_shuffle_recommendations).setOnClickListener(this::shuffleRecommendations);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -293,21 +299,21 @@ public class HomeFragment extends Fragment {
         if (current instanceof NotesFragment) ((NotesFragment) current).setScope(building, publicScope, floorCode);
     }
 
-    private void onBuildingSelected(ActivityResult result) {
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
-        Intent data = result.getData();
-        building = data.getStringExtra(BuildingSelectionActivity.EXTRA_BUILDING);
-        boolean nextScope = data.getBooleanExtra(BuildingSelectionActivity.EXTRA_PUBLIC_SCOPE, false);
-        if (publicScope != nextScope) filter = nextScope ? 0 : 1;
+    public void setBuildingSelection(@Nullable String building, boolean nextScope) {
+        this.building = building;
         publicScope = nextScope; floorCode = null;
         if (getView() != null) { syncControls(); refresh(); }
     }
 
     private void openSpace(Space space) {
+        dismissSearchKeyboard();
+        SpaceUi.open(requireContext(), space, selectedOffset(), queryNow ? -1 : selectedMinute());
+    }
+
+    private void dismissSearchKeyboard() {
         search.clearFocus();
         InputMethodManager keyboard = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(search.getWindowToken(), 0);
-        SpaceUi.open(requireContext(), space, selectedOffset(), queryNow ? -1 : selectedMinute());
     }
 
     private void toggleFavorite(Space space, boolean favorite) {
@@ -319,25 +325,25 @@ public class HomeFragment extends Fragment {
         Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 
-    private void openBuildingPicker(View view) {
-        buildingPicker.launch(new Intent(requireContext(), BuildingSelectionActivity.class)
-                .putExtra(BuildingSelectionActivity.EXTRA_BUILDING, building)
-                .putExtra(BuildingSelectionActivity.EXTRA_PUBLIC_SCOPE, publicScope));
+    public void openBuildingDirectory() {
+        dismissSearchKeyboard();
+        ((MainActivity) requireActivity()).showBuildingDirectory(building, publicScope);
     }
 
-    private void selectScope(MaterialButtonToggleGroup group, int id, boolean checked) {
-        if (!checked || binding) return;
-        publicScope = id == R.id.btn_scope_public; filter = publicScope ? 0 : 1;
+    private void selectScope(RadioGroup group, int id) {
+        ((View) group.getParent()).invalidate();
+        if (binding || id == View.NO_ID) return;
+        publicScope = id == R.id.btn_scope_public;
         floorCode = null; syncControls(); refresh();
     }
 
     private void selectNow(View view) {
-        queryNow = true; filter = 1; syncControls(); refresh();
+        queryNow = true; syncControls(); refresh();
     }
 
     private void selectTomorrow(View view) {
         queryNow = false; selectedDate = ClassroomSearch.dayStart(TimeProvider.now(), 1); queryMinute = 840;
-        filter = 1; syncControls(); refresh();
+        syncControls(); refresh();
     }
 
     private boolean submitSearch(TextView view, int action, KeyEvent event) {
@@ -357,7 +363,6 @@ public class HomeFragment extends Fragment {
     /** 0 = 全部；1 = 2 小时内空闲；2 = 较长空闲（> 2 小时）。只看教室时生效。 */
     private void selectFilter(View view) {
         durationBand = (Integer) view.getTag();
-        filter = durationBand == 0 ? 0 : 1;
         buildFilters(); refresh();
     }
 
@@ -395,7 +400,6 @@ public class HomeFragment extends Fragment {
 
     private void selectMinimumDuration(DialogInterface dialog, int which) {
         minimumFreeMinutes = MINIMUM_FREE_OPTIONS[which];
-        if (minimumFreeMinutes > 0) filter = 1;
         dialog.dismiss(); buildFilters(); buildAdvanced(); refresh();
     }
     private void selectCrowdPreference(View view) { preferLowCrowd = !preferLowCrowd; buildAdvanced(); refresh(); }
@@ -414,7 +418,7 @@ public class HomeFragment extends Fragment {
     private void syncControls() {
         if (header == null) return;
         binding = true;
-        toggle.check(publicScope ? R.id.btn_scope_public : R.id.btn_scope_room);
+        scopeTabs.check(publicScope ? R.id.btn_scope_public : R.id.btn_scope_room);
         nowChip.setChecked(queryNow);
         tomorrowChip.setChecked(!queryNow && selectedOffset() == 1 && queryMinute == 840);
         dateButton.setText(dateButtonText());
@@ -426,7 +430,7 @@ public class HomeFragment extends Fragment {
     private void buildBuildings() {
         buildingChips.removeAllViews();
         addBuildingChip(null, L10n.s(R.string.home_all_buildings));
-        // 全部楼栋都放进来（横向可滚动），不再只显示 FB/CB/SA/LIB
+        // 楼栋标签可横向滚动。
         Set<String> quick = new LinkedHashSet<>();
         for (Building row : repo.buildings) quick.add(row.code);
         if (building != null) quick.add(building);
@@ -457,13 +461,13 @@ public class HomeFragment extends Fragment {
         durationChip.setContentDescription(minimumFreeMinutes > 0
                 ? L10n.s(R.string.home_duration_cd_set, durationLabel())
                 : L10n.s(R.string.home_duration_cd_any));
-        header.findViewById(R.id.advanced_filters_row).setVisibility(advancedExpanded ? View.VISIBLE : View.GONE);
+        filtersHeader.findViewById(R.id.advanced_filters_row).setVisibility(advancedExpanded ? View.VISIBLE : View.GONE);
         int selectedFilters = (minimumCapacity > 0 ? 1 : 0) + (whiteboard ? 1 : 0) + (projector ? 1 : 0)
                 + (floorCode != null ? 1 : 0) + (preferLowCrowd ? 1 : 0);
         String filtersLabel = selectedFilters > 0
                 ? L10n.s(R.string.home_filters_count, selectedFilters)
                 : L10n.s(R.string.home_more_filters);
-        ((TextView) header.findViewById(R.id.btn_more_filters)).setText(
+        ((TextView) filtersHeader.findViewById(R.id.btn_more_filters)).setText(
                 L10n.s(advancedExpanded ? R.string.home_suffix_open : R.string.home_suffix_closed, filtersLabel));
         Chip crowd = chip(L10n.s(R.string.home_prefer_low_crowd), preferLowCrowd);
         crowd.setEnabled(canUseCrowd()); crowd.setOnClickListener(this::selectCrowdPreference);
@@ -492,7 +496,7 @@ public class HomeFragment extends Fragment {
             chip.setTag(modes[i]); chip.setOnClickListener(this::selectRecommendationMode);
             recommendationChips.addView(chip);
         }
-        header.findViewById(R.id.btn_shuffle_recommendations).setEnabled(recommendationMode == StudyRecommendation.Mode.SPREAD);
+        filtersHeader.findViewById(R.id.btn_shuffle_recommendations).setEnabled(recommendationMode == StudyRecommendation.Mode.SPREAD);
     }
 
     private Chip chip(String label, boolean checked) {
@@ -545,12 +549,6 @@ public class HomeFragment extends Fragment {
 
     private void refresh() {
         if (repo == null || getView() == null || !repo.isLoaded()) return;
-        if (repo.pendingBuilding != null) {
-            building = repo.pendingBuilding; repo.pendingBuilding = null;
-            // 从「下一站，去哪里学习？」跳过来时，按用户在那里选的范围展示
-            publicScope = repo.pendingScopePublic;
-            filter = publicScope ? 0 : 1; durationBand = 0; floorCode = null; syncControls();
-        }
         syncNoteScope();
         if (showNotes) return;
         dateButton.setText(dateButtonText());
@@ -559,18 +557,19 @@ public class HomeFragment extends Fragment {
         filters.building = building; filters.keyword = keyword; filters.minimumCapacity = minimumCapacity; filters.floorCode = floorCode;
         // Facility codes are data values matched by ClassroomSearch, so they stay in Chinese.
         if (whiteboard) filters.facilities.add("白板"); if (projector) filters.facilities.add("投影");
-        filters.status = filter == 1 ? ClassroomSearch.StatusFilter.FREE : filter == 2 ? ClassroomSearch.StatusFilter.SOON : ClassroomSearch.StatusFilter.ALL;
         List<Space> spaces = publicScope ? repo.publicSpacesOf(building) : repo.spacesOf(building);
         final int day = selectedOffset(), minute = selectedMinute();
         final long dayStart = ClassroomSearch.dayStart(TimeProvider.now(), day);
         ensureStudyPlans(dayStart);
-        ClassroomSearch.Results results = ClassroomSearch.search(spaces, filters, space -> stateAt(space, day, minute));
+        ClassroomSearch.Results results = ClassroomSearch.search(spaces, filters, space ->
+                stateAt(space, day, minute) == StatusCalculator.State.IN_CLASS
+                        ? StatusCalculator.State.IN_CLASS : StatusCalculator.State.FREE);
         long now = System.currentTimeMillis();
         List<StudyRecommendation.Candidate> candidates = new ArrayList<>();
         for (ClassroomSearch.Match match : results.matches) {
             int freeMinutes = freeMinutesFor(match.space, day, minute);
             // 文档要求的状态筛选：2 小时内空闲 / 较长空闲（> 2 小时）
-            if (durationBand == 1 && (freeMinutes < 0 || freeMinutes > 120)) continue;
+            if (durationBand == 1 && (freeMinutes <= 0 || freeMinutes > 120)) continue;
             if (durationBand == 2 && (freeMinutes < 0 || freeMinutes <= 120)) continue;
             Rows.CrowdReport report = activeCrowd(match.space.id, now);
             StudyRecommendation.Candidate candidate = new StudyRecommendation.Candidate(match, freeMinutes,
@@ -583,6 +582,7 @@ public class HomeFragment extends Fragment {
         long seed = StudyRecommendation.seed(installationId, user == null ? "guest" : user.id, sessionNonce);
         List<StudyRecommendation.Candidate> ordered = StudyRecommendation.order(candidates, recommendationMode,
                 preferLowCrowd && canUseCrowd(), now, seed);
+        ordered.sort(Comparator.comparing(candidate -> candidate.state == StatusCalculator.State.IN_CLASS));
         List<SpaceAdapter.Item> items = new ArrayList<>();
         int suitableCount = 0;
         for (StudyRecommendation.Candidate candidate : ordered) {
@@ -594,7 +594,7 @@ public class HomeFragment extends Fragment {
                     studyPlanHint(candidate, dayStart, minute)));
         }
         adapter.setFavoriteIds(FavoritesStore.get(requireContext()).ids());
-        adapter.setItems(items);
+        adapter.setItems(items, publicScope);
         String location = building == null ? L10n.s(R.string.home_all_buildings) : building;
         String message = L10n.s(R.string.home_scope_datetime, location, dateLabel(), TimeText.hhmm(minute));
         if (minimumFreeMinutes > 0) {
@@ -604,12 +604,8 @@ public class HomeFragment extends Fragment {
             message += L10n.s(publicScope ? R.string.home_summary_free_public : R.string.home_summary_free_room,
                     items.size(), suitableCount);
         }
-        if (results.unknownCount > 0) message += L10n.s(R.string.home_summary_unknown, results.unknownCount);
         if (recommendationMode == StudyRecommendation.Mode.SPREAD)
             message += L10n.s(R.string.home_summary_spread_note);
-        if ((day < -1 || day > 7) && results.unknownCount > 0)
-            message += L10n.s(R.string.home_summary_out_of_range);
-        if (publicScope && !queryNow) message += L10n.s(R.string.home_summary_seat_snapshot);
         if (preferLowCrowd && !canUseCrowd()) message += L10n.s(R.string.home_summary_crowd_disabled);
         if (!publicScope) message += L10n.s(R.string.home_summary_study_plans);
         summary.setText(message);
@@ -621,10 +617,6 @@ public class HomeFragment extends Fragment {
             } else if (results.candidateCount == 0) {
                 empty.setText(L10n.s(publicScope
                         ? R.string.home_empty_no_match_public : R.string.home_empty_no_match_room));
-            } else if (results.unknownCount == results.candidateCount) {
-                empty.setText(L10n.s(R.string.home_empty_unknown));
-            } else if (minimumFreeMinutes > 30 && filter == 2) {
-                empty.setText(L10n.s(R.string.home_empty_soon_conflict, durationLabel()));
             } else if (minimumFreeMinutes > 0
                     && minute + minimumFreeMinutes > StudyRecommendation.CALCULATION_LIMIT_MINUTE) {
                 empty.setText(L10n.s(R.string.home_empty_cross_day));
@@ -680,7 +672,7 @@ public class HomeFragment extends Fragment {
 
     private int freeMinutesFor(Space space, int day, int minute) {
         if ("CLASSROOM".equals(space.type) || space.isDiscussionArea() || repo.hasSchedule(space.id, day)) {
-            return StudyRecommendation.consecutiveFreeMinutes(repo.lecturesOn(space.id, day), minute, repo.hasSchedule(space.id, day));
+            return StudyRecommendation.consecutiveFreeMinutes(repo.lecturesOn(space.id, day), minute);
         }
         Rows.BookingGroup group = repo.bookingGroupForSpace(space.id);
         if (group == null || !"SLOTS".equals(group.displayMode)) return -1;
@@ -714,15 +706,8 @@ public class HomeFragment extends Fragment {
     }
 
     private String availabilityHint(StudyRecommendation.Candidate candidate, int minute) {
+        if (candidate.state == StatusCalculator.State.IN_CLASS || candidate.freeMinutes <= 0) return null;
         boolean classroom = "CLASSROOM".equals(candidate.space.type) || candidate.space.isDiscussionArea();
-        if (candidate.state == StatusCalculator.State.IN_CLASS) {
-            return L10n.s(classroom ? R.string.home_availability_in_class : R.string.home_availability_booked);
-        }
-        if (candidate.freeMinutes < 0) {
-            return L10n.s(classroom
-                    ? R.string.home_availability_unknown_room : R.string.home_availability_unknown_public);
-        }
-        if (candidate.freeMinutes == 0) return L10n.s(R.string.home_availability_duration_unknown);
         return L10n.s(classroom
                         ? R.string.home_availability_window_room : R.string.home_availability_window_public,
                 TimeText.hhmm(minute), windowEndLabel(minute + candidate.freeMinutes));
@@ -767,7 +752,7 @@ public class HomeFragment extends Fragment {
 
     private StatusCalculator.State stateAt(Space space, int day, int minute) {
         if ("CLASSROOM".equals(space.type) || space.isDiscussionArea() || repo.hasSchedule(space.id, day)) {
-            return ClassroomSearch.stateAt(repo.lecturesOn(space.id, day), minute, repo.hasSchedule(space.id, day));
+            return ClassroomSearch.stateAt(repo.lecturesOn(space.id, day), minute);
         }
         Rows.BookingGroup group = repo.bookingGroupForSpace(space.id);
         if (group == null) return StatusCalculator.State.UNKNOWN;
@@ -817,7 +802,7 @@ public class HomeFragment extends Fragment {
     @Override public void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("building", building); state.putBoolean("public_scope", publicScope);
-        state.putString("floor", floorCode); state.putString("keyword", keyword); state.putInt("filter", filter);
+        state.putString("floor", floorCode); state.putString("keyword", keyword);
         state.putInt("capacity", minimumCapacity); state.putBoolean("whiteboard", whiteboard); state.putBoolean("projector", projector);
         state.putBoolean("query_now", queryNow); state.putLong("query_date", selectedDate); state.putInt("query_minute", queryMinute);
         state.putBoolean("show_notes", showNotes); state.putInt("minimum_free_minutes", minimumFreeMinutes);
@@ -830,16 +815,9 @@ public class HomeFragment extends Fragment {
     @Override public void onDestroyView() {
         if (header != null) { header.removeCallbacks(delayedSearch); header.removeCallbacks(minuteTicker); header.removeCallbacks(plansChanged); }
         invalidateStudyPlans();
-        header = null; super.onDestroyView();
+        header = null;
+        filtersHeader = null;
+        super.onDestroyView();
     }
 
-    private static final class SingleViewAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        private final View view;
-        SingleViewAdapter(View view) { this.view = view; }
-        @NonNull @Override public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            return new RecyclerView.ViewHolder(view) { };
-        }
-        @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) { }
-        @Override public int getItemCount() { return 1; }
-    }
 }

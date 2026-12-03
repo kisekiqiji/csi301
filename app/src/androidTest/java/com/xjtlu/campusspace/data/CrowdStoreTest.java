@@ -137,7 +137,7 @@ public class CrowdStoreTest {
             old.setVersion(3);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
-                .addMigrations(CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5).build();
+                .addMigrations(CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).build();
         assertEquals(1, db.dao().countNotes()); // Opens Room's actual current schema validator.
         assertEquals("原正文", db.dao().notes().get(0).body);
         assertEquals("notes/original.jpg", db.dao().noteImages().get(0).objectKey);

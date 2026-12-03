@@ -1,85 +1,105 @@
 {
   "note": "目录来自需求文档，未提供空间数据的楼栋不生成虚构教室或课表。",
+  "publicTableAreas": [
+    {
+      "id": "FB-PUBLIC-TABLES",
+      "building": "FB",
+      "floor": 0,
+      "name": "公共桌椅区",
+      "tableCount": 14,
+      "seatsPerTable": 2
+    }
+  ],
   "buildings": [
     {
       "code": "FB",
       "name": "Foundation Building",
-      "campusZone": "中校区"
+      "campusZone": "中校区",
+      "nameZh": "基础楼"
     },
     {
       "code": "CB",
       "name": "Central Building",
-      "campusZone": "中校区"
+      "campusZone": "中校区",
+      "nameZh": "中心楼"
     },
     {
       "code": "SA",
       "name": "Science Building A",
-      "campusZone": "中校区"
+      "campusZone": "中校区",
+      "nameZh": "理科楼A"
     },
     {
       "code": "SB",
-      "name": "SB",
-      "campusZone": "中校区"
+      "name": "Science Building B",
+      "campusZone": "中校区",
+      "nameZh": "理科楼B"
     },
     {
       "code": "SC",
-      "name": "SC",
-      "campusZone": "中校区"
+      "name": "Science Building C",
+      "campusZone": "中校区",
+      "nameZh": "理科楼C"
     },
     {
       "code": "SD",
-      "name": "SD",
-      "campusZone": "中校区"
+      "name": "Science Building D",
+      "campusZone": "中校区",
+      "nameZh": "理科楼D"
     },
     {
       "code": "EE",
-      "name": "EE",
-      "campusZone": "中校区"
+      "name": "Electrical and Electronic Engineering",
+      "campusZone": "中校区",
+      "nameZh": "电子与电气工程楼"
     },
     {
       "code": "EB",
-      "name": "EB",
-      "campusZone": "中校区"
+      "name": "Engineering Building",
+      "campusZone": "中校区",
+      "nameZh": "工科楼"
     },
     {
       "code": "MA",
-      "name": "MA",
-      "campusZone": "中校区"
+      "name": "Mathematics Building",
+      "campusZone": "中校区",
+      "nameZh": "数学楼 A"
     },
     {
       "code": "MB",
-      "name": "MB",
-      "campusZone": "中校区"
+      "name": "Mathematics Building",
+      "campusZone": "中校区",
+      "nameZh": "数学楼 B"
     },
     {
       "code": "BS",
-      "name": "BS",
-      "campusZone": "南校区"
+      "name": "International Business School Suzhou",
+      "campusZone": "南校区",
+      "nameZh": "西浦国际商学院"
     },
     {
       "code": "DB",
       "name": "Design Building",
-      "campusZone": "南校区"
+      "campusZone": "南校区",
+      "nameZh": "设计楼"
     },
     {
       "code": "HS",
-      "name": "Humanities",
-      "campusZone": "南校区"
+      "name": "Humanities and Social Sciences Building",
+      "campusZone": "南校区",
+      "nameZh": "人文和社科楼"
     },
     {
       "code": "ES",
-      "name": "Emerging Sciences",
-      "campusZone": "南校区"
+      "name": "Emerging and Interdisciplinary Science Building",
+      "campusZone": "南校区",
+      "nameZh": "新兴科学楼"
     },
     {
       "code": "AS",
-      "name": "Film & Creative Tech",
-      "campusZone": "南校区"
-    },
-    {
-      "code": "LIB",
-      "name": "图书馆",
-      "campusZone": "中校区"
+      "name": "Film and Creative Technology Building",
+      "campusZone": "南校区",
+      "nameZh": "影视与创意科技楼"
     }
   ]
 }

@@ -15,7 +15,7 @@ import java.util.TreeMap;
 
 /** Local ordering of equally suitable spaces, not an estimate of live occupancy. */
 public final class StudyRecommendation {
-    /** Calculate only within the covered calendar day; this does not establish opening hours or access. */
+    /** Calculate only within the selected calendar day. */
     public static final int CALCULATION_LIMIT_MINUTE = 24 * 60;
     public static final long CROWD_TTL_MILLIS = 30L * 60 * 1000;
     public enum Mode { SPREAD, LONGEST, ROOM_NUMBER }
@@ -42,9 +42,9 @@ public final class StudyRecommendation {
 
     private StudyRecommendation() { }
 
-    public static int consecutiveFreeMinutes(List<Lecture> lectures, int minute, boolean covered) {
-        if (!covered || lectures == null || minute < 0 || minute >= 1440) return -1;
-        if (minute >= CALCULATION_LIMIT_MINUTE) return 0;
+    public static int consecutiveFreeMinutes(List<Lecture> lectures, int minute) {
+        if (minute < 0 || minute >= CALCULATION_LIMIT_MINUTE) return -1;
+        if (lectures == null) return CALCULATION_LIMIT_MINUTE - minute;
         int end = CALCULATION_LIMIT_MINUTE;
         for (Lecture lecture : lectures) {
             if (lecture.startMin <= minute && minute < lecture.endMin) return 0;

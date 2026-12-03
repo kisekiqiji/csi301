@@ -1,106 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="4dp">
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:background="?attr/colorSurface" android:focusableInTouchMode="true">
 
-    <!-- 1. 教室 / 公共空间 + 选择楼栋 -->
+    <!-- 1. 楼栋选择入口 + 搜索 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
-        android:paddingHorizontal="14dp" android:orientation="horizontal">
-        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/toggle_scope"
+        android:background="@color/page_bg" android:paddingTop="4dp"
+        android:paddingStart="8dp" android:paddingEnd="14dp" android:orientation="horizontal">
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/btn_select_building"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/home_select_building"
+            android:scaleType="center"
+            app:srcCompat="@drawable/ic_arrow_back"
+            app:tint="?attr/colorOnSurface" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            app:singleSelection="true" app:selectionRequired="true">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_scope_room" style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_scope_room" android:textSize="13sp"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_scope_public" style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_scope_public" android:textSize="13sp"/>
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_select_building" style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
-            android:text="@string/home_select_building" app:cornerRadius="12dp" android:textSize="13sp"/>
+            app:boxCornerRadiusTopStart="28dp" app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp" app:boxCornerRadiusBottomEnd="28dp"
+            app:hintEnabled="false" app:startIconDrawable="@drawable/ic_search" app:endIconMode="clear_text">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_room_search"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="@string/home_search_hint" android:singleLine="true"
+                android:inputType="text" android:imeOptions="actionSearch" android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
     <!-- 2. 楼栋切换 -->
-    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/page_bg" android:paddingBottom="4dp" android:scrollbars="none">
         <com.google.android.material.chip.ChipGroup android:id="@+id/chips_building" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:paddingHorizontal="12dp" app:singleLine="true" app:singleSelection="true"/>
     </HorizontalScrollView>
-
-    <!-- 3. 日期 / 时间 -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="14dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_query_date" style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="@string/home_pick_date"
-            android:textSize="13sp" app:cornerRadius="12dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_query_time" style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
-            android:text="@string/home_pick_time" android:textSize="13sp" app:cornerRadius="12dp"/>
-    </LinearLayout>
-
-    <!-- 4. 快捷时间 + 筛选开关（其余筛选都收进面板里） -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-        android:gravity="center_vertical" android:paddingEnd="8dp">
-        <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
-            <com.google.android.material.chip.ChipGroup android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp" app:singleLine="true">
-                <com.google.android.material.chip.Chip android:id="@+id/chip_query_now" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/home_chip_now" android:checkable="true"/>
-                <com.google.android.material.chip.Chip android:id="@+id/chip_query_tomorrow" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/home_chip_tomorrow" android:checkable="true"/>
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_toggle_filters" style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp"
-            android:text="@string/home_open_filters" android:textSize="13sp"/>
-    </LinearLayout>
-
-    <!-- 5. 可开关的筛选面板：默认收起 -->
-    <LinearLayout android:id="@+id/filter_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:visibility="gone">
-
-        <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp" android:layout_marginTop="2dp" style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:hint="@string/home_search_hint" app:endIconMode="clear_text">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_room_search" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch" android:textSize="14sp"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:paddingHorizontal="12dp" app:singleLine="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chip_minimum_free" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/home_duration_default" android:checkable="false"/>
-        </com.google.android.material.chip.ChipGroup>
-
-        <HorizontalScrollView android:id="@+id/advanced_filters_row" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:scrollbars="none" android:visibility="gone">
-            <com.google.android.material.chip.ChipGroup android:id="@+id/chips_advanced_filter" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:paddingHorizontal="12dp" app:singleLine="true"/>
-        </HorizontalScrollView>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-            android:gravity="center_vertical" android:paddingEnd="12dp">
-            <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
-                <com.google.android.material.chip.ChipGroup android:id="@+id/chips_filter" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:paddingHorizontal="12dp" app:singleLine="true" app:singleSelection="true"/>
-            </HorizontalScrollView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_more_filters" style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="74dp" android:text="@string/home_more_filters" android:textSize="12sp"/>
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-            android:gravity="center_vertical" android:paddingEnd="12dp">
-            <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
-                <com.google.android.material.chip.ChipGroup android:id="@+id/chips_recommendation" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="4dp"
-                    app:singleLine="true" app:singleSelection="true"/>
-            </HorizontalScrollView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_shuffle_recommendations" style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="68dp" android:text="@string/home_shuffle" android:textSize="12sp"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- 说明性注释已按要求隐藏（视图保留，代码里仍会写文字，不影响布局） -->
-    <TextView android:id="@+id/tv_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp" android:paddingTop="6dp" android:paddingBottom="10dp" android:textSize="12sp"
-        android:textColor="@color/text_secondary" android:visibility="gone" android:accessibilityLiveRegion="polite"/>
-    <TextView android:id="@+id/tv_search_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingHorizontal="24dp" android:paddingVertical="28dp" android:textSize="14sp" android:gravity="center"
-        android:textColor="@color/text_secondary" android:visibility="gone"/>
 </LinearLayout>

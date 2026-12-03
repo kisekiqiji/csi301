@@ -62,22 +62,45 @@ public final class SchemaV2 {
                 "classroom_events", "booking_groups", "booking_resources", "booking_slots", "seat_states",
                 "users", "notes", "note_images"};
         for (String table : ids) guard(db, table, "identity", "length(trim(NEW.id)) = 0");
-        guard(db, "spaces", "values", "NEW.type NOT IN ('CLASSROOM','PUBLIC_REST','OPEN_SEATING','DISCUSSION_ROOM','QUIET_POD','LIBRARY_AREA','PUBLIC_AREA') OR NEW.sub_type NOT IN ('CLASSROOM','DISCUSSION_AREA') OR NEW.show_in_public_list NOT IN (0,1) OR NEW.capacity < 0");
+        guard(db, "spaces", "values", "NEW.type NOT IN ('CLASSROOM','PUBLIC_REST','OPEN_SEATING','DISCUSSION_ROOM','QUIET_POD','BOOKABLE_DISCUSSION_AREA','LIBRARY_AREA','PUBLIC_AREA') OR NEW.sub_type NOT IN ('CLASSROOM','DISCUSSION_AREA') OR NEW.show_in_public_list NOT IN (0,1) OR NEW.capacity < 0");
         guard(db, "space_facilities", "values", "length(trim(NEW.facility_code)) = 0");
         guard(db, "data_sources", "values", "NEW.is_demo NOT IN (0,1)");
         guard(db, "sync_runs", "values", "NEW.window_end <= NEW.window_start OR NEW.fetched_at < 0 OR NEW.data_kind NOT IN ('EVENTS','SLOTS','SEATS') OR NEW.status NOT IN ('RUNNING','SUCCESS','FAILED')");
-        guard(db, "booking_groups", "values", "NOT ((NEW.category IN ('DISCUSSION_ROOM','QUIET_POD') AND NEW.display_mode = 'SLOTS') OR (NEW.category = 'LIBRARY_SEAT' AND NEW.display_mode = 'SEATS') OR (NEW.category = 'DISCUSSION_AREA' AND NEW.display_mode = 'TIMELINE'))");
-        guard(db, "booking_resources", "values", "NEW.grid_row < 0 OR NEW.grid_col < 0 OR length(trim(NEW.external_id)) = 0 OR NOT EXISTS (SELECT 1 FROM booking_groups g JOIN spaces s ON s.id = NEW.space_id WHERE g.id = NEW.group_id AND ((g.category = 'DISCUSSION_ROOM' AND s.type = 'DISCUSSION_ROOM') OR (g.category = 'QUIET_POD' AND s.type = 'QUIET_POD') OR (g.category = 'LIBRARY_SEAT' AND s.type = 'LIBRARY_AREA' AND NEW.grid_row > 0 AND NEW.grid_col > 0) OR (g.category = 'DISCUSSION_AREA' AND s.type = 'CLASSROOM' AND s.sub_type = 'DISCUSSION_AREA')))");
+        guard(db, "booking_groups", "values", "NOT ((NEW.category IN ('DISCUSSION_ROOM','QUIET_POD') AND NEW.display_mode = 'SLOTS') OR (NEW.category = 'LIBRARY_SEAT' AND NEW.display_mode = 'SEATS') OR (NEW.category = 'DISCUSSION_AREA' AND NEW.display_mode IN ('TIMELINE','SLOTS')))");
+        guard(db, "booking_resources", "values", "NEW.grid_row < 0 OR NEW.grid_col < 0 OR length(trim(NEW.external_id)) = 0 OR NOT EXISTS (SELECT 1 FROM booking_groups g JOIN spaces s ON s.id = NEW.space_id WHERE g.id = NEW.group_id AND "
+                + bookingSpaceMatches("g", "s") + " AND (g.category != 'LIBRARY_SEAT' OR (NEW.grid_row > 0 AND NEW.grid_col > 0)))");
         guard(db, "booking_resources", "grid", "EXISTS (SELECT 1 FROM booking_groups g JOIN booking_resources r ON r.group_id = g.id WHERE g.id = NEW.group_id AND g.display_mode = 'SEATS' AND r.id != NEW.id AND r.grid_row = NEW.grid_row AND r.grid_col = NEW.grid_col)");
         guard(db, "booking_resources", "references", "EXISTS (SELECT 1 FROM booking_slots b JOIN sync_runs run ON run.id = b.sync_run_id WHERE b.resource_id = NEW.id AND (run.source_id != NEW.source_id OR run.scope_key != NEW.group_id)) OR EXISTS (SELECT 1 FROM seat_states s JOIN sync_runs run ON run.id = s.sync_run_id WHERE s.resource_id = NEW.id AND (run.source_id != NEW.source_id OR run.scope_key != NEW.group_id))");
-        guard(db, "booking_groups", "references", "EXISTS (SELECT 1 FROM booking_resources r JOIN spaces s ON s.id = r.space_id WHERE r.group_id = NEW.id AND NOT ((NEW.category = 'DISCUSSION_ROOM' AND s.type = 'DISCUSSION_ROOM') OR (NEW.category = 'QUIET_POD' AND s.type = 'QUIET_POD') OR (NEW.category = 'LIBRARY_SEAT' AND s.type = 'LIBRARY_AREA' AND r.grid_row > 0 AND r.grid_col > 0) OR (NEW.category = 'DISCUSSION_AREA' AND s.type = 'CLASSROOM' AND s.sub_type = 'DISCUSSION_AREA')))");
-        guard(db, "spaces", "references", "(NEW.type != 'CLASSROOM' AND EXISTS (SELECT 1 FROM classroom_events e WHERE e.space_id = NEW.id)) OR EXISTS (SELECT 1 FROM booking_resources r JOIN booking_groups g ON g.id = r.group_id WHERE r.space_id = NEW.id AND NOT ((g.category = 'DISCUSSION_ROOM' AND NEW.type = 'DISCUSSION_ROOM') OR (g.category = 'QUIET_POD' AND NEW.type = 'QUIET_POD') OR (g.category = 'LIBRARY_SEAT' AND NEW.type = 'LIBRARY_AREA') OR (g.category = 'DISCUSSION_AREA' AND NEW.type = 'CLASSROOM' AND NEW.sub_type = 'DISCUSSION_AREA')))");
+        guard(db, "booking_groups", "references", "EXISTS (SELECT 1 FROM booking_resources r JOIN spaces s ON s.id = r.space_id WHERE r.group_id = NEW.id AND NOT ("
+                + bookingSpaceMatches("NEW", "s") + " AND (NEW.category != 'LIBRARY_SEAT' OR (r.grid_row > 0 AND r.grid_col > 0))))");
+        guard(db, "spaces", "references", "(NEW.type != 'CLASSROOM' AND EXISTS (SELECT 1 FROM classroom_events e WHERE e.space_id = NEW.id)) OR EXISTS (SELECT 1 FROM booking_resources r JOIN booking_groups g ON g.id = r.group_id WHERE r.space_id = NEW.id AND NOT "
+                + bookingSpaceMatches("g", "NEW") + ")");
         guard(db, "classroom_events", "values", "NEW.ends_at <= NEW.starts_at OR NOT EXISTS (SELECT 1 FROM sync_runs r JOIN spaces s ON s.id = NEW.space_id WHERE r.id = NEW.sync_run_id AND r.data_kind = 'EVENTS' AND r.scope_key = NEW.space_id AND s.type = 'CLASSROOM' AND r.window_start <= NEW.starts_at AND r.window_end >= NEW.ends_at)");
         guard(db, "booking_slots", "values", "NEW.ends_at <= NEW.starts_at OR NEW.status NOT IN ('FREE','BOOKED','UNKNOWN') OR NOT EXISTS (SELECT 1 FROM sync_runs run JOIN booking_resources r ON r.source_id = run.source_id JOIN booking_groups g ON g.id = r.group_id WHERE run.id = NEW.sync_run_id AND r.id = NEW.resource_id AND run.data_kind = 'SLOTS' AND run.scope_key = r.group_id AND g.display_mode = 'SLOTS' AND run.window_start <= NEW.starts_at AND run.window_end >= NEW.ends_at)");
         guard(db, "seat_states", "values", "NEW.status NOT IN ('AVAILABLE','PART_FREE','RESERVED','UNAVAILABLE','UNKNOWN') OR NOT EXISTS (SELECT 1 FROM sync_runs run JOIN booking_resources r ON r.source_id = run.source_id JOIN booking_groups g ON g.id = r.group_id WHERE run.id = NEW.sync_run_id AND r.id = NEW.resource_id AND run.data_kind = 'SEATS' AND run.scope_key = r.group_id AND g.display_mode = 'SEATS')");
         guard(db, "notes", "values", "NEW.type NOT IN ('失物招领','空间碎碎念','设备报修') OR NEW.status NOT IN ('VISIBLE','HIDDEN') OR length(trim(NEW.body)) = 0");
         guard(db, "note_images", "values", "NEW.sort_order < 0 OR length(trim(NEW.object_key)) = 0");
         guard(db, "sync_runs", "references", "EXISTS (SELECT 1 FROM classroom_events e WHERE e.sync_run_id = NEW.id AND (NEW.data_kind != 'EVENTS' OR NEW.scope_key != e.space_id OR NEW.window_start > e.starts_at OR NEW.window_end < e.ends_at)) OR EXISTS (SELECT 1 FROM booking_slots b JOIN booking_resources r ON r.id = b.resource_id WHERE b.sync_run_id = NEW.id AND (NEW.data_kind != 'SLOTS' OR NEW.scope_key != r.group_id OR NEW.source_id != r.source_id OR NEW.window_start > b.starts_at OR NEW.window_end < b.ends_at)) OR EXISTS (SELECT 1 FROM seat_states s JOIN booking_resources r ON r.id = s.resource_id WHERE s.sync_run_id = NEW.id AND (NEW.data_kind != 'SEATS' OR NEW.scope_key != r.group_id OR NEW.source_id != r.source_id))");
+    }
+
+    static void upgradeBookingGuards(SupportSQLiteDatabase db) {
+        for (String guard : new String[]{"spaces_values", "spaces_references", "booking_groups_values",
+                "booking_groups_references", "booking_resources_values"}) {
+            db.execSQL("DROP TRIGGER IF EXISTS guard_" + guard + "_insert");
+            db.execSQL("DROP TRIGGER IF EXISTS guard_" + guard + "_update");
+        }
+        installTriggers(db);
+    }
+
+    private static String bookingSpaceMatches(String group, String space) {
+        String category = group + ".category";
+        String mode = group + ".display_mode";
+        String type = space + ".type";
+        return "((" + category + " IN ('DISCUSSION_ROOM','QUIET_POD') AND " + type + " = " + category + ")"
+                + " OR (" + category + " = 'LIBRARY_SEAT' AND " + type + " = 'LIBRARY_AREA')"
+                + " OR (" + category + " = 'DISCUSSION_AREA' AND ((" + mode + " = 'TIMELINE' AND "
+                + type + " = 'CLASSROOM' AND " + space + ".sub_type = 'DISCUSSION_AREA') OR ("
+                + mode + " = 'SLOTS' AND " + type + " = 'BOOKABLE_DISCUSSION_AREA'))))";
     }
 
     private static void guard(SupportSQLiteDatabase db, String table, String name, String condition) {

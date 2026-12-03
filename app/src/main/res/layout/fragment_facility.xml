@@ -1,116 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout
+    <include
+        android:id="@+id/facility_categories"
+        layout="@layout/facility_category_directory" />
+
+    <include
+        android:id="@+id/facility_list"
+        layout="@layout/facility_category_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="8dp">
-
-        <Spinner
-            android:id="@+id/spinner_building"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <Spinner
-            android:id="@+id/spinner_floor"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1" />
-    </LinearLayout>
-
-    <GridLayout
-        android:id="@+id/grid_types"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:columnCount="3"
-        android:paddingHorizontal="10dp">
-
-        <TextView
-            android:id="@+id/cell_drinking"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_columnWeight="1"
-            android:layout_margin="4dp"
-            android:gravity="center"
-            android:text="@string/facility_type_drinking"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/cell_printer"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_columnWeight="1"
-            android:layout_margin="4dp"
-            android:gravity="center"
-            android:text="@string/facility_type_printer"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/cell_rest"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_columnWeight="1"
-            android:layout_margin="4dp"
-            android:gravity="center"
-            android:text="@string/facility_type_rest"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/cell_open"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_columnWeight="1"
-            android:layout_margin="4dp"
-            android:gravity="center"
-            android:text="@string/facility_type_open_seating"
-            android:textSize="13sp" />
-    </GridLayout>
-
-    <TextView
-        android:id="@+id/tv_count"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="4dp"
-        android:textColor="@color/text_secondary"
-        android:textSize="11sp"
-        tools:text="FB 2F · Water dispenser · 2 places" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@android:color/white" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#E7E9EF" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="8dp"
-        android:text="@string/facility_notes_title"
-        android:textColor="@color/text_primary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_notes"
-        android:layout_width="match_parent"
-        android:layout_height="132dp"
-        android:background="@android:color/white" />
+        android:layout_height="match_parent"
+        android:visibility="gone" />
 </LinearLayout>

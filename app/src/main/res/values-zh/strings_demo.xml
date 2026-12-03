@@ -26,7 +26,6 @@
     <string name="demo_apply">应用并重建演示数据</string>
     <string name="demo_restore_real">恢复真实时间</string>
     <string name="demo_rebuild_only">仅重建演示快照</string>
-    <string name="demo_message_default">演示模式只影响本机显示与本地演示数据，不会访问网络。</string>
 
     <string name="demo_busy_apply">正在切换演示时间并重建快照…</string>
     <string name="demo_busy_restore">正在恢复真实时间并重建快照…</string>

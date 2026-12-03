@@ -53,17 +53,20 @@ public final class BuildingGridAdapter extends RecyclerView.Adapter<RecyclerView
         card.code.setText(building.code);
         card.code.setTextSize(building.code.length() > 8 ? 16 : 27);
         card.name.setText(building.name.equals(building.code) ? building.campus : building.name);
-        card.counts.setText(L10n.s(R.string.building_counts, entry.classrooms, entry.publicSpaces));
+        String counts = L10n.s(R.string.building_counts, entry.classrooms, entry.publicSpaces);
+        card.counts.setText(counts);
         boolean empty = (publicScope ? entry.publicSpaces : entry.classrooms) == 0;
-        card.hint.setText(empty
+        String hint = empty
                 ? L10n.s(publicScope ? R.string.building_hint_empty_public : R.string.building_hint_empty_rooms)
-                : L10n.s(R.string.building_hint_select));
+                : null;
+        card.hint.setText(hint);
+        card.hint.setVisibility(empty ? View.VISIBLE : View.GONE);
         boolean selected = building.code.equals(selectedCode);
         card.card.setStrokeColor(Color.parseColor(selected ? "#526F46" : "#D9DED4"));
         card.card.setStrokeWidth(Math.round((selected ? 2 : 1) * card.itemView.getResources().getDisplayMetrics().density));
         card.card.setCardBackgroundColor(Color.parseColor(selected ? "#EDF2E5" : "#FFFEFA"));
         card.itemView.setContentDescription(L10n.s(R.string.building_content_description,
-                building.campus, building.code, card.counts.getText(), card.hint.getText()));
+                building.campus, building.code, empty ? counts + " · " + hint : counts));
         card.itemView.setOnClickListener(v -> onSelect.select(building));
     }
     private static final class Heading extends RecyclerView.ViewHolder {

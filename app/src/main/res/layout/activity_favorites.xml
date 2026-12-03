@@ -15,16 +15,6 @@
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:title="@string/favorites_title" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp"
-        android:text="@string/favorites_subtitle"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -2,6 +2,8 @@ package com.xjtlu.campusspace.data;
 
 import android.content.Context;
 import com.xjtlu.campusspace.core.TimeProvider;
+import com.xjtlu.campusspace.data.entity.Facility;
+import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,18 +57,203 @@ public final class SeedLoader {
         }
     }
 
-    public static void seedIfNeeded(Context context, AppDatabase db) {
+    public static final class SeededCatalog {
+        final JSONArray buildings;
+        final Set<String> printerIds;
+        final Set<String> bookingResourceIds;
+        final Set<String> documentedClassroomBuildings;
+        final Set<String> documentedClassroomIds;
+        final Map<String, Space.TableSeating> tableSeating;
+
+        SeededCatalog(JSONArray buildings, Set<String> printerIds, Set<String> bookingResourceIds,
+                      Set<String> documentedClassroomBuildings, Set<String> documentedClassroomIds,
+                      Map<String, Space.TableSeating> tableSeating) {
+            this.buildings = buildings;
+            this.printerIds = printerIds;
+            this.bookingResourceIds = bookingResourceIds;
+            this.documentedClassroomBuildings = documentedClassroomBuildings;
+            this.documentedClassroomIds = documentedClassroomIds;
+            this.tableSeating = tableSeating;
+        }
+    }
+
+    public static SeededCatalog seedIfNeeded(Context context, AppDatabase db) {
         try {
             JSONObject seed = new JSONObject(read(context, "seed.json"));
-            JSONArray catalog = new JSONObject(read(context, "catalog.json")).getJSONArray("buildings");
+            JSONObject directory = new JSONObject(read(context, "catalog.json"));
+            JSONArray catalog = directory.getJSONArray("buildings");
+            List<JSONObject> tableAreas = items(directory, "publicTableAreas");
+            Map<String, Space.TableSeating> tableSeating = new LinkedHashMap<>();
+            for (JSONObject item : tableAreas) {
+                tableSeating.put(item.getString("id"), new Space.TableSeating(
+                        item.getInt("tableCount"), item.getInt("seatsPerTable")));
+            }
+            Map<String, JSONObject> printers = new LinkedHashMap<>();
+            for (JSONObject item : items(seed, "facilities")) {
+                String type = item.getString("type");
+                if (Facility.TYPE_PRINTER.equals(type)) printers.put(item.getString("id"), item);
+            }
+            JSONArray classroomBuildings = seed.getJSONObject("meta").getJSONArray("documentedClassroomBuildings");
+            Set<String> documentedBuildings = new LinkedHashSet<>();
+            for (int i = 0; i < classroomBuildings.length(); i++) documentedBuildings.add(classroomBuildings.getString(i));
+            Map<String, JSONObject> documentedClassrooms = new LinkedHashMap<>();
+            for (JSONObject room : items(seed, "rooms")) {
+                if (documentedBuildings.contains(room.getString("building"))) {
+                    documentedClassrooms.put(room.getString("id"), room);
+                }
+            }
+            BookingSeed bookings = new BookingSeed();
+            bookings.add(items(seed, "discussionRooms"), "DISCUSSION_ROOM", "DISCUSSION_ROOM");
+            bookings.add(items(seed, "quietPods"), "QUIET_POD", "QUIET_POD");
+            bookings.add(items(seed, "discussionAreas"), "DISCUSSION_AREA", Space.TYPE_BOOKABLE_DISCUSSION_AREA);
             db.runInTransaction(() -> {
                 try {
                     supplementCatalog(db, catalog); ensureSources(db);
-                    if (db.dao().countSpaces() == 0) insertMasterData(db, seed);
+                    boolean firstLoad = db.dao().countSpaces() == 0;
+                    if (firstLoad) insertMasterData(db, seed);
+                    else {
+                        supplementPrinters(db, printers);
+                        updateDocumentedClassrooms(db.dao(), documentedBuildings, documentedClassrooms);
+                    }
+                    supplementTableAreas(db.dao(), tableAreas, tableSeating);
+                    supplementBookings(db.dao(), bookings);
+                    if (firstLoad) insertSeedNotes(db, seed);
                     refreshDemoIfNeeded(db, seed);
                 } catch (Exception e) { throw new IllegalStateException("初始化校园数据失败", e); }
             });
+            return new SeededCatalog(catalog, printers.keySet(), bookings.resources.keySet(),
+                    documentedBuildings, documentedClassrooms.keySet(), tableSeating);
         } catch (Exception e) { throw new IllegalStateException("读取本地演示数据失败", e); }
+    }
+
+    private static void supplementTableAreas(AppDao dao, List<JSONObject> areas,
+                                             Map<String, Space.TableSeating> seating) throws Exception {
+        Map<String, Rows.Floor> floors = new LinkedHashMap<>();
+        List<Rows.Space> additions = new ArrayList<>();
+        List<Rows.Space> moved = new ArrayList<>();
+        Map<String, Rows.Space> existing = new HashMap<>();
+        for (Rows.Space row : dao.spaces()) existing.put(row.id, row);
+        for (JSONObject item : areas) {
+            String id = item.getString("id");
+            Rows.Space row = space(id, item.getString("building"), item.getInt("floor"),
+                    item.getString("name"), Space.TYPE_OPEN_SEATING, floors);
+            row.showInPublicList = true;
+            Space.TableSeating tables = seating.get(id);
+            row.capacity = tables.tableCount * tables.seatsPerTable;
+            Rows.Space previous = existing.get(id);
+            if (previous == null) additions.add(row);
+            else if (!previous.floorId.equals(row.floorId)) moved.add(row);
+        }
+        for (Rows.Floor floor : dao.floors()) floors.remove(floor.id);
+        dao.insertFloors(new ArrayList<>(floors.values()));
+        dao.insertSpaces(additions);
+        for (Rows.Space row : moved) dao.updateOpenSeatingFloor(row.id, row.floorId);
+    }
+
+    private static void updateDocumentedClassrooms(AppDao dao, Set<String> buildings,
+                                                   Map<String, JSONObject> rooms) throws Exception {
+        Map<String, Rows.Floor> floors = new LinkedHashMap<>();
+        Map<String, Rows.Floor> existingFloors = new HashMap<>();
+        for (Rows.Floor floor : dao.floors()) existingFloors.put(floor.id, floor);
+        Map<String, Rows.Space> existingRooms = new HashMap<>();
+        List<String> retiredRoomIds = new ArrayList<>();
+        for (Rows.Space row : dao.spaces()) {
+            existingRooms.put(row.id, row);
+            Rows.Floor floor = existingFloors.get(row.floorId);
+            if (floor != null && buildings.contains(floor.buildingId) && "CLASSROOM".equals(row.type)
+                    && !rooms.containsKey(row.id)) retiredRoomIds.add(row.id);
+        }
+        List<Rows.Space> additions = new ArrayList<>();
+        List<Rows.SpaceFacility> facilities = new ArrayList<>();
+        for (JSONObject item : rooms.values()) {
+            Rows.Space expected = classroom(item, floors);
+            Rows.Space existing = existingRooms.get(expected.id);
+            if (existing == null) additions.add(expected);
+            else if (existing.capacity != expected.capacity || !existing.size.equals(expected.size)
+                    || !existing.name.equals(expected.name)) {
+                dao.updateClassroomDetails(expected.id, expected.name, expected.size, expected.capacity);
+            }
+            tags(facilities, expected.id, item.optJSONArray("facilities"));
+        }
+        floors.keySet().removeAll(existingFloors.keySet());
+        dao.insertFloors(new ArrayList<>(floors.values()));
+        dao.insertSpaces(additions);
+
+        Set<List<String>> savedFacilities = new HashSet<>(), desiredFacilities = new HashSet<>();
+        for (Rows.SpaceFacility tag : dao.spaceFacilities()) {
+            if (rooms.containsKey(tag.spaceId)) savedFacilities.add(Arrays.asList(tag.spaceId, tag.facilityCode));
+        }
+        for (Rows.SpaceFacility tag : facilities) desiredFacilities.add(Arrays.asList(tag.spaceId, tag.facilityCode));
+        if (!savedFacilities.equals(desiredFacilities)) {
+            dao.deleteSpaceFacilitiesForRooms(new ArrayList<>(rooms.keySet()));
+            dao.insertSpaceFacilities(facilities);
+        }
+        if (!retiredRoomIds.isEmpty()) dao.deleteSeedNotesForSpaces(retiredRoomIds);
+    }
+
+    private static final class BookingSeed {
+        final Map<String, Rows.Floor> floors = new LinkedHashMap<>();
+        final Map<String, Rows.Space> spaces = new LinkedHashMap<>();
+        final Map<String, Rows.BookingGroup> groups = new LinkedHashMap<>();
+        final Map<String, Rows.BookingResource> resources = new LinkedHashMap<>();
+
+        void add(List<JSONObject> items, String category, String spaceType) throws Exception {
+            for (JSONObject item : items) {
+                String id = item.getString("id");
+                Rows.Space row = space(id, item.getString("building"), item.getInt("floor"),
+                        item.getString("name"), spaceType, floors);
+                row.capacity = item.getInt("capacity");
+                row.showInPublicList = true;
+                spaces.put(id, row);
+                Rows.BookingGroup zone = group(groups, category, item.getString("zone"), "SLOTS");
+                Rows.BookingResource booking = resource(id, zone.id, id, row.name, configuredUrl(item.optString("bookingUrl")));
+                booking.externalId = item.getString("externalId");
+                resources.put(id, booking);
+            }
+        }
+    }
+
+    private static void supplementBookings(AppDao dao, BookingSeed bookings) {
+        Map<String, Rows.BookingResource> resources = new LinkedHashMap<>(bookings.resources);
+        for (Rows.BookingResource row : dao.bookingResources()) resources.remove(row.id);
+        if (resources.isEmpty()) return;
+
+        Map<String, Rows.Floor> floors = new LinkedHashMap<>(bookings.floors);
+        Map<String, Rows.Space> spaces = new LinkedHashMap<>(bookings.spaces);
+        Map<String, Rows.BookingGroup> groups = new LinkedHashMap<>(bookings.groups);
+        for (Rows.Floor floor : dao.floors()) floors.remove(floor.id);
+        for (Rows.Space space : dao.spaces()) spaces.remove(space.id);
+        for (Rows.BookingGroup group : dao.bookingGroups()) groups.remove(group.id);
+        dao.insertFloors(new ArrayList<>(floors.values()));
+        dao.insertSpaces(new ArrayList<>(spaces.values()));
+        dao.insertBookingGroups(new ArrayList<>(groups.values()));
+        dao.insertBookingResources(new ArrayList<>(resources.values()));
+
+        // A previously published demo snapshot for the same zone covers the old set of rooms.
+        Set<String> changedGroups = new LinkedHashSet<>();
+        for (Rows.BookingResource resource : resources.values()) changedGroups.add(resource.groupId);
+        List<String> groupIds = new ArrayList<>(changedGroups);
+        dao.deleteDemoSlotsForGroups(groupIds);
+        dao.deleteDemoSlotRunsForGroups(groupIds);
+    }
+
+    private static void supplementPrinters(AppDatabase db, Map<String, JSONObject> printers) throws Exception {
+        AppDao dao = db.dao();
+        // Keep old equipment rows for any user notes that still reference them.
+        dao.deleteRetiredSeedEquipmentNotes(Facility.TYPE_PRINTER, new ArrayList<>(printers.keySet()));
+        Map<String, JSONObject> missing = new LinkedHashMap<>(printers);
+        for (Rows.Equipment device : dao.equipment()) missing.remove(device.id);
+        if (missing.isEmpty()) return;
+
+        Map<String, Rows.Floor> floors = new LinkedHashMap<>();
+        Map<String, Rows.Space> spaces = new LinkedHashMap<>();
+        List<Rows.Equipment> devices = new ArrayList<>();
+        for (JSONObject item : missing.values()) devices.add(floorEquipment(item, floors, spaces));
+        for (Rows.Floor floor : dao.floors()) floors.remove(floor.id);
+        for (Rows.Space space : dao.spaces()) spaces.remove(space.id);
+        dao.insertFloors(new ArrayList<>(floors.values()));
+        dao.insertSpaces(new ArrayList<>(spaces.values()));
+        dao.insertEquipment(devices);
     }
 
     private static void supplementCatalog(AppDatabase db, JSONArray catalog) throws Exception {
@@ -96,36 +283,12 @@ public final class SeedLoader {
     private static void insertMasterData(AppDatabase db, JSONObject seed) throws Exception {
         Map<String, Rows.Floor> floors = new LinkedHashMap<>();
         Map<String, Rows.Space> spaces = new LinkedHashMap<>();
-        Map<String, Rows.BookingGroup> groups = new LinkedHashMap<>();
-        List<Rows.SpaceFacility> tags = new ArrayList<>(); List<Rows.BookingResource> resources = new ArrayList<>();
+        List<Rows.SpaceFacility> tags = new ArrayList<>();
         List<Rows.Equipment> devices = new ArrayList<>();
         for (JSONObject item : items(seed, "rooms")) {
-            Rows.Space s = space(item.getString("id"), item.getString("building"), item.getInt("floor"), item.getString("name"), "CLASSROOM", floors);
-            s.capacity = item.optInt("capacity"); s.size = item.optString("size"); s.subType = item.optString("subType", "CLASSROOM");
-            s.showInPublicList = "DISCUSSION_AREA".equals(s.subType); spaces.put(s.id, s); tags(tags, s.id, item.optJSONArray("facilities"));
-            if (s.showInPublicList) {
-                Rows.BookingGroup g = group(groups, "DISCUSSION_AREA", item.getString("building") + "区", "TIMELINE");
-                resources.add(resource(s.id, g.id, s.id, s.name, ""));
-            }
-        }
-        for (String key : new String[]{"discussionRooms", "quietPods"}) {
-            String type = "discussionRooms".equals(key) ? "DISCUSSION_ROOM" : "QUIET_POD";
-            for (JSONObject item : items(seed, key)) {
-                Rows.Space s = space(item.getString("id"), item.getString("building"), item.getInt("floor"), item.getString("name"), type, floors);
-                s.capacity = item.optInt("capacity"); s.showInPublicList = true; spaces.put(s.id, s); tags(tags, s.id, item.optJSONArray("facilities"));
-                Rows.BookingGroup g = group(groups, type, item.getString("zone"), "SLOTS");
-                resources.add(resource(s.id, g.id, s.id, s.name, configuredUrl(item.optString("bookingUrl"))));
-            }
-        }
-        for (JSONObject item : items(seed, "librarySeats")) {
-            String zone = item.getString("zone"), id = "LIBRARY-AREA-" + zone;
-            if (!spaces.containsKey(id)) {
-                int floor = Integer.parseInt(zone.replaceAll("^.*?([0-9]+)F.*$", "$1"));
-                Rows.Space s = space(id, "LIB", floor, zone + " 座位区", "LIBRARY_AREA", floors); s.showInPublicList = true; spaces.put(id, s);
-            }
-            Rows.BookingGroup g = group(groups, "LIBRARY_SEAT", zone, "SEATS");
-            Rows.BookingResource r = resource(item.getString("id"), g.id, id, item.getString("seatNo"), configuredUrl(item.optString("bookingUrl")));
-            r.gridRow = item.getInt("row"); r.gridCol = item.getInt("col"); resources.add(r);
+            Rows.Space room = classroom(item, floors);
+            spaces.put(room.id, room);
+            tags(tags, room.id, item.optJSONArray("facilities"));
         }
         for (JSONObject item : items(seed, "facilities")) {
             String type = item.getString("type"), building = item.getString("building"); int floor = item.getInt("floor");
@@ -134,16 +297,26 @@ public final class SeedLoader {
                         "休息处".equals(type) ? "PUBLIC_REST" : "OPEN_SEATING", floors);
                 s.locationHint = item.getString("locationText"); s.showInPublicList = true; spaces.put(s.id, s);
             } else {
-                String parent = "FLOOR-AREA-" + building + "-" + floor;
-                if (!spaces.containsKey(parent)) spaces.put(parent, space(parent, building, floor, building + " " + floor + "F 公共区域", "PUBLIC_AREA", floors));
-                Rows.Equipment e = new Rows.Equipment(); e.id = item.getString("id"); e.spaceId = parent; e.type = type; e.name = type;
-                e.locationHint = item.getString("locationText"); devices.add(e);
+                devices.add(floorEquipment(item, floors, spaces));
             }
         }
         db.dao().insertFloors(new ArrayList<>(floors.values())); db.dao().insertSpaces(new ArrayList<>(spaces.values()));
         db.dao().insertSpaceFacilities(tags); db.dao().insertEquipment(devices);
-        db.dao().insertBookingGroups(new ArrayList<>(groups.values())); db.dao().insertBookingResources(resources);
-        Map<String, Rows.Equipment> byId = new HashMap<>(); for (Rows.Equipment e : devices) byId.put(e.id, e);
+    }
+
+    private static Rows.Space classroom(JSONObject item, Map<String, Rows.Floor> floors) throws Exception {
+        Rows.Space room = space(item.getString("id"), item.getString("building"), item.getInt("floor"),
+                item.getString("name"), "CLASSROOM", floors);
+        room.capacity = item.optInt("capacity");
+        room.size = item.optString("size");
+        room.subType = item.optString("subType", "CLASSROOM");
+        room.showInPublicList = Space.SUB_DISCUSSION_AREA.equals(room.subType);
+        return room;
+    }
+
+    private static void insertSeedNotes(AppDatabase db, JSONObject seed) throws Exception {
+        Map<String, Rows.Equipment> byId = new HashMap<>();
+        for (Rows.Equipment equipment : db.dao().equipment()) byId.put(equipment.id, equipment);
         List<Rows.User> users = new ArrayList<>(); List<Rows.Note> notes = new ArrayList<>();
         for (JSONObject item : items(seed, "notes")) {
             Rows.User u = new Rows.User(); u.id = "SEED-AUTHOR-" + item.getString("id"); u.displayName = item.optString("nickname", "匿名同学"); users.add(u);
@@ -155,10 +328,28 @@ public final class SeedLoader {
         db.dao().insertUsers(users); db.dao().insertNotes(notes);
     }
 
+    private static Rows.Equipment floorEquipment(JSONObject item, Map<String, Rows.Floor> floors,
+                                                 Map<String, Rows.Space> spaces) throws Exception {
+        String building = item.getString("building");
+        int floor = item.getInt("floor");
+        String parent = "FLOOR-AREA-" + building + "-" + floor;
+        if (!spaces.containsKey(parent)) {
+            spaces.put(parent, space(parent, building, floor, building + " " + floor + "F 公共区域", "PUBLIC_AREA", floors));
+        }
+        Rows.Equipment equipment = new Rows.Equipment();
+        equipment.id = item.getString("id");
+        equipment.spaceId = parent;
+        equipment.type = item.getString("type");
+        equipment.name = item.optString("name", equipment.type);
+        equipment.locationHint = item.getString("locationText");
+        return equipment;
+    }
+
     private static Rows.Space space(String id, String building, int floor, String name, String type, Map<String, Rows.Floor> floors) {
         String floorId = building + ":F:" + floor;
         if (!floors.containsKey(floorId)) {
-            Rows.Floor f = new Rows.Floor(); f.id = floorId; f.buildingId = building; f.code = floor < 0 ? "B" + (-floor) : floor + "F";
+            Rows.Floor f = new Rows.Floor(); f.id = floorId; f.buildingId = building;
+            f.code = floor == 0 ? "G" : floor < 0 ? "B" + (-floor) : floor + "F";
             f.sortOrder = floor; floors.put(floorId, f);
         }
         Rows.Space s = new Rows.Space(); s.id = id; s.floorId = floorId; s.code = id; s.name = name; s.type = type; return s;
@@ -184,13 +375,12 @@ public final class SeedLoader {
     private static String configuredUrl(String value) { return value.matches("https?://(www\\.)?xjtlu\\.edu\\.cn/?") ? "" : value; }
 
     private static void refreshDemoIfNeeded(AppDatabase db, JSONObject seed) throws Exception {
-        long now = TimeProvider.now(), today = dayStart(now, 0);
+        long now = TimeProvider.now();
         List<Rows.SyncRun> existingRuns = db.dao().syncRuns();
         Map<String, List<JSONObject>> lectures = new HashMap<>(), slots = new HashMap<>();
         Set<String> seedRooms = new HashSet<>(); for (JSONObject r : items(seed, "rooms")) seedRooms.add(r.getString("id"));
         for (JSONObject t : items(seed, "lectures")) lectures.computeIfAbsent(t.getString("roomId"), x -> new ArrayList<>()).add(t);
         for (JSONObject t : items(seed, "bookableSlots")) slots.computeIfAbsent(t.getString("targetId"), x -> new ArrayList<>()).add(t);
-        Map<String, JSONObject> seats = new HashMap<>(); for (JSONObject t : items(seed, "librarySeats")) seats.put(t.getString("id"), t);
         List<SnapshotImporter.Snapshot> snapshots = new ArrayList<>();
         for (Rows.Space space : db.dao().spaces()) {
             if (!"CLASSROOM".equals(space.type) || !seedRooms.contains(space.id)) continue;
@@ -210,30 +400,18 @@ public final class SeedLoader {
         }
         List<Rows.BookingResource> resources = db.dao().bookingResources();
         for (Rows.BookingGroup group : db.dao().bookingGroups()) {
-            if (!"SLOTS".equals(group.displayMode) && !"SEATS".equals(group.displayMode)) continue;
-            boolean seatGroup = "SEATS".equals(group.displayMode);
-            if (fresh(existingRuns, BOOKING, group.displayMode, group.id, now, seatGroup ? 0 : -1, seatGroup ? 1 : 3)) continue;
-            SnapshotImporter.Snapshot s = new SnapshotImporter.Snapshot(run(BOOKING, group.displayMode, group.id, now)); boolean populated = false;
+            if (!"SLOTS".equals(group.displayMode) || fresh(existingRuns, BOOKING, "SLOTS", group.id, now, -1, 3)) continue;
+            SnapshotImporter.Snapshot s = new SnapshotImporter.Snapshot(run(BOOKING, "SLOTS", group.id, now));
             for (Rows.BookingResource r : resources) {
                 if (!group.id.equals(r.groupId) || !BOOKING.equals(r.sourceId)) continue;
-                if ("SLOTS".equals(group.displayMode)) {
-                    if (!slots.containsKey(r.id)) continue; populated = true;
-                    for (JSONObject t : slots.get(r.id)) {
-                        int off = t.getInt("dayOffset"); Rows.BookingSlot slot = new Rows.BookingSlot();
-                        slot.id = s.run.id + ":" + r.id + ":" + off + ":" + t.getInt("period"); slot.resourceId = r.id; slot.syncRunId = s.run.id;
-                        slot.startsAt = minuteAt(now, off, t.getInt("startMin")); slot.endsAt = minuteAt(now, off, t.getInt("endMin"));
-                        slot.rawStatus = t.optString("status"); slot.status = SnapshotImporter.normalizeSlotStatus(slot.rawStatus); s.slots.add(slot);
-                    }
-                } else {
-                    JSONObject t = seats.get(r.id); if (t == null) continue; populated = true;
-                    Rows.SeatState seat = new Rows.SeatState(); seat.id = s.run.id + ":" + r.id; seat.resourceId = r.id; seat.syncRunId = s.run.id;
-                    seat.rawStatus = t.optString("status"); seat.status = SnapshotImporter.normalizeSeatStatus(seat.rawStatus); s.seats.add(seat);
+                for (JSONObject t : slots.getOrDefault(r.id, Collections.emptyList())) {
+                    int off = t.getInt("dayOffset"); Rows.BookingSlot slot = new Rows.BookingSlot();
+                    slot.id = s.run.id + ":" + r.id + ":" + off + ":" + t.getInt("period"); slot.resourceId = r.id; slot.syncRunId = s.run.id;
+                    slot.startsAt = minuteAt(now, off, t.getInt("startMin")); slot.endsAt = minuteAt(now, off, t.getInt("endMin"));
+                    slot.rawStatus = t.optString("status"); slot.status = SnapshotImporter.normalizeSlotStatus(slot.rawStatus); s.slots.add(slot);
                 }
             }
-            if (populated) {
-                if ("SEATS".equals(group.displayMode)) { s.run.windowStart = today; s.run.windowEnd = dayStart(now, 1); }
-                snapshots.add(s);
-            }
+            if (!s.slots.isEmpty()) snapshots.add(s);
         }
         SnapshotImporter.publish(db, snapshots);
     }

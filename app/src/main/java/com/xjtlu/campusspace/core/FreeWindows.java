@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** Gaps in one fully covered calendar day's timetable, expressed as half-open minute ranges. */
+/** Gaps between scheduled classes, expressed as half-open minute ranges. */
 public final class FreeWindows {
     public static final class Window {
         public final int startMin, endMin;
@@ -15,11 +15,10 @@ public final class FreeWindows {
 
     private FreeWindows() { }
 
-    /** Unknown coverage is not a free day. Callers should explain the unknown state separately. */
-    public static List<Window> of(List<Lecture> lectures, int fromMinute, int untilMinute, boolean covered) {
-        if (!covered || lectures == null) return Collections.emptyList();
+    public static List<Window> of(List<Lecture> lectures, int fromMinute, int untilMinute) {
         int from = Math.max(0, fromMinute), until = Math.min(1440, untilMinute);
         if (from >= until) return Collections.emptyList();
+        if (lectures == null || lectures.isEmpty()) return Collections.singletonList(new Window(from, until));
         List<Lecture> ordered = new ArrayList<>();
         for (Lecture lecture : lectures) {
             if (lecture == null || lecture.endMin <= lecture.startMin) continue;

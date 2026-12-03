@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="favorites_title">My favorites</string>
-    <string name="favorites_subtitle">Favorites stay on this device and are never uploaded. Tap the star again to remove one.</string>
     <string name="favorites_empty">No favorite spaces yet.\nTap the star on a classroom or space detail page to save one.</string>
     <string name="favorites_load_failed">Cannot load space data. Tap to retry.</string>
     <string name="favorites_added">Added %1$s</string>

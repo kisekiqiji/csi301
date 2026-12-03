@@ -24,12 +24,10 @@ import com.xjtlu.campusspace.core.TimeProvider;
 import com.xjtlu.campusspace.core.TimeText;
 import com.xjtlu.campusspace.core.ClassroomSearch;
 import com.xjtlu.campusspace.core.FreeWindows;
-import com.xjtlu.campusspace.core.PlanningIntervals;
 import com.xjtlu.campusspace.data.FavoritesStore;
 import com.xjtlu.campusspace.data.CrowdStore;
 import com.xjtlu.campusspace.data.LocalAuth;
 import com.xjtlu.campusspace.data.Repo;
-import com.xjtlu.campusspace.data.PlanStore;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.data.entity.Note;
@@ -62,10 +60,9 @@ public class RoomDetailActivity extends BaseActivity {
     private LinearLayout freeWindowList;
     private TextView freeWindowStatus;
     private List<FreeWindows.Window> freeWindows = Collections.emptyList();
-    private List<Rows.PlannedActivity> studyPlans = Collections.emptyList();
     private long freeWindowDayStart;
-    private int freeWindowFrom, windowGeneration;
-    private boolean windowsExpanded, planCountsReady, planCountsFailed;
+    private int freeWindowFrom;
+    private boolean windowsExpanded;
     private final Handler refreshHandler = new Handler(Looper.getMainLooper());
     private boolean foreground, reporting;
     private final Runnable crowdTicker = this::onCrowdTick;
@@ -93,7 +90,6 @@ public class RoomDetailActivity extends BaseActivity {
         freeWindowList = findViewById(R.id.free_windows_list);
         freeWindowStatus = findViewById(R.id.free_windows_status);
         findViewById(R.id.free_windows_more).setOnClickListener(this::toggleFreeWindows);
-        findViewById(R.id.free_windows_retry).setOnClickListener(this::retryWindowPlans);
         RecyclerView rv = findViewById(R.id.rv_notes);
         rv.setLayoutManager(new LinearLayoutManager(this));
         notes = new NoteAdapter(true); rv.setAdapter(notes);
@@ -139,7 +135,7 @@ public class RoomDetailActivity extends BaseActivity {
         refreshHandler.postDelayed(crowdTicker, 60_000L);
     }
     @Override protected void onPause() {
-        foreground = false; windowGeneration++; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
+        foreground = false; refreshHandler.removeCallbacks(crowdTicker); super.onPause();
     }
     @Override protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle out) {
         out.putInt("day_offset", dayOffset); out.putInt(EXTRA_QUERY_MINUTE, queryMinute);
@@ -181,10 +177,11 @@ public class RoomDetailActivity extends BaseActivity {
     }
 
     private void render() {
-        boolean known = repo.hasSchedule(space.id, dayOffset);
+        boolean showTimetable = "CLASSROOM".equals(space.type) || space.isDiscussionArea()
+                || repo.hasSchedule(space.id, dayOffset);
         List<Lecture> lectures = repo.lecturesOn(space.id, dayOffset);
-        timeline.setLectures(lectures); timeline.setDataKnown(known); timeline.setShowNowLine(dayOffset == 0);
-        if (!known) status.setText(L10n.s(R.string.room_status_no_schedule, TimeProvider.dayLabel(dayOffset)));
+        timeline.setLectures(lectures); timeline.setDataKnown(showTimetable); timeline.setShowNowLine(dayOffset == 0);
+        if (!showTimetable) status.setText(L10n.s(R.string.room_status_no_schedule, TimeProvider.dayLabel(dayOffset)));
         else if (queryMinute >= 0 && queryMinute < 1440) {
             StatusCalculator.State selected = StatusCalculator.of(lectures, queryMinute);
             int stateLabel = selected == StatusCalculator.State.IN_CLASS ? R.string.room_status_state_in_class
@@ -193,8 +190,9 @@ public class RoomDetailActivity extends BaseActivity {
             status.setText(L10n.s(R.string.room_status_selected, TimeProvider.dayLabel(dayOffset),
                     TimeText.hhmm(queryMinute), L10n.s(stateLabel), lectures.size()));
         }
-        else if (dayOffset != 0) status.setText(L10n.s(R.string.room_status_lessons,
-                TimeProvider.dayLabel(dayOffset), lectures.size()));
+        else if (dayOffset != 0) status.setText(lectures.isEmpty()
+                ? L10n.s(R.string.room_status_all_day_free, TimeProvider.dayLabel(dayOffset))
+                : L10n.s(R.string.room_status_lessons, TimeProvider.dayLabel(dayOffset), lectures.size()));
         else {
             int now = TimeProvider.minuteOfDay();
             StatusCalculator.State state = StatusCalculator.of(lectures, now);
@@ -211,47 +209,26 @@ public class RoomDetailActivity extends BaseActivity {
             if (!isFinishing() && !isDestroyed()) notes.setItems(rows);
         });
         refreshCrowd();
-        loadFreeWindows(known, lectures);
+        loadFreeWindows(showTimetable, lectures);
     }
 
     private void selectDay(View view) {
         dayOffset = (Integer) view.getTag(); windowsExpanded = false; buildDays(); render();
     }
 
-    private void loadFreeWindows(boolean covered, List<Lecture> lectures) {
-        final int request = ++windowGeneration;
-        planCountsReady = planCountsFailed = false; studyPlans = Collections.emptyList();
+    private void loadFreeWindows(boolean showTimetable, List<Lecture> lectures) {
         freeWindowDayStart = ClassroomSearch.dayStart(TimeProvider.now(), dayOffset);
         freeWindowFrom = 8 * 60;
         if (queryMinute >= 0 && queryMinute < 1440) freeWindowFrom = Math.max(freeWindowFrom, queryMinute);
         if (dayOffset == 0) freeWindowFrom = Math.max(freeWindowFrom, TimeProvider.minuteOfDay());
-        freeWindows = FreeWindows.of(lectures, freeWindowFrom, 1440, covered);
-        findViewById(R.id.free_windows_retry).setVisibility(View.GONE);
-        if (!covered) {
+        if (!showTimetable) {
+            freeWindows = java.util.Collections.emptyList();
             freeWindowList.removeAllViews(); findViewById(R.id.free_windows_more).setVisibility(View.GONE);
             freeWindowStatus.setText(L10n.s(R.string.room_free_windows_no_schedule));
             return;
         }
+        freeWindows = FreeWindows.of(lectures, freeWindowFrom, 1440);
         renderFreeWindowRows();
-        if (freeWindows.isEmpty()) return;
-        final String requestedSpace = space.id;
-        final long requestedDay = freeWindowDayStart;
-        PlanStore.get(this).loadStudyPlans(requestedDay, ClassroomSearch.dayStart(requestedDay, 1),
-                new PlanStore.Callback<List<Rows.PlannedActivity>>() {
-                    @Override public void onSuccess(List<Rows.PlannedActivity> rows) {
-                        if (!activeWindowRequest(request, requestedSpace, requestedDay)) return;
-                        studyPlans = rows; planCountsReady = true; renderFreeWindowRows();
-                    }
-                    @Override public void onError(String message) {
-                        if (!activeWindowRequest(request, requestedSpace, requestedDay)) return;
-                        planCountsFailed = true; renderFreeWindowRows();
-                    }
-                });
-    }
-
-    private boolean activeWindowRequest(int request, String requestedSpace, long requestedDay) {
-        return foreground && !isFinishing() && !isDestroyed() && request == windowGeneration && space != null
-                && requestedSpace.equals(space.id) && freeWindowDayStart == requestedDay;
     }
 
     private void renderFreeWindowRows() {
@@ -261,8 +238,6 @@ public class RoomDetailActivity extends BaseActivity {
         format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
         String day = format.format(new Date(freeWindowDayStart));
         if (freeWindows.isEmpty()) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_none, day));
-        else if (planCountsFailed) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_plans_failed, day));
-        else if (!planCountsReady) freeWindowStatus.setText(L10n.s(R.string.room_free_windows_plans_loading, day));
         else freeWindowStatus.setText(L10n.s(
                 dayOffset < 0 ? R.string.room_free_windows_summary_history : R.string.room_free_windows_summary,
                 day, minuteLabel(freeWindowFrom), freeWindows.size()));
@@ -274,14 +249,6 @@ public class RoomDetailActivity extends BaseActivity {
                     minuteLabel(window.startMin), minuteLabel(window.endMin), window.endMin - window.startMin));
             long start = freeWindowDayStart + window.startMin * 60_000L;
             long end = freeWindowDayStart + window.endMin * 60_000L;
-            TextView people = row.findViewById(R.id.free_window_people);
-            if (planCountsFailed) people.setText(L10n.s(R.string.room_window_people_unknown));
-            else if (!planCountsReady) people.setText(L10n.s(R.string.room_window_people_loading));
-            else {
-                int count = PlanningIntervals.countStudyPeople(studyPlans, space.id, start, end);
-                people.setText(count == 0 ? L10n.s(R.string.room_window_people_none)
-                        : L10n.s(R.string.room_window_people_count, count));
-            }
             MaterialButton button = row.findViewById(R.id.free_window_plan);
             button.setTag(new WindowAction(space.id, start, end));
             boolean ended = end <= TimeProvider.now();
@@ -293,11 +260,9 @@ public class RoomDetailActivity extends BaseActivity {
         more.setVisibility(freeWindows.size() > 3 ? View.VISIBLE : View.GONE);
         more.setText(windowsExpanded ? L10n.s(R.string.room_free_windows_collapse)
                 : L10n.s(R.string.room_free_windows_more, freeWindows.size() - shown));
-        findViewById(R.id.free_windows_retry).setVisibility(planCountsFailed ? View.VISIBLE : View.GONE);
     }
 
     private void toggleFreeWindows(View ignored) { windowsExpanded = !windowsExpanded; renderFreeWindowRows(); }
-    private void retryWindowPlans(View ignored) { if (space != null) render(); }
 
     private void planInWindow(View view) {
         WindowAction action = (WindowAction) view.getTag();

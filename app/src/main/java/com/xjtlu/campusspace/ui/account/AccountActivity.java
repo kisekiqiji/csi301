@@ -134,8 +134,7 @@ public class AccountActivity extends BaseActivity {
         error.setText(state.error);
         error.setVisibility(state.error == null || state.error.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextInputLayout)findViewById(R.id.account_password_wrap))
-                .setHelperText(getText(registration
-                        ? R.string.account_password_helper_register : R.string.account_password_helper_login));
+                .setHelperText(registration ? getText(R.string.account_password_helper_register) : null);
     }
 
     private void submit() {

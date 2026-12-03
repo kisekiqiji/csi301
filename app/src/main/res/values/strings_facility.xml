@@ -4,26 +4,36 @@
     <string name="facility_type_printer">Printer</string>
     <string name="facility_type_rest">Public rest area</string>
     <string name="facility_type_open_seating">Open seating area</string>
+    <string name="facility_public_tables_name">Public table area</string>
+    <string name="facility_public_tables_summary">%1$s · %2$d tables · %3$d seats per table</string>
+    <string name="facility_table_numbers">Table numbers</string>
+    <string name="facility_seats_per_table">%1$d seats per table</string>
+    <string name="facility_table_number">Table %1$d</string>
 
-    <string name="facility_count_one">%1$s %2$s · %3$s · %4$d place</string>
-    <string name="facility_count_many">%1$s %2$s · %3$s · %4$d places</string>
-    <string name="facility_no_floor_data">no floor data</string>
+    <string name="facility_building">Building</string>
+    <string name="facility_empty">No locations found</string>
+    <string name="facility_no_floor_data">Floor unspecified</string>
 
-    <string name="facility_notes_title">Equipment notes (repair / alerts)</string>
-    <string name="facility_view_space">View space details ></string>
-    <string name="facility_notes_repair_link">Notes / repair ></string>
+    <string name="facility_notes_title">Related notes</string>
+    <string name="facility_view_space">View space details</string>
+    <string name="facility_view_details">View details</string>
+    <string name="facility_details_title">Equipment details</string>
+    <string name="facility_space_details_title">Space details</string>
+    <string name="facility_space_loading">Loading space…</string>
+    <string name="facility_space_unavailable">Space information unavailable</string>
+    <string name="facility_direction_se">SE</string>
+    <string name="facility_direction_ne">NE</string>
+    <string name="facility_direction_nw">NW</string>
+    <string name="facility_direction_sw">SW</string>
+    <string name="facility_point_with_direction">%1$s (%2$s)</string>
+    <string name="facility_loading">Loading equipment…</string>
+    <string name="facility_unavailable">Equipment information unavailable</string>
+    <string name="facility_location_guide">Location guide</string>
+    <string name="facility_location_floor">Floor</string>
+    <string name="facility_location_point">Location</string>
+    <string name="facility_location_unspecified">Unspecified</string>
 
-    <string name="facility_note_view">View equipment notes</string>
-    <string name="facility_note_publish">Publish equipment note</string>
-    <string name="facility_open_space">View its space</string>
-    <string name="facility_cancel">Cancel</string>
-
-    <string name="facility_notes_dialog_title">Equipment notes</string>
+    <string name="facility_equipment_notes">Equipment notes</string>
     <string name="facility_notes_empty">No notes here yet</string>
     <string name="facility_publish_note">Publish note</string>
-    <string name="facility_close">Close</string>
-
-    <string name="facility_category_repair">Equipment repair</string>
-    <string name="facility_category_lost">Lost and found</string>
-    <string name="facility_category_chat">Space chatter</string>
 </resources>

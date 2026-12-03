@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import com.xjtlu.campusspace.ui.BaseActivity;
+import com.xjtlu.campusspace.ui.SpaceUi;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -216,7 +217,7 @@ public class NotePublishActivity extends BaseActivity {
         Facility equipment = equipmentId == null ? null : repo.facilityOf(equipmentId);
         location.setText(space == null ? L10n.s(R.string.note_location_none)
                 : equipment == null ? L10n.s(R.string.note_location_label, space.name)
-                : L10n.s(R.string.note_location_label_equipment, space.name, equipment.type, equipment.locationText));
+                : L10n.s(R.string.note_location_label_equipment, equipment.name, SpaceUi.equipmentLocation(equipment)));
     }
     private void showImages(Bitmap bitmap) {
         preview.setImageBitmap(bitmap);

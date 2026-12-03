@@ -4,21 +4,21 @@
 
 | 原图文件 | 对应现有楼栋代码 |
 | --- | --- |
-| AS.png | Film & Creative Tech（AS） |
+| AS.png | Film and Creative Technology Building（AS） |
 | BS.png | BS |
 | CB.png | CB（Central Building） |
 | DB.png | Design Building（DB） |
 | EB.png | EB |
 | EE.png | EE |
-| ES.png | Emerging Sciences（ES） |
+| ES.png | Emerging and Interdisciplinary Science Building（ES） |
 | FB.png | FB |
-| HS.png | Humanities（HS） |
+| HS.png | Humanities and Social Sciences Building（HS） |
 | IA.png | IA，现有目录尚未包含 |
 | IR.png | IR，现有目录尚未包含 |
 | MA-MB.png | MA、MB 共用 |
 | SA-SD.png | SA、SB、SC、SD 共用 |
 
-长名称与缩写对照已核对[学校 2026 年 3 月 SIP 校园图](https://www.xjtlu.edu.cn/wp-content/uploads/2026/03/XJTLU-SIP-Campus-Map-March2026-v2.pdf)。IA 是国际学术交流中心、IR 是国际科研中心，不映射到其他楼栋。当前 16 栋目录中，15 个入口有对应素材；只有 LIB（图书馆）保留通用图标。没有增加楼栋、房间、课表或数据库迁移。
+现有楼栋的中英文全称参照[学校 2026 年 3 月 SIP 校园图](https://www.xjtlu.edu.cn/wp-content/uploads/2026/03/XJTLU-SIP-Campus-Map-March2026-v2.pdf)。目录中的 15 栋楼均有对应线稿；IA 和 IR 的素材暂未用于楼栋入口。
 
 `buildings/artwork.json` 记录建筑主体的像素区域。`BuildingArtwork` 在后台只解码该区域的小图，使用 8 MiB 内存缓存，并在显示时保留原图透明度、将线条映射为卡片的深绿色。源图片文件保持不变。卡片中的图区统一为可用宽度 × 80dp，等比例居中，不拉伸建筑。
 

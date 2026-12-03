@@ -11,8 +11,23 @@
     </com.google.android.material.button.MaterialButtonToggleGroup>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <FrameLayout android:id="@+id/home_space_panel" android:layout_width="match_parent" android:layout_height="match_parent">
-            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_spaces" android:layout_width="match_parent"
-                android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="72dp"/>
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:layout_width="match_parent" android:layout_height="match_parent">
+                <com.google.android.material.appbar.AppBarLayout
+                    android:id="@+id/home_app_bar"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/colorSurface" android:stateListAnimator="@null">
+                    <include layout="@layout/home_search_header"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        app:layout_scrollFlags="scroll" />
+                    <include layout="@layout/home_query_controls" />
+                </com.google.android.material.appbar.AppBarLayout>
+
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_spaces" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:background="?attr/colorSurface"
+                    android:clipToPadding="false" android:paddingBottom="72dp"
+                    app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/btn_scroll_top"
                 android:layout_width="wrap_content"

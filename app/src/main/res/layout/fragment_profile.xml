@@ -19,14 +19,6 @@
             android:textSize="23sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/profile_subtitle"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
         <LinearLayout
             android:id="@+id/profile_guest"
             android:layout_width="match_parent"

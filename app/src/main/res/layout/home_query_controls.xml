@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:background="?attr/colorSurface">
+
+    <!-- 3. 教室 / 公共空间 -->
+    <com.xjtlu.campusspace.ui.widget.HomeScopeTabStrip
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/page_bg" android:paddingHorizontal="14dp"
+        android:orientation="horizontal" android:weightSum="4">
+        <RadioGroup
+            android:id="@+id/toggle_scope"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3"
+            android:background="@drawable/bg_home_scope_track"
+            android:checkedButton="@id/btn_scope_room"
+            android:orientation="horizontal">
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/btn_scope_room"
+                style="@style/Widget.CampusSpace.HomeScopeTab"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:text="@string/home_scope_room" />
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/btn_scope_public"
+                style="@style/Widget.CampusSpace.HomeScopeTab"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:text="@string/home_scope_public" />
+        </RadioGroup>
+    </com.xjtlu.campusspace.ui.widget.HomeScopeTabStrip>
+
+    <!-- 4. 日期 / 时间 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="14dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_query_date" style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="@string/home_pick_date"
+            android:textSize="13sp" app:cornerRadius="12dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_query_time" style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="@string/home_pick_time" android:textSize="13sp" app:cornerRadius="12dp"/>
+    </LinearLayout>
+
+    <!-- 5. 快捷时间 + 筛选开关（其余筛选都收进面板里） -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:paddingEnd="8dp">
+        <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp" app:singleLine="true">
+                <com.google.android.material.chip.Chip android:id="@+id/chip_query_now" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/home_chip_now" android:checkable="true"/>
+                <com.google.android.material.chip.Chip android:id="@+id/chip_query_tomorrow" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/home_chip_tomorrow" android:checkable="true"/>
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_toggle_filters" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp"
+            android:text="@string/home_open_filters" android:textSize="13sp"/>
+    </LinearLayout>
+</LinearLayout>

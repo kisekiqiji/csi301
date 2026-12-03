@@ -227,9 +227,6 @@ public class PlannerActivity extends BaseActivity {
     private void renderDates() {
         dateButton.setText(L10n.s(R.string.planner_date_dropdown,
                 dateText(state.selectedDay, "M月d日 EEEE", "MMM d, EEEE")));
-        String scope = L10n.s(R.string.planner_scope_hint);
-        ((TextView)findViewById(R.id.planner_scope_hint)).setText(
-                TimeProvider.isFake() ? L10n.s(R.string.planner_scope_hint_demo, scope) : scope);
         week.removeAllViews();
         Calendar calendar = calendar(state.selectedDay);
         int iso = calendar.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY ? 7 : calendar.get(Calendar.DAY_OF_WEEK) - 1;
@@ -336,8 +333,6 @@ public class PlannerActivity extends BaseActivity {
         ((TextView)editorView.findViewById(R.id.plan_editor_space)).setText(
                 L10n.s(R.string.planner_space_dropdown, spaceLabel));
         editorView.findViewById(R.id.plan_editor_location_wrap).setVisibility("CLASS".equals(state.draft.kind) && space == null ? View.VISIBLE : View.GONE);
-        ((TextView)editorView.findViewById(R.id.plan_editor_hint)).setText("STUDY".equals(state.draft.kind)
-                ? L10n.s(R.string.planner_hint_study) : L10n.s(R.string.planner_hint_class));
         setEditorBusy();
     }
 
@@ -366,7 +361,7 @@ public class PlannerActivity extends BaseActivity {
         }
         List<Space> rooms = new ArrayList<>(); List<String> labels = new ArrayList<>();
         labels.add("CLASS".equals(state.draft.kind)
-                ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room_option));
+                ? L10n.s(R.string.planner_other_location) : L10n.s(R.string.planner_pending_room));
         int selected = 0;
         for (Space space : repo.allSpaces()) if (isClassroom(space)) {
             rooms.add(space);
@@ -402,7 +397,6 @@ public class PlannerActivity extends BaseActivity {
     private void confirmDelete(View ignored) {
         if (state.busy) return;
         new AlertDialog.Builder(this).setTitle(L10n.s(R.string.planner_delete_title))
-                .setMessage(L10n.s(R.string.planner_delete_message))
                 .setPositiveButton(L10n.s(R.string.planner_delete), (dialog, which) -> { state.delete(store); setEditorBusy(); })
                 .setNegativeButton(L10n.s(R.string.planner_keep), null).show();
     }
@@ -468,7 +462,7 @@ public class PlannerActivity extends BaseActivity {
                     ? L10n.s(R.string.planner_location_with_space, space.name, SpaceUi.subtitle(space))
                     : plan.spaceId != null ? (plan.locationText == null || plan.locationText.isEmpty()
                     ? L10n.s(R.string.planner_space_data_unavailable) : plan.locationText)
-                    : "STUDY".equals(plan.kind) ? L10n.s(R.string.planner_pending_room_detail)
+                    : "STUDY".equals(plan.kind) ? L10n.s(R.string.planner_pending_room)
                     : plan.locationText == null || plan.locationText.isEmpty()
                     ? L10n.s(R.string.planner_location_missing) : plan.locationText);
             holder.space.setVisibility(space == null ? View.GONE : View.VISIBLE);

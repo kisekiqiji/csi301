@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.xjtlu.campusspace.data.store.Rows;
@@ -18,12 +19,18 @@ import com.xjtlu.campusspace.data.store.Rows;
                 Rows.DataSource.class, Rows.SyncRun.class, Rows.User.class, Rows.Note.class,
                 Rows.NoteImage.class, Rows.CrowdReport.class, Rows.PlannedActivity.class
         },
-        version = 5,
+        version = 6,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract AppDao dao();
+
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            SchemaV2.upgradeBookingGuards(db);
+        }
+    };
 
     private static volatile AppDatabase instance;
 
@@ -36,7 +43,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     AppDatabase.class,
                                     "campus.db")
                             .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3,
-                                    CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5)
+                                    CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5, MIGRATION_5_6)
                             .addCallback(new Callback() {
                                 @Override public void onCreate(@NonNull SupportSQLiteDatabase db) {
                                     SchemaV2.installTriggers(db);

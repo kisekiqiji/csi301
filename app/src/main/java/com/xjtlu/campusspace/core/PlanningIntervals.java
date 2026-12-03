@@ -26,8 +26,9 @@ public final class PlanningIntervals {
         return owners.size();
     }
 
-    public static boolean isStudyWindowFree(List<Lecture> lectures, int startMinute, int endMinute, boolean covered) {
-        if (!covered || lectures == null || startMinute < 0 || endMinute > 1440 || startMinute >= endMinute) return false;
+    public static boolean isStudyWindowFree(List<Lecture> lectures, int startMinute, int endMinute) {
+        if (startMinute < 0 || endMinute > 1440 || startMinute >= endMinute) return false;
+        if (lectures == null) return true;
         for (Lecture lecture : lectures)
             if (overlaps(startMinute, endMinute, lecture.startMin, lecture.endMin)) return false;
         return true;

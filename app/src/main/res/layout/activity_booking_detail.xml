@@ -102,6 +102,15 @@
                 android:textSize="10sp"
                 android:visibility="gone" />
 
+            <include
+                android:id="@id/facility_location_guide_card"
+                layout="@layout/facility_location_guide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tv_notes_title"
                 android:layout_width="match_parent"

@@ -186,9 +186,8 @@ public class ProfileFragment extends Fragment {
                 repo.myNotes(rows -> {
                     if (!sameUser(request, user.id)) return;
                     notes.setItems(rows);
-                    status.setText(rows.isEmpty()
-                            ? R.string.profile_status_no_notes : R.string.profile_status_only_mine);
-                    status.setVisibility(View.VISIBLE);
+                    if (rows.isEmpty()) status.setText(R.string.profile_status_no_notes);
+                    status.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
                 });
                 repo.noteCountForCurrentUser(total ->
                         { if (sameUser(request, user.id)) count.setText(L10n.s(R.string.profile_note_count, total)); });

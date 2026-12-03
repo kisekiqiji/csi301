@@ -1,7 +1,7 @@
 package com.xjtlu.campusspace.core;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import java.util.List;
-/** Availability within one fully covered day. Unknown data never implies a free room. */
+/** Classroom availability within a single calendar day. */
 public final class ClassroomAvailability {
  public enum Filter { ALL, FREE, OPENING_WITHIN_2H, LONG_FREE }
  public static final class Result {
@@ -26,11 +26,11 @@ public final class ClassroomAvailability {
   }
  }
  private ClassroomAvailability(){}
- public static Result at(List<Lecture> lectures,int minute,boolean covered){
-  if(!covered||lectures==null||minute<0||minute>=1440)return new Result(StatusCalculator.State.UNKNOWN,minute,null,null);
-  for(Lecture l:lectures)if(l==null||l.startMin<0||l.endMin>1440||l.endMin<=l.startMin)return new Result(StatusCalculator.State.UNKNOWN,minute,null,null);
+ public static Result at(List<Lecture> lectures,int minute){
+  if(minute<0||minute>=1440)return new Result(StatusCalculator.State.UNKNOWN,minute,null,null);
+  if(lectures!=null)for(Lecture l:lectures)if(l==null||l.startMin<0||l.endMin>1440||l.endMin<=l.startMin)return new Result(StatusCalculator.State.UNKNOWN,minute,null,null);
   FreeWindows.Window current=null,next=null;
-  for(FreeWindows.Window w:FreeWindows.of(lectures,0,1440,true)){
+  for(FreeWindows.Window w:FreeWindows.of(lectures,0,1440)){
    if(w.startMin<=minute&&minute<w.endMin)current=w;
    else if(w.startMin>minute&&next==null)next=w;
   }

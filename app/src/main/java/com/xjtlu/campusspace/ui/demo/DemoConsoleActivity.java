@@ -138,6 +138,7 @@ public class DemoConsoleActivity extends BaseActivity {
         busy = value;
         progress.setVisibility(value ? View.VISIBLE : View.GONE);
         message.setText(text);
+        message.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
         for (View action : actions) action.setEnabled(!value);
         customDate.setEnabled(!value);
         customTime.setEnabled(!value);

@@ -11,11 +11,12 @@
         <TextView android:id="@+id/tv_building_code" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:gravity="center" android:textStyle="bold" android:textSize="27sp"
             android:maxLines="2" android:textColor="#283527"/>
-        <TextView android:id="@+id/tv_building_name" android:layout_width="match_parent" android:layout_height="30dp"
-            android:gravity="center" android:maxLines="2" android:ellipsize="end" android:textSize="11sp" android:textColor="#74806D"/>
+        <TextView android:id="@+id/tv_building_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="30dp" android:gravity="center" android:textSize="11sp" android:textColor="#74806D"/>
         <TextView android:id="@+id/tv_building_counts" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:gravity="center" android:textSize="11sp" android:textColor="#3F513A"/>
         <TextView android:id="@+id/tv_building_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:gravity="center" android:textSize="10sp" android:textColor="#788171"/>
+            android:layout_marginTop="4dp" android:gravity="center" android:textSize="10sp" android:textColor="#788171"
+            android:visibility="gone"/>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

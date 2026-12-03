@@ -54,15 +54,6 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_sub"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            tools:text="1F · 可容纳 100 人 · 大教室" />
-
-        <TextView
             android:id="@+id/tv_availability_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,6 +63,17 @@
             android:visibility="gone"
             tools:visibility="visible"
             tools:text="可连续自习 1 小时 40 分钟 · 至 16:00" />
+
+        <TextView
+            android:id="@+id/tv_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="可容纳 28 人"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/tv_crowd_hint"

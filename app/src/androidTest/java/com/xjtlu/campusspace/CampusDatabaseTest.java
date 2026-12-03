@@ -44,34 +44,48 @@ public class CampusDatabaseTest {
 
     @Test public void freshSeedHasNormalizedResourcesAndNoDanglingReferences() {
         SeedLoader.seedIfNeeded(context, db);
-        assertEquals(16, db.dao().buildings().size());
-        assertEquals(225, countType("CLASSROOM"));
-        assertEquals(40, db.dao().equipment().size());
-        assertEquals(30, countType("PUBLIC_REST") + countType("OPEN_SEATING"));
-        assertEquals(156, db.dao().bookingResources().size());
-        assertEquals(50, db.dao().countNotes());
-        assertEquals(100, db.dao().seatStates().size());
-        assertEquals(720, db.dao().bookingSlots().size());
+        assertEquals(15, db.dao().buildings().size());
+        assertTrue(db.dao().buildings().stream().anyMatch(b -> "SB".equals(b.code) && "Science Building B".equals(b.name)));
+        assertEquals(442, countType("CLASSROOM"));
+        assertEquals(28, db.dao().spaceById("FB-G11").capacity);
+        assertEquals(28, db.dao().spaceById("FB-205").capacity);
+        assertEquals(401, db.dao().spaceById("FB-155").capacity);
+        assertNull(db.dao().spaceById("FB-101"));
+        assertEquals("STANDARD_CLASSROOM", db.dao().spaceById("FB-G11").size);
+        assertEquals("COMPUTER_LAB", db.dao().spaceById("CB-416").size);
+        assertEquals(50, db.dao().spaceById("CB-416").capacity);
+        assertEquals("CB:F:12", db.dao().spaceById("CB-1217").floorId);
+        assertNull(db.dao().spaceById("CB-G13W"));
+        assertNull(db.dao().spaceById("CB-G23W"));
+        assertEquals(66, db.dao().equipment().size());
+        assertEquals(98, countType("PUBLIC_REST") + countType("OPEN_SEATING"));
+        assertEquals(3, countType("DISCUSSION_ROOM"));
+        assertEquals(10, countType("QUIET_POD"));
+        assertEquals(12, countType("BOOKABLE_DISCUSSION_AREA"));
+        assertEquals(25, db.dao().bookingResources().size());
+        assertEquals(37, db.dao().countNotes());
+        assertTrue(db.dao().seatStates().isEmpty());
+        assertEquals(500, db.dao().bookingSlots().size());
         try (android.database.Cursor c = db.getOpenHelper().getWritableDatabase().query("PRAGMA foreign_key_check")) {
             assertFalse("Every normalized row must resolve its foreign keys", c.moveToFirst());
         }
         int runs = db.dao().syncRuns().size();
         SeedLoader.seedIfNeeded(context, db);
         assertEquals("Second launch must not duplicate snapshots", runs, db.dao().syncRuns().size());
-        assertEquals(50, db.dao().countNotes());
+        assertEquals(37, db.dao().countNotes());
         for (Rows.BookingResource resource : db.dao().bookingResources()) assertEquals("", resource.officialUrl);
     }
 
     @Test public void paperCannotReferenceEquipmentInAnotherSpace() {
         SeedLoader.seedIfNeeded(context, db);
         Rows.Equipment equipment = db.dao().equipment().get(0);
-        Rows.Note note = new Rows.Note(); note.id = "invalid-location"; note.spaceId = "FB-101";
+        Rows.Note note = new Rows.Note(); note.id = "invalid-location"; note.spaceId = "FB-205";
         note.authorId = db.dao().users().get(0).id; note.equipmentId = equipment.id;
         note.type = "设备报修"; note.body = "位置一致性检查"; note.status = "VISIBLE";
         expectFailure(() -> db.dao().insertNote(note));
         note.spaceId = equipment.spaceId;
         db.dao().insertNote(note);
-        assertEquals(51, db.dao().countNotes());
+        assertEquals(38, db.dao().countNotes());
     }
 
     @Test public void duplicateResourcesAndInvalidTimesAreRejected() {
@@ -89,10 +103,10 @@ public class CampusDatabaseTest {
         int count = db.dao().syncRuns().size();
         long now = System.currentTimeMillis();
         Rows.SyncRun valid = new Rows.SyncRun(); valid.id = "empty-success"; valid.sourceId = SeedLoader.TIMETABLE;
-        valid.dataKind = "EVENTS"; valid.scopeKey = "FB-101"; valid.windowStart = SeedLoader.dayStart(now, 0);
+        valid.dataKind = "EVENTS"; valid.scopeKey = "FB-205"; valid.windowStart = SeedLoader.dayStart(now, 0);
         valid.windowEnd = SeedLoader.dayStart(now, 1); valid.fetchedAt = now;
         Rows.SyncRun invalid = new Rows.SyncRun(); invalid.id = "bad-snapshot"; invalid.sourceId = "missing-source";
-        invalid.dataKind = "EVENTS"; invalid.scopeKey = "FB-101"; invalid.windowStart = valid.windowStart;
+        invalid.dataKind = "EVENTS"; invalid.scopeKey = "FB-205"; invalid.windowStart = valid.windowStart;
         invalid.windowEnd = valid.windowEnd; invalid.fetchedAt = now;
         expectFailure(() -> SnapshotImporter.publish(db, Arrays.asList(new SnapshotImporter.Snapshot(valid), new SnapshotImporter.Snapshot(invalid))));
         assertEquals(count, db.dao().syncRuns().size());
@@ -115,7 +129,7 @@ public class CampusDatabaseTest {
         }
         db = Room.databaseBuilder(context, AppDatabase.class, migrationName).allowMainThreadQueries()
                 .addMigrations(LegacyMigration.MIGRATION_1_2, AuthMigration.MIGRATION_2_3,
-                        CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5).build();
+                        CrowdMigration.MIGRATION_3_4, PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).build();
         assertEquals(2, db.dao().countNotes()); // Opening triggers Room's real schema comparison.
         Rows.Note roomNote = null, buildingNote = null;
         for (Rows.Note note : db.dao().notes()) {
@@ -136,13 +150,14 @@ public class CampusDatabaseTest {
         assertTrue("Repository load must release its callback", loaded.await(20, TimeUnit.SECONDS));
         assertTrue(repo.getLoadError(), repo.isLoaded());
         assertEquals(75, repo.spacesOf("FB").size());
+        assertEquals(20, repo.spacesOf("CB").size());
         assertTrue(repo.publicSpacesOf("FB").stream().anyMatch(s -> "PUBLIC_REST".equals(s.type)));
-        assertTrue(repo.floorsOf("LIB").stream().anyMatch(f -> "10F".equals(f.code)));
-        assertEquals(6, repo.bookingGroups("LIBRARY_SEAT").size());
-        Rows.BookingGroup group = repo.bookingGroups("LIBRARY_SEAT").get(0);
-        assertEquals(20, repo.seatsOfGroup(group.id, 0).size());
-        assertTrue(repo.seatsOfGroup(group.id, 1).stream().allMatch(s -> "UNKNOWN".equals(s.status)));
-        assertTrue(repo.hasSchedule("FB-101", 0));
+        assertFalse(repo.buildings.stream().anyMatch(building -> "LIB".equals(building.code)));
+        assertTrue(repo.floorsOf("LIB").isEmpty());
+        assertTrue(repo.publicSpacesOf("LIB").isEmpty());
+        assertTrue(repo.bookingGroups("LIBRARY_SEAT").isEmpty());
+        assertTrue(repo.hasSchedule("FB-205", 0));
+        assertFalse(repo.spacesOf("FB").stream().anyMatch(space -> "FB-101".equals(space.id)));
 
         LocalAuth auth = LocalAuth.get(context);
         CountDownLatch accountReady = new CountDownLatch(1);
@@ -155,7 +170,7 @@ public class CampusDatabaseTest {
         assertTrue(accountReady.await(30, TimeUnit.SECONDS)); assertNull(accountError.get());
 
         com.xjtlu.campusspace.data.entity.Note first = new com.xjtlu.campusspace.data.entity.Note();
-        first.id = "TEST-REPOSITORY-" + UUID.randomUUID(); first.spaceId = "FB-101";
+        first.id = "TEST-REPOSITORY-" + UUID.randomUUID(); first.spaceId = "FB-205";
         first.category = "空间碎碎念"; first.content = "数据库与页面投影集成检查";
         first.imagePaths.add(context.getFilesDir() + "/notes/test-first.jpg");
         first.imagePaths.add(context.getFilesDir() + "/notes/test-second.jpg");
@@ -163,14 +178,14 @@ public class CampusDatabaseTest {
         repo.addNote(first, saved::countDown, message -> { error.set(message); saved.countDown(); });
         assertTrue(saved.await(10, TimeUnit.SECONDS)); assertNull(error.get());
         com.xjtlu.campusspace.data.entity.Note second = new com.xjtlu.campusspace.data.entity.Note();
-        second.id = "TEST-REPOSITORY-" + UUID.randomUUID(); second.spaceId = "FB-101";
+        second.id = "TEST-REPOSITORY-" + UUID.randomUUID(); second.spaceId = "FB-205";
         second.category = "失物招领"; second.content = "登录账号归属保持稳定";
         CountDownLatch savedAgain = new CountDownLatch(1);
         repo.addNote(second, savedAgain::countDown, message -> { error.set(message); savedAgain.countDown(); });
         assertTrue(savedAgain.await(10, TimeUnit.SECONDS)); assertNull(error.get()); assertEquals(first.authorId, second.authorId);
         CountDownLatch read = new CountDownLatch(1);
         AtomicReference<List<com.xjtlu.campusspace.data.entity.Note>> notes = new AtomicReference<>();
-        repo.notesOf("SPACE", "FB-101", rows -> { notes.set(rows); read.countDown(); });
+        repo.notesOf("SPACE", "FB-205", rows -> { notes.set(rows); read.countDown(); });
         assertTrue(read.await(10, TimeUnit.SECONDS));
         com.xjtlu.campusspace.data.entity.Note restored = notes.get().stream().filter(n -> first.id.equals(n.id)).findFirst().get();
         assertEquals(first.imagePaths, restored.imagePaths);

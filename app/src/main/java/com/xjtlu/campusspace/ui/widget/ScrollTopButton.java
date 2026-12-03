@@ -3,7 +3,9 @@ package com.xjtlu.campusspace.ui.widget;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.appbar.AppBarLayout;
 
 /**
  * 长列表的「回到顶部」按钮。
@@ -23,13 +25,20 @@ public final class ScrollTopButton {
      * 这样列表换数据（筛选、换一批、重试）时按钮状态也能跟着更新。
      */
     public static void attach(@NonNull RecyclerView list, @NonNull View button) {
+        attach(list, button, null);
+    }
+
+    public static void attach(@NonNull RecyclerView list, @NonNull View button, @Nullable AppBarLayout appBar) {
+        Runnable syncButton = () -> sync(list, button, appBar == null ? 0 : Math.max(0, -appBar.getTop()));
         button.setVisibility(View.GONE);
         button.setOnClickListener(v -> {
+            if (appBar != null) appBar.setExpanded(true, true);
             if (list.getLayoutManager() != null) list.smoothScrollToPosition(0);
         });
+        if (appBar != null) appBar.addOnOffsetChangedListener((bar, offset) -> syncButton.run());
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                sync(list, button);
+                syncButton.run();
             }
         });
         RecyclerView.Adapter<?> adapter = list.getAdapter();
@@ -37,22 +46,22 @@ public final class ScrollTopButton {
             adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
                 @Override public void onChanged() {
                     // 数据刷新期间不能直接算滚动位置，等这一帧布局结束再判断。
-                    list.post(() -> sync(list, button));
+                    list.post(syncButton);
                 }
                 @Override public void onItemRangeInserted(int position, int count) {
-                    list.post(() -> sync(list, button));
+                    list.post(syncButton);
                 }
                 @Override public void onItemRangeRemoved(int position, int count) {
-                    list.post(() -> sync(list, button));
+                    list.post(syncButton);
                 }
             });
         }
-        list.post(() -> sync(list, button));
+        list.post(syncButton);
     }
 
     /** 按当前滚动位置刷新按钮的显示与隐藏。 */
-    public static void sync(@NonNull RecyclerView list, @NonNull View button) {
-        boolean awayFromTop = list.computeVerticalScrollOffset() > SHOW_THRESHOLD_PX;
+    private static void sync(@NonNull RecyclerView list, @NonNull View button, int headerOffset) {
+        boolean awayFromTop = list.computeVerticalScrollOffset() + headerOffset > SHOW_THRESHOLD_PX;
         int visibility = awayFromTop ? View.VISIBLE : View.GONE;
         if (button.getVisibility() != visibility) button.setVisibility(visibility);
     }

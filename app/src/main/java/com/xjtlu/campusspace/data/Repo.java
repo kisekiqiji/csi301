@@ -21,6 +21,9 @@ import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.DataText;
 import com.xjtlu.campusspace.i18n.L10n;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -35,6 +38,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -62,9 +66,6 @@ public final class Repo {
     private volatile Catalog catalog = new Catalog();
     private volatile String loadError;
     public final List<Building> buildings = new ArrayList<>();
-    public String pendingBuilding;
-    /** 由选楼栋页带回来的范围：true=公共空间，false=教室。 */
-    public boolean pendingScopePublic;
 
     private static final class Catalog {
         final List<Building> buildings = new ArrayList<>();
@@ -72,6 +73,8 @@ public final class Repo {
         final Map<String, String> buildingCodes = new HashMap<>();
         final Map<String, Space> spaces = new LinkedHashMap<>();
         final Map<String, Facility> equipment = new LinkedHashMap<>();
+        final List<Facility> availableEquipment = new ArrayList<>();
+        final Set<String> retiredSpaces = new LinkedHashSet<>();
         final Map<String, Rows.BookingGroup> groups = new LinkedHashMap<>();
         final Map<String, Rows.BookingResource> resources = new LinkedHashMap<>();
         final Map<String, Rows.DataSource> sources = new HashMap<>();
@@ -130,8 +133,8 @@ public final class Repo {
             Catalog result = null;
             String error = null;
             try {
-                SeedLoader.seedIfNeeded(app, db);
-                result = db.runInTransaction((Callable<Catalog>) this::loadCatalog);
+                SeedLoader.SeededCatalog seed = SeedLoader.seedIfNeeded(app, db);
+                result = db.runInTransaction((Callable<Catalog>) () -> loadCatalog(seed));
             } catch (Exception e) {
                 Log.e("CampusSpace", "Database initialization failed", e);
                 error = L10n.s(R.string.data_load_failed);
@@ -167,12 +170,32 @@ public final class Repo {
         });
     }
 
-    private Catalog loadCatalog() {
+    private Catalog loadCatalog(SeedLoader.SeededCatalog seed) throws JSONException {
         AppDao dao = db.dao();
         Catalog out = new Catalog();
+        JSONArray buildingDirectory = seed.buildings;
+        Map<String, String> buildingNames = new HashMap<>();
+        boolean english = L10n.isEnglish();
+        for (int i = 0; i < buildingDirectory.length(); i++) {
+            JSONObject entry = buildingDirectory.getJSONObject(i);
+            String name = entry.getString("name");
+            buildingNames.put(entry.getString("code"), english ? name : entry.optString("nameZh", name));
+        }
         List<Rows.Building> buildingRows = dao.buildings();
+        Set<String> hiddenBuildingIds = new LinkedHashSet<>();
+        buildingRows.removeIf(row -> {
+            if (!"LIB".equalsIgnoreCase(row.code)) return false;
+            hiddenBuildingIds.add(row.id);
+            return true;
+        });
         buildingRows.sort(Comparator.comparingInt(b -> b.sortOrder));
         out.floors.addAll(dao.floors());
+        Set<String> hiddenFloorIds = new LinkedHashSet<>();
+        out.floors.removeIf(floor -> {
+            if (!hiddenBuildingIds.contains(floor.buildingId)) return false;
+            hiddenFloorIds.add(floor.id);
+            return true;
+        });
         out.floors.sort(Comparator.comparingInt(f -> f.sortOrder));
         Map<String, Rows.Floor> floorById = new HashMap<>();
         for (Rows.Floor floor : out.floors) floorById.put(floor.id, floor);
@@ -181,10 +204,10 @@ public final class Repo {
             Building building = new Building();
             building.id = row.id;
             building.code = row.code;
-            building.name = row.name;
+            building.name = buildingNames.getOrDefault(row.code, row.name);
             building.campus = DataText.of(row.campusZone);
             for (Rows.Floor floor : out.floors) {
-                if (row.id.equals(floor.buildingId)) building.floors++;
+                if (row.id.equals(floor.buildingId) && !blank(floor.code)) building.floors++;
             }
             out.buildings.add(building);
         }
@@ -192,7 +215,12 @@ public final class Repo {
         for (Rows.SpaceFacility row : dao.spaceFacilities()) {
             tags.computeIfAbsent(row.spaceId, ignored -> new ArrayList<>()).add(row.facilityCode);
         }
+        Set<String> hiddenSpaceIds = new LinkedHashSet<>();
         for (Rows.Space row : dao.spaces()) {
+            if (hiddenFloorIds.contains(row.floorId)) {
+                hiddenSpaceIds.add(row.id);
+                continue;
+            }
             Rows.Floor floor = floorById.get(row.floorId);
             Space space = new Space();
             space.id = row.id;
@@ -207,10 +235,14 @@ public final class Repo {
             space.size = row.size;
             space.subType = row.subType;
             space.showInPublicList = row.showInPublicList;
+            space.tableSeating = seed.tableSeating.get(space.id);
             space.facilities = TextUtils.join(",", tags.getOrDefault(row.id, Collections.emptyList()));
             out.spaces.put(space.id, space);
+            if (seed.documentedClassroomBuildings.contains(space.building) && "CLASSROOM".equals(space.type)
+                    && !seed.documentedClassroomIds.contains(space.id)) out.retiredSpaces.add(space.id);
         }
         for (Rows.Equipment row : dao.equipment()) {
+            if (hiddenSpaceIds.contains(row.spaceId)) continue;
             Space space = out.spaces.get(row.spaceId);
             Facility equipment = new Facility();
             equipment.id = row.id;
@@ -224,15 +256,54 @@ public final class Repo {
                 equipment.floor = space.floor;
             }
             out.equipment.put(equipment.id, equipment);
+            if (!Facility.TYPE_PRINTER.equals(equipment.type) || seed.printerIds.contains(equipment.id)) {
+                out.availableEquipment.add(equipment);
+            }
         }
         List<Rows.BookingGroup> groups = dao.bookingGroups();
         groups.sort(Comparator.comparingInt(g -> g.sortOrder));
-        for (Rows.BookingGroup group : groups) out.groups.put(group.id, localized(group));
-        for (Rows.BookingResource resource : dao.bookingResources()) out.resources.put(resource.id, localized(resource));
+        Set<String> catalogBookingGroups = new LinkedHashSet<>();
+        for (Rows.BookingGroup group : groups) {
+            if ("DISCUSSION_ROOM".equals(group.category) || "QUIET_POD".equals(group.category)
+                    || "DISCUSSION_AREA".equals(group.category)) catalogBookingGroups.add(group.id);
+        }
+        Set<String> hiddenGroupIds = new LinkedHashSet<>();
+        Set<String> hiddenResourceIds = new LinkedHashSet<>();
+        Set<String> replacedBookingSpaces = new LinkedHashSet<>();
+        for (Rows.BookingResource resource : dao.bookingResources()) {
+            boolean replaced = SeedLoader.BOOKING.equals(resource.sourceId)
+                    && catalogBookingGroups.contains(resource.groupId) && !seed.bookingResourceIds.contains(resource.id);
+            if (replaced) replacedBookingSpaces.add(resource.spaceId);
+            if (replaced || hiddenSpaceIds.contains(resource.spaceId)) {
+                hiddenResourceIds.add(resource.id);
+                hiddenGroupIds.add(resource.groupId);
+            } else {
+                out.resources.put(resource.id, localized(resource));
+            }
+        }
+        // A mixed group remains visible when at least one resource is still available.
+        for (Rows.BookingResource resource : out.resources.values()) {
+            hiddenGroupIds.remove(resource.groupId);
+            replacedBookingSpaces.remove(resource.spaceId);
+        }
+        // Old records remain resolvable for notes, favorites, and the classroom timetable.
+        for (String id : replacedBookingSpaces) {
+            Space retired = out.spaces.get(id);
+            if (retired == null) continue;
+            retired.showInPublicList = false;
+            if ("CLASSROOM".equals(retired.type)) retired.subType = Space.SUB_CLASSROOM;
+            else out.retiredSpaces.add(id);
+        }
+        for (Rows.BookingGroup group : groups) {
+            if (!hiddenGroupIds.contains(group.id)) out.groups.put(group.id, localized(group));
+        }
         for (Rows.DataSource dataSource : dao.dataSources()) out.sources.put(dataSource.id, dataSource);
         out.events.addAll(dao.events());
+        out.events.removeIf(event -> hiddenSpaceIds.contains(event.spaceId));
         out.slots.addAll(dao.bookingSlots());
+        out.slots.removeIf(slot -> hiddenResourceIds.contains(slot.resourceId));
         out.seatStates.addAll(dao.seatStates());
+        out.seatStates.removeIf(seat -> hiddenResourceIds.contains(seat.resourceId));
         out.runs.addAll(dao.syncRuns());
         return out;
     }
@@ -271,20 +342,30 @@ public final class Repo {
         Catalog data = catalog;
         List<Rows.Floor> result = new ArrayList<>();
         for (Rows.Floor floor : data.floors) {
-            if (buildingCode != null && buildingCode.equals(data.buildingCodes.get(floor.buildingId))) {
+            if (buildingCode != null && buildingCode.equals(data.buildingCodes.get(floor.buildingId))
+                    && !blank(floor.code)) {
                 result.add(floor);
             }
         }
         return result;
     }
 
-    public List<Space> allSpaces() { return new ArrayList<>(catalog.spaces.values()); }
+    public List<Space> allSpaces() {
+        Catalog data = catalog;
+        List<Space> result = new ArrayList<>();
+        for (Space space : data.spaces.values()) {
+            if (!data.retiredSpaces.contains(space.id)) result.add(space);
+        }
+        return result;
+    }
     public List<Space> spacesOf(String buildingCode) { return spacesMatching(buildingCode, true); }
     public List<Space> publicSpacesOf(String buildingCode) { return spacesMatching(buildingCode, false); }
 
     private List<Space> spacesMatching(String buildingCode, boolean classrooms) {
+        Catalog data = catalog;
         List<Space> result = new ArrayList<>();
-        for (Space space : catalog.spaces.values()) {
+        for (Space space : data.spaces.values()) {
+            if (data.retiredSpaces.contains(space.id)) continue;
             if (buildingCode != null && !buildingCode.equals(space.building)) continue;
             if (classrooms ? isClassroomType(space.type, space.subType) : space.showInPublicList) result.add(space);
         }
@@ -293,11 +374,11 @@ public final class Repo {
 
     public Space spaceOf(String id) { return catalog.spaces.get(id); }
     public Facility facilityOf(String id) { return catalog.equipment.get(id); }
-    public List<Facility> facilities() { return new ArrayList<>(catalog.equipment.values()); }
+    public List<Facility> facilities() { return new ArrayList<>(catalog.availableEquipment); }
 
     public List<Facility> facilitiesOf(String buildingCode, int floor) {
         List<Facility> result = new ArrayList<>();
-        for (Facility equipment : catalog.equipment.values()) {
+        for (Facility equipment : catalog.availableEquipment) {
             if (equipment.building.equals(buildingCode) && equipment.floor == floor) result.add(equipment);
         }
         return result;
@@ -305,9 +386,12 @@ public final class Repo {
 
     public List<Space> discussionAreas() { return discussionAreasOf(null); }
     public List<Space> discussionAreasOf(String buildingCode) {
+        Catalog data = catalog;
         List<Space> result = new ArrayList<>();
-        for (Space space : catalog.spaces.values()) {
-            if (space.isDiscussionArea() && (buildingCode == null || buildingCode.equals(space.building))) {
+        for (Space space : data.spaces.values()) {
+            if (data.retiredSpaces.contains(space.id)) continue;
+            if ((space.isDiscussionArea() || Space.TYPE_BOOKABLE_DISCUSSION_AREA.equals(space.type))
+                    && (buildingCode == null || buildingCode.equals(space.building))) {
                 result.add(space);
             }
         }
@@ -702,14 +786,15 @@ public final class Repo {
                 note.locationSubtitle = L10n.s(R.string.data_note_location_unknown);
             } else {
                 String floor = blank(space.floorCode) ? space.floor + "F" : space.floorCode;
-                note.locationLabel = "#" + (blank(space.name) ? space.id : space.name) + " · " + floor;
+                String location = space.tableSeating != null && blank(space.floorCode) ? space.building : floor;
+                note.locationLabel = "#" + (blank(space.name) ? space.id : space.name) + " · " + location;
                 String context = value(space.building);
                 if (!blank(space.locationHint)) context += " · " + space.locationHint;
                 Facility equipment = locations.equipment.get(row.equipmentId);
                 if (equipment != null && row.spaceId.equals(equipment.spaceId)) {
                     String equipmentName = blank(equipment.name) ? equipment.type : equipment.name;
-                    note.locationSubtitle = L10n.s(R.string.data_note_equipment_prefix, equipmentName)
-                            + (blank(equipment.locationText) ? "" : " · " + equipment.locationText);
+                    note.locationLabel = "#" + equipmentName + " · " + space.building + " " + floor;
+                    note.locationSubtitle = equipment.locationOnFloor();
                 } else if (!blank(row.equipmentId)) {
                     note.locationSubtitle = context + L10n.s(R.string.data_note_equipment_missing_suffix);
                 } else {
@@ -820,8 +905,9 @@ public final class Repo {
             sourceId = SnapshotSelector.preferredSource(candidates, catalog.sources, kind, scope);
             if (sourceId == null) return null;
         }
+        long maxAge = "EVENTS".equals(kind) ? Long.MAX_VALUE : SNAPSHOT_MAX_AGE_MILLIS;
         return SnapshotSelector.latestSuccessful(candidates, sourceId, kind, scope,
-                window[0], window[1], TimeProvider.now(), SNAPSHOT_MAX_AGE_MILLIS);
+                window[0], window[1], TimeProvider.now(), maxAge);
     }
 
     private static long[] dayWindow(int dayOffset) {

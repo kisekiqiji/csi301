@@ -19,7 +19,14 @@
     <string name="common_time_days_ago">%1$d days ago</string>
 
     <string name="common_type_classroom">Classroom</string>
+    <string name="common_type_standard_classroom">Standard classroom</string>
     <string name="common_type_classroom_large">Large classroom</string>
+    <string name="common_type_lecture_theatre">Lecture theatre</string>
+    <string name="common_type_large_lecture_theatre">Large lecture theatre</string>
+    <string name="common_type_flexible_teaching">Flexible learning and teaching space</string>
+    <string name="common_type_computer_lab">Computer lab</string>
+    <string name="common_type_meeting_room">Meeting room</string>
+    <string name="common_type_training_room">Training room</string>
     <string name="common_type_discussion_room">Discussion room</string>
     <string name="common_type_discussion_area">Discussion area</string>
     <string name="common_type_quiet_pod">Quiet pod</string>

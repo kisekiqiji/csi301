@@ -8,11 +8,6 @@
         android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
         android:background="@android:color/white" app:navigationIcon="?attr/homeAsUpIndicator" app:title="@string/planner_title" />
 
-    <TextView android:id="@+id/planner_scope_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="#FFF3DB" android:paddingHorizontal="16dp" android:paddingVertical="8dp"
-        android:text="@string/planner_scope_hint"
-        android:textColor="#765A23" android:textSize="12sp" />
-
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/planner_date"

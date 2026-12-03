@@ -44,19 +44,20 @@
     <string name="booking_favorited">已收藏这个空间</string>
     <string name="booking_unfavorited">已取消收藏</string>
     <string name="booking_no_resource">暂无资源数据</string>
-    <string name="booking_no_snapshot">这一天没有有效预约快照，状态未知。请以官方系统为准。</string>
+    <string name="booking_no_snapshot">预约状态未知</string>
     <string name="booking_no_slots_day">这一天未提供预约时段</string>
     <string name="booking_no_space_link">这个资源没有有效空间关联，状态未知</string>
     <string name="booking_status_unknown">状态未知</string>
     <string name="booking_slot_free">空闲</string>
     <string name="booking_slot_booked">已预约</string>
+    <string name="booking_slot_timeline_title">预约时间轴</string>
+    <string name="booking_slot_timeline_legend">绿 空闲 · 蓝 已预约 · 灰 无时段 · 深灰 未知</string>
     <string name="booking_slot_legend">绿 = 有空位 · 黄绿 = 部分空闲 · 黄 = 已预约 · 灰 = 不可用 · 蓝灰 = 未知</string>
     <string name="booking_room_plans">查看教室空档与自习计划</string>
-    <string name="booking_timetable_day_unknown">这一天暂无有效课表，状态未知</string>
     <string name="booking_query_time">%1$s %2$s</string>
     <string name="booking_timetable_msg_in_class">课表显示上课中</string>
     <string name="booking_timetable_msg_soon">30 分钟内即将上课</string>
-    <string name="booking_timetable_msg_free">当前为课表空档，请以现场情况为准</string>
+    <string name="booking_timetable_msg_free">课表空档</string>
     <string name="booking_lecture_count">%1$s共 %2$d 节课</string>
     <string name="booking_timeline_legend">灰 = 课表空档 · 蓝 = 有课 · 斜线 = 未知</string>
     <string name="booking_seats_empty">这个区域暂无座位资源</string>

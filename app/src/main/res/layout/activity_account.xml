@@ -35,14 +35,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/account_intro_sub"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/account_mode"
                 android:layout_width="match_parent"
@@ -115,8 +107,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:hint="@string/account_password_hint"
-                app:endIconMode="password_toggle"
-                app:helperText="@string/account_password_helper_register">
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/account_password"

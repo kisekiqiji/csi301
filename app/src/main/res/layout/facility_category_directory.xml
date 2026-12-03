@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F8F2"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/main_tab_facility" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cell_drinking"
+                    style="@style/FacilityCategoryCard"
+                    android:text="@string/facility_type_drinking"
+                    app:icon="@drawable/ic_facility_drinking" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cell_printer"
+                    style="@style/FacilityCategoryCard"
+                    android:text="@string/facility_type_printer"
+                    app:icon="@drawable/ic_facility_printer" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cell_rest"
+                    style="@style/FacilityCategoryCard"
+                    android:text="@string/facility_type_rest"
+                    app:icon="@drawable/ic_facility_rest" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cell_open"
+                    style="@style/FacilityCategoryCard"
+                    android:text="@string/facility_type_open_seating"
+                    app:icon="@drawable/ic_facility_open_seating" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

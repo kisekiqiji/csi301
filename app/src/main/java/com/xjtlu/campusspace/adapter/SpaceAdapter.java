@@ -12,8 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.StatusCalculator;
 import com.xjtlu.campusspace.data.entity.Space;
-import com.xjtlu.campusspace.i18n.DataText;
 import com.xjtlu.campusspace.i18n.L10n;
+import com.xjtlu.campusspace.ui.SpaceUi;
 import com.xjtlu.campusspace.ui.widget.Pills;
 
 import java.util.ArrayList;
@@ -68,6 +68,7 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
     private final OnClick onClick;
     private final OnFavorite onFavorite;
     private Set<String> favoriteIds = Collections.emptySet();
+    private boolean publicScope;
 
     public SpaceAdapter(OnClick onClick, OnFavorite onFavorite) {
         this.onClick = onClick;
@@ -75,6 +76,11 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
     }
 
     public void setItems(List<Item> list) {
+        setItems(list, false);
+    }
+
+    public void setItems(List<Item> list, boolean publicScope) {
+        this.publicScope = publicScope;
         items.clear();
         if (list != null) items.addAll(list);
         notifyDataSetChanged();
@@ -97,40 +103,35 @@ public class SpaceAdapter extends RecyclerView.Adapter<SpaceAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int position) {
         Item it = items.get(position);
         Space s = it.space;
+        boolean room = "CLASSROOM".equals(s.type) || s.isDiscussionArea();
+        boolean tableArea = s.tableSeating != null;
 
-        h.name.setText(s.name);
-        // 卡片只保留「房间号 + 空闲多久」：其余信息进详情页再看，列表才扫得快
-        bindHint(h.sub, null);
+        boolean showType = publicScope || (room && ("FB".equals(s.building) || "CB".equals(s.building)));
+        String name = s.name;
+        if (publicScope && !s.locationHint.isEmpty()
+                && ("PUBLIC_REST".equals(s.type) || Space.TYPE_OPEN_SEATING.equals(s.type))) {
+            name = SpaceUi.locationSummary(s.building, "", s.locationHint);
+        }
+        h.name.setText(showType ? L10n.s(R.string.home_room_name_with_type, name, SpaceUi.typeLabel(s)) : name);
+        bindHint(h.sub, tableArea ? SpaceUi.subtitle(s)
+                : room && s.capacity > 0 ? L10n.s(R.string.home_room_capacity, s.capacity) : null);
         bindHint(h.crowd, null);
         bindHint(h.recommendation, null);
         bindHint(h.plan, null);
         bindHint(h.fac, null);
-        bindHint(h.availability, it.availabilityHint);
-        if (it.availabilityHint != null && !it.availabilityHint.isEmpty()) {
-            boolean busy = it.state == StatusCalculator.State.IN_CLASS;
-            h.availability.setTextColor(h.itemView.getContext().getResources()
-                    .getColor(busy ? R.color.state_busy : R.color.state_free, null));
+        boolean showStatus = !SpaceUi.usesLocationDetail(s);
+        bindHint(h.availability, showStatus ? it.availabilityHint : null);
+        if (h.availability.getVisibility() == View.VISIBLE) {
+            h.availability.setTextColor(h.itemView.getContext().getColor(R.color.state_free));
             h.availability.setTextSize(13f);
         }
 
-        int color;
-        String label;
-        boolean room = "CLASSROOM".equals(s.type) || s.isDiscussionArea();
-        if (it.state == StatusCalculator.State.IN_CLASS) {
-            color = h.itemView.getContext().getResources().getColor(R.color.state_busy, null);
-            label = L10n.s(room ? R.string.home_state_in_class : R.string.home_state_no_free);
-        } else if (it.state == StatusCalculator.State.SOON) {
-            color = h.itemView.getContext().getResources().getColor(R.color.state_soon, null);
-            label = L10n.s(R.string.home_state_soon);
-        } else if (it.state == StatusCalculator.State.FREE) {
-            color = h.itemView.getContext().getResources().getColor(R.color.state_free, null);
-            label = L10n.s(room ? R.string.home_state_free : R.string.home_state_available);
-        } else {
-            color = 0xFF7D8592;
-            label = L10n.s(R.string.home_state_unknown);
+        h.state.setVisibility(showStatus ? View.VISIBLE : View.GONE);
+        if (showStatus) {
+            boolean occupied = it.state == StatusCalculator.State.IN_CLASS;
+            Pills.apply(h.state, h.itemView.getContext().getColor(occupied ? R.color.state_busy : R.color.state_free));
+            h.state.setText(L10n.s(occupied ? R.string.home_state_occupied : R.string.home_state_free));
         }
-        Pills.apply(h.state, color);
-        h.state.setText(label);
 
         boolean favorite = favoriteIds.contains(s.id);
         h.fav.setVisibility(onFavorite == null ? View.GONE : View.VISIBLE);

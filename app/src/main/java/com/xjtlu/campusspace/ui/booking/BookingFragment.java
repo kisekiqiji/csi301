@@ -44,6 +44,7 @@ public class BookingFragment extends Fragment {
     private int category;
     private String groupId;
     private final List<Rows.BookingGroup> groups = new ArrayList<>();
+    private TabLayout tabs;
     private Spinner spinner;
     private RecyclerView rv;
     private TextView empty;
@@ -69,11 +70,16 @@ public class BookingFragment extends Fragment {
         adapter = new BookableAdapter(this::open);
         rv.setAdapter(adapter);
         ScrollTopButton.attach(rv, v.findViewById(R.id.btn_scroll_top));
-        TabLayout tabs = v.findViewById(R.id.tabs);
-        for (int labelId : LABEL_IDS) tabs.addTab(tabs.newTab().setText(L10n.s(labelId)));
+        tabs = v.findViewById(R.id.tabs);
+        for (int i = 0; i < LABEL_IDS.length - 1; i++) {
+            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[i])));
+        }
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {
-                category = tab.getPosition(); groupId = null; buildGroups();
+                category = tab.getPosition();
+                groupId = null;
+                buildGroups();
+                rv.scrollToPosition(0);
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
             @Override public void onTabReselected(TabLayout.Tab tab) {}
@@ -100,6 +106,18 @@ public class BookingFragment extends Fragment {
     @Override public void onHiddenChanged(boolean hidden) { super.onHiddenChanged(hidden); if (!hidden) refresh(); }
 
     private void buildGroups() {
+        int libraryIndex = CATEGORIES.length - 1;
+        boolean hasLibrary = !repo.bookingGroups(CATEGORIES[libraryIndex]).isEmpty();
+        TabLayout.Tab libraryTab = tabs.getTabAt(libraryIndex);
+        if (hasLibrary && libraryTab == null) {
+            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[libraryIndex])));
+        } else if (!hasLibrary && libraryTab != null) {
+            tabs.removeTab(libraryTab);
+        }
+        if (!hasLibrary && category == libraryIndex) {
+            category = 0;
+            groupId = null;
+        }
         groups.clear(); groups.addAll(repo.bookingGroups(CATEGORIES[category]));
         List<String> labels = new ArrayList<>(); labels.add(L10n.s(R.string.booking_category_all));
         int selected = 0;
@@ -114,6 +132,11 @@ public class BookingFragment extends Fragment {
     }
 
     private void open(BookableVM vm) {
+        Space space = repo.spaceOf(vm.spaceId);
+        if (SpaceUi.usesLocationDetail(space)) {
+            SpaceUi.open(requireContext(), space);
+            return;
+        }
         Intent i = new Intent(requireContext(), BookingDetailActivity.class);
         i.putExtra(BookingDetailActivity.EXTRA_ID, vm.id);
         i.putExtra(BookingDetailActivity.EXTRA_GROUP_ID, vm.groupId);
@@ -157,8 +180,8 @@ public class BookingFragment extends Fragment {
                 if (BookableVM.MODE_TIMELINE.equals(group.displayMode)) {
                     int nowMin = TimeProvider.minuteOfDay();
                     List<Lecture> lectures = repo.lecturesOn(resource.spaceId, 0);
-                    StatusCalculator.State status = StatusCalculator.of(lectures, nowMin,
-                            repo.hasSchedule(resource.spaceId, 0));
+                    StatusCalculator.State status = space == null ? StatusCalculator.State.UNKNOWN
+                            : StatusCalculator.of(lectures, nowMin);
                     stat = status == StatusCalculator.State.FREE ? L10n.s(R.string.booking_timetable_free)
                             : status == StatusCalculator.State.SOON ? L10n.s(R.string.booking_timetable_soon)
                             : status == StatusCalculator.State.IN_CLASS ? L10n.s(R.string.booking_timetable_in_class)

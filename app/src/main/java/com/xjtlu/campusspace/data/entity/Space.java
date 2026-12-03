@@ -8,6 +8,8 @@ public class Space {
 
     public static final String SUB_CLASSROOM = "CLASSROOM";
     public static final String SUB_DISCUSSION_AREA = "DISCUSSION_AREA";
+    public static final String TYPE_BOOKABLE_DISCUSSION_AREA = "BOOKABLE_DISCUSSION_AREA";
+    public static final String TYPE_OPEN_SEATING = "OPEN_SEATING";
 
     public String id = "";
     public String building = "";
@@ -23,6 +25,7 @@ public class Space {
     public String kind = "";
     public String subType = SUB_CLASSROOM;
     public int capacity;
+    public TableSeating tableSeating;
     /** 逗号分隔，如 "多媒体,投影,空调,白板" */
     public String facilities = "";
 
@@ -33,5 +36,14 @@ public class Space {
     public String[] facilityList() {
         if (facilities == null || facilities.isEmpty()) return new String[0];
         return facilities.split(",");
+    }
+
+    public static final class TableSeating {
+        public final int tableCount, seatsPerTable;
+
+        public TableSeating(int tableCount, int seatsPerTable) {
+            this.tableCount = tableCount;
+            this.seatsPerTable = seatsPerTable;
+        }
     }
 }

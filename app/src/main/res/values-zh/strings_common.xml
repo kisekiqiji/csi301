@@ -19,7 +19,14 @@
     <string name="common_time_days_ago">%1$d 天前</string>
 
     <string name="common_type_classroom">教室</string>
+    <string name="common_type_standard_classroom">普通教室</string>
     <string name="common_type_classroom_large">大教室</string>
+    <string name="common_type_lecture_theatre">阶梯教室</string>
+    <string name="common_type_large_lecture_theatre">大型阶梯教室</string>
+    <string name="common_type_flexible_teaching">灵活教学空间</string>
+    <string name="common_type_computer_lab">电脑机房</string>
+    <string name="common_type_meeting_room">会议室</string>
+    <string name="common_type_training_room">培训室</string>
     <string name="common_type_discussion_room">讨论室</string>
     <string name="common_type_discussion_area">讨论区</string>
     <string name="common_type_quiet_pod">静音仓</string>

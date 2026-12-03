@@ -8,7 +8,7 @@
     <!-- Scope and building -->
     <string name="home_scope_room">Classrooms</string>
     <string name="home_scope_public">Public spaces</string>
-    <string name="home_select_building">Select building ↗</string>
+    <string name="home_select_building">Select building</string>
     <string name="home_all_buildings">All buildings</string>
 
     <!-- Date and time -->
@@ -35,7 +35,7 @@
     <string name="home_cancel">Cancel</string>
 
     <!-- Search and filters -->
-    <string name="home_search_hint">Search room name or building code, e.g. FB</string>
+    <string name="home_search_hint">Search rooms or buildings</string>
     <string name="home_filter_all_status">Any</string>
     <string name="home_filter_short">Free within 2 h</string>
     <string name="home_filter_long">Long free (&gt;2 h)</string>
@@ -46,6 +46,8 @@
     <string name="home_suffix_closed">%1$s ▾</string>
     <string name="home_prefer_low_crowd">Prefer low-crowd reports</string>
     <string name="home_capacity_option">%1$d+ people</string>
+    <string name="home_room_capacity">Capacity %1$d</string>
+    <string name="home_room_name_with_type">%1$s (%2$s)</string>
     <string name="home_facility_whiteboard">Whiteboard</string>
     <string name="home_facility_projector">Projector</string>
     <string name="home_all_floors">All floors</string>
@@ -77,11 +79,11 @@
     <string name="home_empty_no_spaces_public">This building has no public space data yet.\nUse Select building to switch, or try All buildings.</string>
     <string name="home_empty_no_match_room">No classrooms match the name, capacity, facility or floor filters.\nTry clearing the search term or resetting the filters.</string>
     <string name="home_empty_no_match_public">No public spaces match the name, capacity, facility or floor filters.\nTry clearing the search term or resetting the filters.</string>
-    <string name="home_empty_unknown">No valid status for the selected date or time, so free time cannot be confirmed.\nSet continuous free time to Any and switch to Any status to see the spaces, or choose another date.</string>
+    <string name="home_empty_unknown">No availability information for this time.</string>
     <string name="home_empty_soon_conflict">\"Class soon\" means a class starts within 30 minutes, so %1$s of continuous free time is impossible.\nSwitch to \"Free at that time\", or shorten the required continuous free time.</string>
     <string name="home_empty_cross_day">The selected window crosses midnight, so the full free window cannot be confirmed.\nStart earlier, shorten the duration, or set continuous free time to Any.</string>
     <string name="home_empty_minimum">No space is confirmed free for at least %1$s under the current filters.\nSpaces with a class, a booking or unknown duration in between are excluded; shorten the duration or change the start time.</string>
-    <string name="home_empty_none_room">No classrooms match the filters at the selected time.\nTry another time or switch to Any status.</string>
+    <string name="home_empty_none_room">No classrooms match these filters.</string>
     <string name="home_empty_none_public">No public spaces match the filters at the selected time.\nTry another time or switch to Any status.</string>
 
     <!-- Item rows and favorites -->

@@ -44,19 +44,20 @@
     <string name="booking_favorited">Added this space to favorites</string>
     <string name="booking_unfavorited">Removed this space from favorites</string>
     <string name="booking_no_resource">No resource data</string>
-    <string name="booking_no_snapshot">No valid booking snapshot for this day, so the status is unknown. Check the official system.</string>
+    <string name="booking_no_snapshot">Booking status unknown</string>
     <string name="booking_no_slots_day">No booking slots are offered on this day</string>
     <string name="booking_no_space_link">This resource is not linked to a valid space, so the status is unknown</string>
     <string name="booking_status_unknown">Status unknown</string>
     <string name="booking_slot_free">Free</string>
     <string name="booking_slot_booked">Booked</string>
+    <string name="booking_slot_timeline_title">Booking timeline</string>
+    <string name="booking_slot_timeline_legend">Green Free · Blue Booked · Gray No slot · Dark gray Unknown</string>
     <string name="booking_slot_legend">Green = available · Yellow-green = partly free · Yellow = reserved · Gray = unavailable · Blue-gray = unknown</string>
     <string name="booking_room_plans">View classroom free windows and self-study plans</string>
-    <string name="booking_timetable_day_unknown">No valid timetable for this day, so the status is unknown</string>
     <string name="booking_query_time">%1$s %2$s</string>
     <string name="booking_timetable_msg_in_class">The timetable shows a class in progress</string>
     <string name="booking_timetable_msg_soon">A class starts within 30 minutes</string>
-    <string name="booking_timetable_msg_free">Currently a free window in the timetable; check on site</string>
+    <string name="booking_timetable_msg_free">Timetable gap</string>
     <string name="booking_lecture_count">%1$s · %2$d classes</string>
     <string name="booking_timeline_legend">Gray = free window · Blue = class · Hatched = unknown</string>
     <string name="booking_seats_empty">No seat resources in this zone yet</string>

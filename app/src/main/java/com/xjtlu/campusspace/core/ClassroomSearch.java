@@ -71,7 +71,8 @@ public final class ClassroomSearch {
         if (filters.floorCode != null && !filters.floorCode.equalsIgnoreCase(value(space.floorCode))) return false;
         String keyword = value(filters.keyword).trim().toLowerCase(Locale.ROOT);
         if (!keyword.isEmpty()) {
-            String searchable = value(space.name) + " " + value(space.id) + " " + value(space.building);
+            String searchable = value(space.name) + " " + value(space.id) + " " + value(space.building)
+                    + " " + value(space.locationHint);
             if (!searchable.toLowerCase(Locale.ROOT).contains(keyword)) return false;
         }
         for (String required : filters.facilities) {
@@ -84,9 +85,9 @@ public final class ClassroomSearch {
         return true;
     }
 
-    public static StatusCalculator.State stateAt(List<Lecture> lectures, int minute, boolean covered) {
+    public static StatusCalculator.State stateAt(List<Lecture> lectures, int minute) {
         if (minute < 0 || minute >= 1440) return StatusCalculator.State.UNKNOWN;
-        return StatusCalculator.of(lectures, minute, covered);
+        return StatusCalculator.of(lectures, minute);
     }
 
     public static long dayStart(long timestamp, int dayOffset) {

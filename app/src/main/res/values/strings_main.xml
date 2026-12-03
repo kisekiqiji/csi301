@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="main_loading_data">Loading campus space data…</string>
-    <string name="main_load_failed">Cannot load campus space data</string>
     <string name="main_data_unavailable">Campus space data is temporarily unavailable</string>
     <string name="main_load_error">%1$s\nTap to retry</string>
-    <string name="main_demo_banner">Demo mode · %1$s\n%2$s · Tap to open the demo console</string>
 
     <string name="main_tab_home">Classrooms</string>
     <string name="main_tab_booking">Bookable</string>

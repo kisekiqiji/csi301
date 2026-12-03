@@ -85,12 +85,6 @@
                     android:visibility="gone"
                     tools:ignore="MissingConstraints" />
 
-                <TextView
-                    android:id="@+id/tv_crowd_source"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
-
                 <LinearLayout
                     android:id="@+id/crowd_actions"
                     android:layout_width="match_parent"
@@ -204,14 +198,6 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="@string/room_free_windows_desc"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-
-                <TextView
                     android:id="@+id/free_windows_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -235,13 +221,6 @@
                     android:text="@string/room_free_windows_show_more"
                     android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/free_windows_retry"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/room_free_windows_retry"
-                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

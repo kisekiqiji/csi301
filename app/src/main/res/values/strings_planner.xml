@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planner_title">My timetable</string>
-    <string name="planner_scope_hint">Plans are saved for the local account only. A self-study intention is not a classroom booking and does not guarantee a free seat.</string>
-    <string name="planner_scope_hint_demo">Demo time · %1$s</string>
 
     <string name="planner_choose_date">Choose date</string>
     <string name="planner_today">Today</string>
@@ -15,12 +13,12 @@
     <string name="planner_summary_count">%1$d plans · %2$d min class · %3$d min self-study</string>
     <string name="planner_summary_failed">Could not read the timetable</string>
     <string name="planner_guest_summary">Sign in to see your own classes and self-study plans</string>
-    <string name="planner_guest_empty">Sign in to the local account to plan class and self-study time.\nThe personal timetable is shown for the current account only.</string>
+    <string name="planner_guest_empty">Sign in to add class and study plans.</string>
 
     <string name="planner_add_plan">+ Add plan</string>
     <string name="planner_add_after_sign_in">Sign in to add</string>
     <string name="planner_empty_day">No plans on this day.\nAdd a class or self-study plan to schedule your time.</string>
-    <string name="planner_sign_in">Sign in or create a local account</string>
+    <string name="planner_sign_in">Sign in / Register</string>
     <string name="planner_retry">Reload</string>
     <string name="planner_prefill_unavailable">That prefilled time slot is no longer available. Add the plan again.</string>
     <string name="planner_saved">Plan saved</string>
@@ -42,8 +40,6 @@
     <string name="planner_time_range">%1$s—%2$s</string>
 
     <string name="planner_pending_room">Pending classroom</string>
-    <string name="planner_pending_room_option">Pending classroom (not counted yet)</string>
-    <string name="planner_pending_room_detail">Pending classroom · not counted in the classroom headcount</string>
     <string name="planner_other_location">Other / typed location</string>
     <string name="planner_space_dropdown">%1$s ▾</string>
     <string name="planner_room_option">%1$s · %2$s · %3$s</string>
@@ -51,8 +47,6 @@
     <string name="planner_choose_room">Choose a specific classroom</string>
     <string name="planner_catalog_unavailable">The space catalogue is unavailable right now. You can save it as pending or type the class location.</string>
 
-    <string name="planner_hint_study">You can save it as a pending classroom first. Linking a classroom requires the whole time slot to be free in the timetable; it only counts towards your self-study intentions on this device and never reserves the room.</string>
-    <string name="planner_hint_class">This is a class you added by hand; it does not change the university timetable. Adjacent plans may touch end to end, and an overlap in the middle is reported as a conflict.</string>
 
     <string name="planner_add_title">Add plan</string>
     <string name="planner_edit_title">Edit plan</string>
@@ -67,7 +61,6 @@
     <string name="planner_error_save">Cannot save right now. Please try again.</string>
 
     <string name="planner_delete_title">Cancel this plan?</string>
-    <string name="planner_delete_message">After a self-study plan is cancelled it no longer counts towards the planned headcount for that classroom.</string>
 
     <string name="planner_space_data_unavailable">Space details are unavailable</string>
     <string name="planner_location_missing">No location entered</string>

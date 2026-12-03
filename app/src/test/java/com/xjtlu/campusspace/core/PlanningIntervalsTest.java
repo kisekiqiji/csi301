@@ -30,19 +30,19 @@ public class PlanningIntervalsTest {
         assertEquals(0, PlanningIntervals.countStudyPeople(Collections.singletonList(aliceFirst), "FB-101", 20, 20));
     }
 
-    @Test public void fullStudyWindowRequiresCoverageAndNeverBridgesAClass() {
+    @Test public void missingClassesAllowTheWholeStudyWindowButKnownClassesBlockIt() {
         Lecture lesson = new Lecture(); lesson.startMin = 960; lesson.endMin = 990;
-        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 930, 1050, true));
-        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 930, 960, true));
-        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 990, 1110, true));
-        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 930, 1050, false));
-        assertFalse(PlanningIntervals.isStudyWindowFree(null, 930, 1050, true));
+        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 930, 1050));
+        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 930, 960));
+        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.singletonList(lesson), 990, 1110));
+        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 930, 1050));
+        assertTrue(PlanningIntervals.isStudyWindowFree(null, 930, 1050));
     }
 
     @Test public void studyWindowCanEndAtMidnightButDoesNotInferNextDay() {
-        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1380, 1440, true));
-        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1380, 1500, true));
-        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1440, 1440, true));
+        assertTrue(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1380, 1440));
+        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1380, 1500));
+        assertFalse(PlanningIntervals.isStudyWindowFree(Collections.emptyList(), 1440, 1440));
     }
 
     private Rows.PlannedActivity plan(String owner, String room, String kind, long start, long end) {

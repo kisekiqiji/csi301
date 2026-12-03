@@ -33,9 +33,6 @@
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/plan_editor_location"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:maxLength="120" />
         </com.google.android.material.textfield.TextInputLayout>
-        <TextView android:id="@+id/plan_editor_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="@string/planner_hint_study"
-            android:textColor="@color/text_secondary" android:textSize="11sp" />
         <TextView android:id="@+id/plan_editor_error" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:textColor="#B42318" android:textSize="13sp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
     </LinearLayout>

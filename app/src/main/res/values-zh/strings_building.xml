@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="building_title">选择楼栋</string>
-    <string name="building_headline">下一站，去哪里学习？</string>
-    <string name="building_subtitle">按校区找楼栋，选择一处看看。</string>
 
     <string name="building_scope_rooms">教室</string>
     <string name="building_scope_public">公共空间</string>
-    <string name="building_all">全部楼栋 · 跨楼查询</string>
+    <string name="building_all">全部楼栋</string>
 
     <string name="building_status_loading">正在读取楼栋目录…</string>
     <string name="building_status_failed">楼栋目录加载失败，点此重试</string>
-    <string name="building_status_count">共 %1$d 栋 · 标注数量为已加载数据，空数据楼栋也可选择</string>
+    <string name="building_status_count">共 %1$d 栋</string>
 
     <string name="building_campus_other">其他楼栋</string>
 
     <string name="building_counts">%1$d 间教室 · %2$d 处公共空间</string>
-    <string name="building_hint_select">点选查看  →</string>
-    <string name="building_hint_empty_rooms">暂无教室数据 · 可选择</string>
-    <string name="building_hint_empty_public">暂无公共空间数据 · 可选择</string>
-    <string name="building_content_description">%1$s，%2$s，%3$s，%4$s</string>
+    <string name="building_hint_empty_rooms">暂无教室数据</string>
+    <string name="building_hint_empty_public">暂无公共空间数据</string>
+    <string name="building_content_description">%1$s，%2$s，%3$s</string>
 </resources>

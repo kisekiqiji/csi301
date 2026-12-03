@@ -36,7 +36,11 @@ public interface AppDao {
     int updateAccountDisplayName(String id, String displayName);
     @Query("SELECT * FROM notes ORDER BY created_at DESC, id") List<Rows.Note> notes();
     @Query("SELECT * FROM note_images ORDER BY note_id, sort_order") List<Rows.NoteImage> noteImages();
-    @Query("SELECT * FROM notes WHERE status = 'VISIBLE' ORDER BY created_at DESC, id LIMIT :limit") List<Rows.Note> latestNotes(int limit);
+    @Query("SELECT n.* FROM notes n JOIN spaces s ON s.id = n.space_id "
+            + "JOIN floors f ON f.id = s.floor_id JOIN buildings b ON b.id = f.building_id "
+            + "WHERE n.status = 'VISIBLE' AND upper(b.code) != 'LIB' "
+            + "ORDER BY n.created_at DESC, n.id LIMIT :limit")
+    List<Rows.Note> latestNotes(int limit);
     @Query("SELECT * FROM notes WHERE space_id = :spaceId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfSpace(String spaceId);
     @Query("SELECT * FROM notes WHERE equipment_id = :equipmentId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfEquipment(String equipmentId);
     @Query("SELECT * FROM notes WHERE author_id = :authorId AND status = 'VISIBLE' ORDER BY created_at DESC, id") List<Rows.Note> notesOfAuthor(String authorId);
@@ -45,6 +49,7 @@ public interface AppDao {
             + "JOIN floors f ON f.id = s.floor_id JOIN buildings b ON b.id = f.building_id "
             + "LEFT JOIN equipment e ON e.id = n.equipment_id "
             + "WHERE n.status = 'VISIBLE' AND (:building IS NULL OR b.code = :building) "
+            + "AND upper(b.code) != 'LIB' "
             + "AND (:floor IS NULL OR f.code = :floor) AND (:keyword IS NULL OR :keyword = '' "
             + "OR instr(lower(s.name), lower(:keyword)) > 0 OR instr(lower(s.code), lower(:keyword)) > 0 "
             + "OR instr(lower(n.body), lower(:keyword)) > 0 OR instr(lower(e.name), lower(:keyword)) > 0 "
@@ -71,7 +76,13 @@ public interface AppDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertBuildings(List<Rows.Building> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertFloors(List<Rows.Floor> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertSpaces(List<Rows.Space> rows);
+    @Query("UPDATE spaces SET name = :name, size = :size, capacity = :capacity WHERE id = :id AND type = 'CLASSROOM'")
+    void updateClassroomDetails(String id, String name, String size, int capacity);
+    @Query("UPDATE spaces SET floor_id = :floorId WHERE id = :id AND type = 'OPEN_SEATING'")
+    void updateOpenSeatingFloor(String id, String floorId);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertSpaceFacilities(List<Rows.SpaceFacility> rows);
+    @Query("DELETE FROM space_facilities WHERE space_id IN (:roomIds)")
+    void deleteSpaceFacilitiesForRooms(List<String> roomIds);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertEquipment(List<Rows.Equipment> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertEvents(List<Rows.ClassroomEvent> rows);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertBookingGroups(List<Rows.BookingGroup> rows);
@@ -92,10 +103,20 @@ public interface AppDao {
     void deleteDemoEvents();
     @Query("DELETE FROM booking_slots WHERE sync_run_id IN (SELECT id FROM sync_runs WHERE source_id = 'DEMO_BOOKING')")
     void deleteDemoSlots();
+    @Query("DELETE FROM booking_slots WHERE sync_run_id IN (SELECT id FROM sync_runs "
+            + "WHERE source_id = 'DEMO_BOOKING' AND data_kind = 'SLOTS' AND scope_key IN (:groupIds))")
+    void deleteDemoSlotsForGroups(List<String> groupIds);
+    @Query("DELETE FROM sync_runs WHERE source_id = 'DEMO_BOOKING' AND data_kind = 'SLOTS' AND scope_key IN (:groupIds)")
+    void deleteDemoSlotRunsForGroups(List<String> groupIds);
     @Query("DELETE FROM seat_states WHERE sync_run_id IN (SELECT id FROM sync_runs WHERE source_id = 'DEMO_BOOKING')")
     void deleteDemoSeats();
     @Query("DELETE FROM sync_runs WHERE source_id IN ('DEMO_TIMETABLE', 'DEMO_BOOKING')")
     void deleteDemoRuns();
     @Query("DELETE FROM notes WHERE author_id LIKE 'SEED-AUTHOR-%'")
     void deleteSeedNotes();
+    @Query("DELETE FROM notes WHERE author_id LIKE 'SEED-AUTHOR-%' AND space_id IN (:spaceIds)")
+    void deleteSeedNotesForSpaces(List<String> spaceIds);
+    @Query("DELETE FROM notes WHERE author_id LIKE 'SEED-AUTHOR-%' AND equipment_id IN "
+            + "(SELECT id FROM equipment WHERE type = :type AND id NOT IN (:currentIds))")
+    void deleteRetiredSeedEquipmentNotes(String type, List<String> currentIds);
 }

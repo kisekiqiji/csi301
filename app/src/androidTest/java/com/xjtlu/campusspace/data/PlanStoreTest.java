@@ -180,7 +180,7 @@ public class PlanStoreTest {
             old.setVersion(4);
         }
         db = Room.databaseBuilder(context, AppDatabase.class, MIGRATION_DB).allowMainThreadQueries()
-                .addMigrations(PlanMigration.MIGRATION_4_5).build();
+                .addMigrations(PlanMigration.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).build();
         assertEquals(1, db.dao().countNotes()); // Opens the actual Room v5 schema validator.
         assertEquals("原正文", db.dao().notes().get(0).body); assertEquals("notes/original.jpg", db.dao().noteImages().get(0).objectKey);
         assertEquals("原昵称", db.dao().userById("alice").displayName);

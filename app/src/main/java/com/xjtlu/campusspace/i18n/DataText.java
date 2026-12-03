@@ -14,12 +14,12 @@ import com.xjtlu.campusspace.R;
 public final class DataText {
     /** 按长度从长到短匹配，避免「座位区」先于「开放座位区」被替换。 */
     private static final String[] SOURCE = {
-            "开放座位区", "公共区域", "走廊尽头", "楼梯旁", "电梯口", "座位区",
+            "公共桌椅区", "开放座位区", "公共区域", "走廊尽头", "楼梯旁", "电梯口", "座位区",
             "讨论室", "静音仓", "休息处", "饮水机", "打印机", "图书馆",
             "中庭", "东侧", "西侧", "中校区", "南校区"
     };
     private static final int[] TARGET = {
-            R.string.data_name_open_seating, R.string.data_name_common_area,
+            R.string.facility_public_tables_name, R.string.data_name_open_seating, R.string.data_name_common_area,
             R.string.data_name_corridor_end, R.string.data_name_stairs,
             R.string.data_name_lift_lobby, R.string.data_name_seating_area,
             R.string.data_name_discussion_room, R.string.data_name_quiet_pod,

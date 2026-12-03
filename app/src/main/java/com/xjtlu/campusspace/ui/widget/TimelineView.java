@@ -11,6 +11,8 @@ import androidx.annotation.Nullable;
 
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.core.TimeProvider;
+import com.xjtlu.campusspace.core.TimeText;
+import com.xjtlu.campusspace.data.entity.BookableSlot;
 import com.xjtlu.campusspace.data.entity.Lecture;
 import com.xjtlu.campusspace.i18n.L10n;
 
@@ -18,9 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 教室时间轴色带：横轴 8:00-21:00。
- * 灰 = 空闲，蓝 = 有课，红线 = 现在。
- * 用法：setLectures() 之后调用 invalidate()，系统会回调 onDraw()。
+ * 横向时间轴，可显示课表或预约时段。未列出的预约时间用灰色表示。
  */
 public class TimelineView extends View {
 
@@ -28,11 +28,16 @@ public class TimelineView extends View {
     private static final int END_H = 21;
 
     private List<Lecture> lectures = new ArrayList<>();
+    private List<BookableSlot> bookingSlots;
+    private int startHour = START_H;
+    private int endHour = END_H;
     private boolean showNowLine = true;
     private boolean dataKnown = true;
 
     private final Paint paintFree = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBusy = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paintBookable = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paintBookingUnknown = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintNow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintTick = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintLabel = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -46,6 +51,8 @@ public class TimelineView extends View {
         super(context, attrs);
         paintFree.setColor(0xFFE3E6EC);
         paintBusy.setColor(0xFF2F6FED);
+        paintBookable.setColor(0xFF087954);
+        paintBookingUnknown.setColor(0xFF606B7B);
         paintNow.setColor(0xFFEF4444);
         paintNow.setStrokeWidth(dp(2));
         paintTick.setColor(0x22000000);
@@ -67,6 +74,24 @@ public class TimelineView extends View {
 
     public void setLectures(List<Lecture> list) {
         this.lectures = (list == null) ? new ArrayList<>() : list;
+        bookingSlots = null;
+        startHour = START_H;
+        endHour = END_H;
+        invalidate();
+    }
+
+    public void setBookingSlots(List<BookableSlot> slots) {
+        bookingSlots = new ArrayList<>(slots);
+        startHour = START_H;
+        endHour = END_H;
+        StringBuilder description = new StringBuilder(L10n.s(R.string.booking_slot_timeline_title));
+        for (BookableSlot slot : bookingSlots) {
+            startHour = Math.min(startHour, slot.startMin / 60);
+            endHour = Math.max(endHour, (slot.endMin + 59) / 60);
+            description.append(" · ").append(slotTime(slot)).append(' ').append(bookingStatus(slot));
+        }
+        setContentDescription(description);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         invalidate();
     }
 
@@ -84,7 +109,7 @@ public class TimelineView extends View {
     }
 
     private float pxPerMin() {
-        return getWidth() / (float) ((END_H - START_H) * 60);
+        return getWidth() / (float) ((endHour - startHour) * 60);
     }
 
     @Override
@@ -113,24 +138,12 @@ public class TimelineView extends View {
             canvas.restore();
         }
 
-        for (Lecture l : dataKnown ? lectures : new ArrayList<Lecture>()) {
-            float left = (l.startMin - START_H * 60) * u;
-            float right = (l.endMin - START_H * 60) * u;
-            left = Math.max(left, 0);
-            right = Math.min(right, getWidth());
-            if (right <= left) continue;
-            canvas.drawRect(left, barTop, right, barBottom, paintBusy);
+        if (dataKnown && bookingSlots != null) drawBookingSlots(canvas, barBottom, u);
+        else if (dataKnown) drawLectures(canvas, barBottom, u);
 
-            String label = l.course;
-            if (right - left > paintBusyText.measureText(label) + dp(8)) {
-                float baseline = barBottom / 2f - (paintBusyText.descent() + paintBusyText.ascent()) / 2f;
-                canvas.drawText(label, left + dp(4), baseline, paintBusyText);
-            }
-        }
-
-        for (int hr = START_H; hr <= END_H; hr++) {
-            float x = (hr - START_H) * 60 * u;
-            canvas.drawLine(x, barTop, x, barBottom + dp(4), paintTick);
+        for (int hr = startHour; hr <= endHour; hr++) {
+            float x = (hr - startHour) * 60 * u;
+            canvas.drawLine(x, bookingSlots == null ? barTop : barBottom, x, barBottom + dp(4), paintTick);
             if (hr % 2 == 0) {
                 String label = hr + ":00";
                 float tw = paintLabel.measureText(label);
@@ -143,11 +156,59 @@ public class TimelineView extends View {
 
         if (showNowLine && dataKnown) {
             int nowMin = TimeProvider.minuteOfDay();
-            if (nowMin >= START_H * 60 && nowMin <= END_H * 60) {
-                float x = (nowMin - START_H * 60) * u;
+            if (nowMin >= startHour * 60 && nowMin <= endHour * 60) {
+                float x = (nowMin - startHour * 60) * u;
                 canvas.drawLine(x, barTop - dp(3), x, barBottom + dp(3), paintNow);
                 canvas.drawCircle(x, barTop - dp(3), dp(3), paintNow);
             }
         }
+    }
+
+    private void drawLectures(Canvas canvas, float barBottom, float u) {
+        for (Lecture l : lectures) {
+            float left = (l.startMin - startHour * 60) * u;
+            float right = (l.endMin - startHour * 60) * u;
+            left = Math.max(left, 0);
+            right = Math.min(right, getWidth());
+            if (right <= left) continue;
+            canvas.drawRect(left, 0, right, barBottom, paintBusy);
+
+            String label = l.course;
+            if (right - left > paintBusyText.measureText(label) + dp(8)) {
+                float baseline = barBottom / 2f - (paintBusyText.descent() + paintBusyText.ascent()) / 2f;
+                canvas.drawText(label, left + dp(4), baseline, paintBusyText);
+            }
+        }
+
+    }
+
+    private void drawBookingSlots(Canvas canvas, float barBottom, float u) {
+        for (BookableSlot slot : bookingSlots) {
+            float left = Math.max(0, (slot.startMin - startHour * 60) * u);
+            float right = Math.min(getWidth(), (slot.endMin - startHour * 60) * u);
+            if (right <= left) continue;
+            Paint color = slot.isFree() ? paintBookable
+                    : BookableSlot.BOOKED.equals(slot.status) ? paintBusy : paintBookingUnknown;
+            canvas.drawRect(left, 0, right, barBottom, color);
+            canvas.drawLine(left, 0, left, barBottom, paintTick);
+            float middle = (left + right) / 2;
+            drawCenteredBookingLabel(canvas, bookingStatus(slot), middle, barBottom * 0.43f, right - left);
+            drawCenteredBookingLabel(canvas, slotTime(slot), middle, barBottom * 0.76f, right - left);
+        }
+    }
+
+    private void drawCenteredBookingLabel(Canvas canvas, String label, float middle, float baseline, float width) {
+        float textWidth = paintBusyText.measureText(label);
+        if (textWidth + dp(4) <= width) canvas.drawText(label, middle - textWidth / 2, baseline, paintBusyText);
+    }
+
+    private static String bookingStatus(BookableSlot slot) {
+        return L10n.s(slot.isFree() ? R.string.booking_slot_free
+                : BookableSlot.BOOKED.equals(slot.status) ? R.string.booking_slot_booked : R.string.booking_status_unknown);
+    }
+
+    private static String slotTime(BookableSlot slot) {
+        String end = slot.endMin == 1440 ? "24:00" : TimeText.hhmm(slot.endMin);
+        return TimeText.hhmm(slot.startMin) + "–" + end;
     }
 }
