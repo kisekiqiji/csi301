@@ -87,7 +87,7 @@ public class HomeFragment extends Fragment {
     private AppBarLayout header;
     private View filtersHeader;
     private TextView summary, empty;
-    private MaterialButton dateButton, timeButton;
+    private MaterialButton dateButton, timeButton, floorButton;
     private ChipGroup buildingChips, filterChips, advancedChips, recommendationChips;
     private Chip nowChip, tomorrowChip, durationChip;
     private RadioGroup scopeTabs;
@@ -163,6 +163,7 @@ public class HomeFragment extends Fragment {
         advancedChips = filtersHeader.findViewById(R.id.chips_advanced_filter);
         recommendationChips = filtersHeader.findViewById(R.id.chips_recommendation);
         dateButton = header.findViewById(R.id.btn_query_date); timeButton = header.findViewById(R.id.btn_query_time);
+        floorButton = header.findViewById(R.id.btn_query_floor);
         nowChip = header.findViewById(R.id.chip_query_now); tomorrowChip = header.findViewById(R.id.chip_query_tomorrow);
         durationChip = filtersHeader.findViewById(R.id.chip_minimum_free);
         search = header.findViewById(R.id.et_room_search); search.setText(keyword);
@@ -177,6 +178,7 @@ public class HomeFragment extends Fragment {
         scopeTabs.setOnCheckedChangeListener(this::selectScope);
         header.findViewById(R.id.btn_select_building).setOnClickListener(v -> openBuildingDirectory());
         dateButton.setOnClickListener(this::pickDate); timeButton.setOnClickListener(this::pickTime);
+        floorButton.setOnClickListener(this::pickFloor);
         nowChip.setOnClickListener(this::selectNow);
         tomorrowChip.setOnClickListener(this::selectTomorrow);
         durationChip.setOnClickListener(this::pickMinimumDuration);
@@ -412,7 +414,7 @@ public class HomeFragment extends Fragment {
     }
     private void resetConditions(View view) {
         minimumCapacity = minimumFreeMinutes = 0; whiteboard = projector = preferLowCrowd = false;
-        floorCode = null; buildAdvanced(); refresh();
+        floorCode = null; syncFloorButton(); buildAdvanced(); refresh();
     }
 
     private void syncControls() {
@@ -423,6 +425,7 @@ public class HomeFragment extends Fragment {
         tomorrowChip.setChecked(!queryNow && selectedOffset() == 1 && queryMinute == 840);
         dateButton.setText(dateButtonText());
         timeButton.setText(timeButtonText());
+        syncFloorButton();
         buildBuildings(); buildFilters(); buildAdvanced(); buildRecommendations(); syncNoteScope();
         binding = false;
     }
@@ -463,7 +466,7 @@ public class HomeFragment extends Fragment {
                 : L10n.s(R.string.home_duration_cd_any));
         filtersHeader.findViewById(R.id.advanced_filters_row).setVisibility(advancedExpanded ? View.VISIBLE : View.GONE);
         int selectedFilters = (minimumCapacity > 0 ? 1 : 0) + (whiteboard ? 1 : 0) + (projector ? 1 : 0)
-                + (floorCode != null ? 1 : 0) + (preferLowCrowd ? 1 : 0);
+                + (preferLowCrowd ? 1 : 0);
         String filtersLabel = selectedFilters > 0
                 ? L10n.s(R.string.home_filters_count, selectedFilters)
                 : L10n.s(R.string.home_more_filters);
@@ -479,12 +482,9 @@ public class HomeFragment extends Fragment {
         board.setOnClickListener(this::selectWhiteboard);
         Chip projection = chip(L10n.s(R.string.home_facility_projector), projector);
         projection.setOnClickListener(this::selectProjector);
-        Chip floors = chip(L10n.s(R.string.home_suffix_closed,
-                floorCode == null ? L10n.s(R.string.home_all_floors) : floorCode), floorCode != null);
-        floors.setCheckable(false); floors.setOnClickListener(this::pickFloor);
         Chip clear = chip(L10n.s(R.string.home_reset_filters), false); clear.setCheckable(false);
         clear.setOnClickListener(this::resetConditions);
-        for (Chip chip : new Chip[]{crowd, capacity20, capacity50, board, projection, floors, clear}) advancedChips.addView(chip);
+        for (Chip chip : new Chip[]{crowd, capacity20, capacity50, board, projection, clear}) advancedChips.addView(chip);
     }
 
     private void buildRecommendations() {
@@ -544,7 +544,18 @@ public class HomeFragment extends Fragment {
     }
 
     private void selectFloor(DialogInterface dialog, int which) {
-        floorCode = which == 0 ? null : floorOptions.get(which); dialog.dismiss(); buildAdvanced(); syncNoteScope(); refresh();
+        floorCode = which == 0 ? null : floorOptions.get(which);
+        dialog.dismiss();
+        syncFloorButton();
+        refresh();
+        RecyclerView results = requireView().findViewById(R.id.rv_spaces);
+        results.scrollToPosition(0);
+    }
+
+    private void syncFloorButton() {
+        String label = floorCode == null ? L10n.s(R.string.home_all_floors) : floorCode;
+        floorButton.setText(L10n.s(R.string.home_suffix_closed, label));
+        floorButton.setContentDescription(L10n.s(R.string.home_floor_button_cd, label));
     }
 
     private void refresh() {

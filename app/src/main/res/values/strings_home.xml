@@ -52,6 +52,7 @@
     <string name="home_facility_projector">Projector</string>
     <string name="home_all_floors">All floors</string>
     <string name="home_floor_dialog_title">Filter by floor</string>
+    <string name="home_floor_button_cd">Filter by floor, currently %1$s</string>
     <string name="home_reset_filters">Reset filters</string>
 
     <!-- Recommendation modes -->
@@ -67,10 +68,7 @@
     <string name="home_summary_minimum">\n%1$s–%2$s · free for at least %3$s · %4$d spaces shown</string>
     <string name="home_summary_free_room">\n%1$d spaces shown · %2$d with a timetable free window of 30 min or more</string>
     <string name="home_summary_free_public">\n%1$d spaces shown · %2$d with a bookable window of 30 min or more</string>
-    <string name="home_summary_unknown">\n%1$d spaces have unknown status</string>
     <string name="home_summary_spread_note">\nBuildings and floors rotate among equal options; the order does not reflect live occupancy.</string>
-    <string name="home_summary_out_of_range">\nOutside the demo timetable range (yesterday to 7 days ahead); spaces without valid data are not counted as free.</string>
-    <string name="home_summary_seat_snapshot">\nSeats only have a current snapshot; when there is no data for the chosen time, status is unknown.</string>
     <string name="home_summary_crowd_disabled">\nCrowd reports are not used for ordering at a specific time or demo time.</string>
     <string name="home_summary_study_plans">\nSelf-study counts only include overlapping plans of this device account; they do not represent actual attendance.</string>
 
@@ -79,10 +77,8 @@
     <string name="home_empty_no_spaces_public">This building has no public space data yet.\nUse Select building to switch, or try All buildings.</string>
     <string name="home_empty_no_match_room">No classrooms match the name, capacity, facility or floor filters.\nTry clearing the search term or resetting the filters.</string>
     <string name="home_empty_no_match_public">No public spaces match the name, capacity, facility or floor filters.\nTry clearing the search term or resetting the filters.</string>
-    <string name="home_empty_unknown">No availability information for this time.</string>
-    <string name="home_empty_soon_conflict">\"Class soon\" means a class starts within 30 minutes, so %1$s of continuous free time is impossible.\nSwitch to \"Free at that time\", or shorten the required continuous free time.</string>
     <string name="home_empty_cross_day">The selected window crosses midnight, so the full free window cannot be confirmed.\nStart earlier, shorten the duration, or set continuous free time to Any.</string>
-    <string name="home_empty_minimum">No space is confirmed free for at least %1$s under the current filters.\nSpaces with a class, a booking or unknown duration in between are excluded; shorten the duration or change the start time.</string>
+    <string name="home_empty_minimum">No spaces meet the %1$s free-time filter.</string>
     <string name="home_empty_none_room">No classrooms match these filters.</string>
     <string name="home_empty_none_public">No public spaces match the filters at the selected time.\nTry another time or switch to Any status.</string>
 
@@ -91,12 +87,8 @@
     <string name="home_unfavorite">Remove from favorites</string>
     <string name="home_favorite_added">Added %1$s to favorites</string>
     <string name="home_favorite_removed">Removed from favorites</string>
-    <string name="home_state_in_class">In class</string>
-    <string name="home_state_no_free">No free time</string>
-    <string name="home_state_soon">Class soon</string>
-    <string name="home_state_free">Free window</string>
-    <string name="home_state_available">Available</string>
-    <string name="home_state_unknown">Status unknown</string>
+    <string name="home_state_free">Free</string>
+    <string name="home_state_occupied">Occupied</string>
 
     <!-- Study plans on this device -->
     <string name="home_plan_unknown">On-device study plans: free window unknown</string>
@@ -106,11 +98,6 @@
     <string name="home_time_range">%1$s–%2$s</string>
 
     <!-- Continuous free window -->
-    <string name="home_availability_in_class">Not free now</string>
-    <string name="home_availability_booked">Booked at this time</string>
-    <string name="home_availability_unknown_room">Continuous timetable free window unknown</string>
-    <string name="home_availability_unknown_public">Continuous free window unknown</string>
-    <string name="home_availability_duration_unknown">Continuous duration unknown</string>
     <string name="home_availability_window_room">Free: %1$s-%2$s</string>
     <string name="home_availability_window_public">Free: %1$s-%2$s</string>
     <string name="home_next_day">next day %1$s</string>

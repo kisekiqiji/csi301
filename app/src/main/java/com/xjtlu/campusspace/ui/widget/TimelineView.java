@@ -37,7 +37,6 @@ public class TimelineView extends View {
     private final Paint paintFree = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBusy = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBookable = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint paintBookingUnknown = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintNow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintTick = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintLabel = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -52,7 +51,6 @@ public class TimelineView extends View {
         paintFree.setColor(0xFFE3E6EC);
         paintBusy.setColor(0xFF2F6FED);
         paintBookable.setColor(0xFF087954);
-        paintBookingUnknown.setColor(0xFF606B7B);
         paintNow.setColor(0xFFEF4444);
         paintNow.setStrokeWidth(dp(2));
         paintTick.setColor(0x22000000);
@@ -187,8 +185,7 @@ public class TimelineView extends View {
             float left = Math.max(0, (slot.startMin - startHour * 60) * u);
             float right = Math.min(getWidth(), (slot.endMin - startHour * 60) * u);
             if (right <= left) continue;
-            Paint color = slot.isFree() ? paintBookable
-                    : BookableSlot.BOOKED.equals(slot.status) ? paintBusy : paintBookingUnknown;
+            Paint color = BookableSlot.BOOKED.equals(slot.status) ? paintBusy : paintBookable;
             canvas.drawRect(left, 0, right, barBottom, color);
             canvas.drawLine(left, 0, left, barBottom, paintTick);
             float middle = (left + right) / 2;
@@ -203,8 +200,7 @@ public class TimelineView extends View {
     }
 
     private static String bookingStatus(BookableSlot slot) {
-        return L10n.s(slot.isFree() ? R.string.booking_slot_free
-                : BookableSlot.BOOKED.equals(slot.status) ? R.string.booking_slot_booked : R.string.booking_status_unknown);
+        return L10n.s(BookableSlot.BOOKED.equals(slot.status) ? R.string.booking_slot_booked : R.string.booking_slot_free);
     }
 
     private static String slotTime(BookableSlot slot) {

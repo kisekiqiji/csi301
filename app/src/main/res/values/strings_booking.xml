@@ -28,7 +28,7 @@
     <string name="booking_timetable_soon">Class soon</string>
     <string name="booking_timetable_in_class">In class</string>
     <string name="booking_timetable_unknown">Timetable status unknown</string>
-    <string name="booking_slots_unknown">Booking status unknown</string>
+    <string name="booking_slots_unknown">View booking timeline</string>
     <string name="booking_slots_none">No booking slots offered today</string>
     <string name="booking_slots_stat">%1$d/%2$d time slots free</string>
 
@@ -44,14 +44,12 @@
     <string name="booking_favorited">Added this space to favorites</string>
     <string name="booking_unfavorited">Removed this space from favorites</string>
     <string name="booking_no_resource">No resource data</string>
-    <string name="booking_no_snapshot">Booking status unknown</string>
     <string name="booking_no_slots_day">No booking slots are offered on this day</string>
-    <string name="booking_no_space_link">This resource is not linked to a valid space, so the status is unknown</string>
-    <string name="booking_status_unknown">Status unknown</string>
+    <string name="booking_no_space_link">No space is linked to this booking resource</string>
     <string name="booking_slot_free">Free</string>
     <string name="booking_slot_booked">Booked</string>
     <string name="booking_slot_timeline_title">Booking timeline</string>
-    <string name="booking_slot_timeline_legend">Green Free · Blue Booked · Gray No slot · Dark gray Unknown</string>
+    <string name="booking_slot_timeline_legend">Green Free · Blue Booked · Gray No slot</string>
     <string name="booking_slot_legend">Green = available · Yellow-green = partly free · Yellow = reserved · Gray = unavailable · Blue-gray = unknown</string>
     <string name="booking_room_plans">View classroom free windows and self-study plans</string>
     <string name="booking_query_time">%1$s %2$s</string>

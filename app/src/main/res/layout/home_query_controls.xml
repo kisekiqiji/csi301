@@ -37,7 +37,7 @@
             android:text="@string/home_pick_time" android:textSize="13sp" app:cornerRadius="12dp"/>
     </LinearLayout>
 
-    <!-- 5. 快捷时间 + 筛选开关（其余筛选都收进面板里） -->
+    <!-- 5. 快捷时间、楼层及筛选 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
         android:gravity="center_vertical" android:paddingEnd="8dp">
         <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scrollbars="none">
@@ -49,6 +49,18 @@
                     android:text="@string/home_chip_tomorrow" android:checkable="true"/>
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_query_floor"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="@string/home_all_floors"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btn_toggle_filters" style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp"
             android:text="@string/home_open_filters" android:textSize="13sp"/>
