@@ -14,61 +14,61 @@
     {
       "code": "FB",
       "name": "Foundation Building",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "基础楼"
     },
     {
       "code": "CB",
       "name": "Central Building",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "中心楼"
     },
     {
       "code": "SA",
       "name": "Science Building A",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "理科楼A"
     },
     {
       "code": "SB",
       "name": "Science Building B",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "理科楼B"
     },
     {
       "code": "SC",
       "name": "Science Building C",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "理科楼C"
     },
     {
       "code": "SD",
       "name": "Science Building D",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "理科楼D"
     },
     {
       "code": "EE",
       "name": "Electrical and Electronic Engineering",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "电子与电气工程楼"
     },
     {
       "code": "EB",
       "name": "Engineering Building",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "工科楼"
     },
     {
       "code": "MA",
       "name": "Mathematics Building",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "数学楼 A"
     },
     {
       "code": "MB",
       "name": "Mathematics Building",
-      "campusZone": "中校区",
+      "campusZone": "北校区",
       "nameZh": "数学楼 B"
     },
     {

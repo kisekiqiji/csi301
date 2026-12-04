@@ -4,16 +4,8 @@
     android:background="#F7F8F2">
     <com.google.android.material.appbar.MaterialToolbar android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize" android:background="#F7F8F2" app:title="@string/building_title"/>
-    <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/toggle_building_scope"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="18dp" android:layout_marginTop="8dp"
-        app:singleSelection="true" app:selectionRequired="true">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_building_rooms" style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/building_scope_rooms"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_building_public" style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/building_scope_public"/>
-    </com.google.android.material.button.MaterialButtonToggleGroup>
     <com.google.android.material.button.MaterialButton android:id="@+id/btn_all_buildings" style="?attr/materialButtonOutlinedStyle"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="18dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="18dp" android:layout_marginTop="8dp"
         android:text="@string/building_all" app:cornerRadius="12dp"/>
     <TextView android:id="@+id/tv_building_status" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingHorizontal="22dp" android:paddingVertical="6dp" android:text="@string/building_status_loading" android:textSize="11sp" android:textColor="#74806D"/>

@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.xjtlu.campusspace.R;
 import com.xjtlu.campusspace.adapter.BuildingGridAdapter;
 import com.xjtlu.campusspace.data.Repo;
@@ -26,7 +25,6 @@ public final class BuildingSelectionFragment extends Fragment {
     private BuildingGridAdapter adapter;
     private TextView status;
     private View allBuildings;
-    private MaterialButtonToggleGroup scopeToggle;
     private boolean publicScope;
     private String selectedBuilding;
 
@@ -54,15 +52,6 @@ public final class BuildingSelectionFragment extends Fragment {
             @Override public int getSpanSize(int position) { return adapter.spanAt(position); }
         });
         grid.setLayoutManager(layout); grid.setAdapter(adapter);
-        scopeToggle = view.findViewById(R.id.toggle_building_scope);
-        scopeToggle.check(publicScope ? R.id.btn_building_public : R.id.btn_building_rooms);
-        scopeToggle.addOnButtonCheckedListener((group, id, checked) -> {
-            boolean nextScope = id == R.id.btn_building_public;
-            if (checked && nextScope != publicScope) {
-                publicScope = nextScope;
-                if (repo.isLoaded()) render();
-            }
-        });
         allBuildings.setOnClickListener(v -> choose(null));
         status.setOnClickListener(v -> {
             if (repo.isLoaded()) return;
@@ -79,9 +68,7 @@ public final class BuildingSelectionFragment extends Fragment {
     public void setSelection(@Nullable String building, boolean publicScope) {
         selectedBuilding = building;
         this.publicScope = publicScope;
-        if (getView() == null) return;
-        scopeToggle.check(publicScope ? R.id.btn_building_public : R.id.btn_building_rooms);
-        if (repo.isLoaded()) render();
+        if (getView() != null && repo.isLoaded()) render();
     }
 
     private void load() {
@@ -134,7 +121,6 @@ public final class BuildingSelectionFragment extends Fragment {
     @Override public void onDestroyView() {
         status = null;
         allBuildings = null;
-        scopeToggle = null;
         adapter = null;
         super.onDestroyView();
     }

@@ -2,8 +2,6 @@
 <resources>
     <string name="building_title">Choose a building</string>
 
-    <string name="building_scope_rooms">Classrooms</string>
-    <string name="building_scope_public">Public spaces</string>
     <string name="building_all">All buildings</string>
 
     <string name="building_status_loading">Reading the building directory…</string>

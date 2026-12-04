@@ -2,8 +2,6 @@
 <resources>
     <string name="building_title">选择楼栋</string>
 
-    <string name="building_scope_rooms">教室</string>
-    <string name="building_scope_public">公共空间</string>
     <string name="building_all">全部楼栋</string>
 
     <string name="building_status_loading">正在读取楼栋目录…</string>

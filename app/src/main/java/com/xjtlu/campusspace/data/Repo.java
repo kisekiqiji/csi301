@@ -205,7 +205,7 @@ public final class Repo {
             building.id = row.id;
             building.code = row.code;
             building.name = buildingNames.getOrDefault(row.code, row.name);
-            building.campus = DataText.of(row.campusZone);
+            building.campus = DataText.campus(row.campusZone);
             for (Rows.Floor floor : out.floors) {
                 if (row.id.equals(floor.buildingId) && !blank(floor.code)) building.floors++;
             }

@@ -16,7 +16,7 @@ public final class DataText {
     private static final String[] SOURCE = {
             "公共桌椅区", "开放座位区", "公共区域", "走廊尽头", "楼梯旁", "电梯口", "座位区",
             "讨论室", "静音仓", "休息处", "饮水机", "打印机", "图书馆",
-            "中庭", "东侧", "西侧", "中校区", "南校区"
+            "中庭", "东侧", "西侧"
     };
     private static final int[] TARGET = {
             R.string.facility_public_tables_name, R.string.data_name_open_seating, R.string.data_name_common_area,
@@ -25,11 +25,17 @@ public final class DataText {
             R.string.data_name_discussion_room, R.string.data_name_quiet_pod,
             R.string.data_name_rest_area, R.string.data_name_water_dispenser,
             R.string.data_name_printer, R.string.data_name_library,
-            R.string.data_name_atrium, R.string.data_name_east, R.string.data_name_west,
-            R.string.data_name_campus_central, R.string.data_name_campus_south
+            R.string.data_name_atrium, R.string.data_name_east, R.string.data_name_west
     };
 
     private DataText() {
+    }
+
+    /** Localizes campus names, including the former name stored by older versions. */
+    public static String campus(String raw) {
+        if ("北校区".equals(raw) || "中校区".equals(raw)) return L10n.s(R.string.data_name_campus_north);
+        if ("南校区".equals(raw)) return L10n.s(R.string.data_name_campus_south);
+        return of(raw);
     }
 
     public static String of(String raw) {
