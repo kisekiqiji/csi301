@@ -26,6 +26,7 @@ import com.xjtlu.campusspace.data.entity.Space;
 import com.xjtlu.campusspace.data.store.Rows;
 import com.xjtlu.campusspace.i18n.L10n;
 import com.xjtlu.campusspace.ui.SpaceUi;
+import com.xjtlu.campusspace.ui.cb.CbSeatActivity;
 import com.xjtlu.campusspace.ui.widget.ScrollTopButton;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +50,9 @@ public class BookingFragment extends Fragment {
     private TextView nowEmpty;
     private View cardNow;
     private BookableAdapter adapter;
+    private static final Object TAG_CB = "cb";
+    private int lastCategory;
+    private boolean restoringTab;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup parent,
                                                 @Nullable Bundle state) {
@@ -71,17 +75,32 @@ public class BookingFragment extends Fragment {
         ScrollTopButton.attach(rv, v.findViewById(R.id.btn_scroll_top));
         tabs = v.findViewById(R.id.tabs);
         for (int i = 0; i < LABEL_IDS.length - 1; i++) {
-            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[i])));
+            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[i])).setTag(i));
         }
+        tabs.addTab(tabs.newTab().setText(L10n.s(R.string.cb_entry_title)).setTag(TAG_CB));
         tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {
-                category = tab.getPosition();
+                Object tag = tab.getTag();
+                if (TAG_CB.equals(tag)) {
+                    startActivity(new Intent(requireContext(), CbSeatActivity.class));
+                    restoreCategoryTab();
+                    return;
+                }
+                if (restoringTab) return;
+                category = (Integer) tag;
+                lastCategory = category;
                 groupId = null;
                 buildGroups();
                 rv.scrollToPosition(0);
             }
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
-            @Override public void onTabReselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {
+                Object tag = tab.getTag();
+                if (TAG_CB.equals(tag)) {
+                    startActivity(new Intent(requireContext(), CbSeatActivity.class));
+                    restoreCategoryTab();
+                }
+            }
         });
         buildGroups();
         repo.ensureLoaded(() -> {
@@ -100,19 +119,35 @@ public class BookingFragment extends Fragment {
     private void buildGroups() {
         int libraryIndex = CATEGORIES.length - 1;
         boolean hasLibrary = !repo.bookingGroups(CATEGORIES[libraryIndex]).isEmpty();
-        TabLayout.Tab libraryTab = tabs.getTabAt(libraryIndex);
+        TabLayout.Tab libraryTab = findTabByTag(libraryIndex);
         if (hasLibrary && libraryTab == null) {
-            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[libraryIndex])));
+            tabs.addTab(tabs.newTab().setText(L10n.s(LABEL_IDS[libraryIndex])).setTag(libraryIndex));
         } else if (!hasLibrary && libraryTab != null) {
             tabs.removeTab(libraryTab);
         }
         if (!hasLibrary && category == libraryIndex) {
             category = 0;
+            lastCategory = 0;
             groupId = null;
         }
         groups.clear(); groups.addAll(repo.bookingGroups(CATEGORIES[category]));
         updateZoneSelector();
         refresh();
+    }
+
+    private TabLayout.Tab findTabByTag(Object tag) {
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            TabLayout.Tab t = tabs.getTabAt(i);
+            if (t != null && tag.equals(t.getTag())) return t;
+        }
+        return null;
+    }
+
+    private void restoreCategoryTab() {
+        restoringTab = true;
+        TabLayout.Tab target = findTabByTag(lastCategory);
+        if (target != null) target.select();
+        restoringTab = false;
     }
 
     private void updateZoneSelector() {

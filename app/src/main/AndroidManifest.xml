@@ -60,5 +60,10 @@
         <activity
             android:name=".ui.account.FavoritesActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.cb.CbSeatActivity"
+            android:exported="false"
+            android:label="@string/cb_title" />
     </application>
 </manifest>
