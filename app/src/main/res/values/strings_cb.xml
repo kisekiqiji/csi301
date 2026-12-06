@@ -15,7 +15,6 @@
     <string name="cb_legend">Legend</string>
     <string name="cb_stats">Available %1$d / %2$d total</string>
     <string name="cb_stats_unknown"> · Unknown %1$d</string>
-    <string name="cb_demo_note">Seat status is demo data, not official real-time status.</string>
     <string name="cb_seat_id">Seat ID</string>
     <string name="cb_floor_label">Floor</string>
     <string name="cb_time_range">Time</string>
@@ -24,12 +23,6 @@
     <string name="cb_no_free_slots">No available slots for the selected day</string>
     <string name="cb_go_official">Go to official booking</string>
     <string name="cb_booking_not_configured">Booking entry not configured</string>
-    <string name="cb_demo_id_note">Demo ID (not official)</string>
-    <string name="cb_map_yellow_note">Yellow dots on the base map: meaning unconfirmed</string>
-    <string name="cb_source">Data source</string>
-    <string name="cb_source_value">Demo schedule (generated locally)</string>
-    <string name="cb_valid_range">Valid range</string>
-    <string name="cb_valid_range_value">Daily 9:00–22:00 for the selected date</string>
     <string name="cb_unknown_cannot_book">Status unknown; booking cannot be confirmed</string>
     <string name="cb_time_invalid">End time must be later than start time</string>
 </resources>

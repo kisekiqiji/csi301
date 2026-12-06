@@ -98,15 +98,6 @@
             android:textColor="#111827"
             android:textSize="14sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/demoNote"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/cb_demo_note"
-            android:textColor="#9AA1AE"
-            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout

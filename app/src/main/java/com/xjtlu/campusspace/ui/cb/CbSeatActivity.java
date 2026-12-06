@@ -61,7 +61,7 @@ public class CbSeatActivity extends BaseActivity {
     private FloorPlanView floorPlan;
     private ChipGroup floorChips;
     private MaterialButton btnDate, btnStart, btnEnd, btnReset;
-    private TextView statsText, demoNote;
+    private TextView statsText;
     private LinearLayout legendRow;
 
     @Override
@@ -78,7 +78,6 @@ public class CbSeatActivity extends BaseActivity {
         btnEnd = findViewById(R.id.btnEnd);
         btnReset = findViewById(R.id.btnReset);
         statsText = findViewById(R.id.statsText);
-        demoNote = findViewById(R.id.demoNote);
         legendRow = findViewById(R.id.legendRow);
         floorPlan = findViewById(R.id.floorPlan);
 
@@ -275,7 +274,6 @@ public class CbSeatActivity extends BaseActivity {
         btnDate.setText(dateLabel(dayOffset));
         btnStart.setText(TimeText.hhmm(startMin));
         btnEnd.setText(TimeText.hhmm(endMin));
-        demoNote.setText(L10n.s(R.string.cb_demo_note));
     }
 
     private String dateLabel(int off) {
@@ -369,11 +367,6 @@ public class CbSeatActivity extends BaseActivity {
                 freeContainer.addView(tv);
             }
         }
-
-        TextView source = v.findViewById(R.id.sourceText);
-        source.setText(L10n.s(R.string.cb_source) + ": " + L10n.s(R.string.cb_source_value)
-                + "  ·  " + L10n.s(R.string.cb_valid_range) + ": " + L10n.s(R.string.cb_valid_range_value)
-                + "  ·  " + L10n.s(R.string.cb_map_yellow_note));
 
         MaterialButton bookingBtn = v.findViewById(R.id.bookingBtn);
         if (CbBooking.isConfigured()) {

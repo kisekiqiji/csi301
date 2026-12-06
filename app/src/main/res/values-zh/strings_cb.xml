@@ -15,7 +15,6 @@
     <string name="cb_legend">状态图例</string>
     <string name="cb_stats">可用 %1$d / 共 %2$d</string>
     <string name="cb_stats_unknown"> · 未知 %1$d</string>
-    <string name="cb_demo_note">座位状态为演示数据，非官方实时状态。</string>
     <string name="cb_seat_id">座位编号</string>
     <string name="cb_floor_label">楼层</string>
     <string name="cb_time_range">时段</string>
@@ -24,12 +23,6 @@
     <string name="cb_no_free_slots">所选日期暂无可用时段</string>
     <string name="cb_go_official">前往官方预约</string>
     <string name="cb_booking_not_configured">预约入口待配置</string>
-    <string name="cb_demo_id_note">演示编号（非官方编号）</string>
-    <string name="cb_map_yellow_note">底图黄色标记：含义待确认</string>
-    <string name="cb_source">数据来源</string>
-    <string name="cb_source_value">演示时段（本地生成）</string>
-    <string name="cb_valid_range">有效范围</string>
-    <string name="cb_valid_range_value">所选日期，每日 9:00–22:00</string>
     <string name="cb_unknown_cannot_book">状态未知，无法确认可预约</string>
     <string name="cb_time_invalid">结束时间须晚于开始时间</string>
 </resources>
